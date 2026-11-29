@@ -513,6 +513,10 @@ body { overflow: hidden; }
 .about-name { font-size: 22px; font-weight: 600; }
 .about-ver { font-size: 12px; color: var(--colorNeutralForeground3); margin-top: 2px; }
 .about-sec { margin-top: 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--colorNeutralForeground3); }
+.about-support { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--colorNeutralBackground3); }
+.about-support img { border-radius: 6px; background: #fff; padding: 4px; flex: none; }
+.about-support-t { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.about-support-l { font-size: 14px; margin-top: 4px; padding: 0; }
 .about-tech { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 /* zoznam: neprečítané a dôležité (vlajka) podfarbené */
 .msg.unread { background: color-mix(in srgb, var(--colorBrandBackground) 9%, transparent); }

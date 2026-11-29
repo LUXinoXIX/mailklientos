@@ -144,7 +144,7 @@ app.whenReady().then(() => {
   // Windows/Linux: žiadne predvolené menu Electronu (okno má vlastný ribbon).
   // macOS: horné menu je nutné – bez neho nefungujú Cmd+C/V/X/A/Z, Cmd+Q, Cmd+W, Cmd+M.
   if (process.platform === 'darwin') {
-    app.setAboutPanelOptions({ applicationName: 'Universum eMail', applicationVersion: app.getVersion(), copyright: 'Universum' });
+    app.setAboutPanelOptions({ applicationName: 'Universum eMail', applicationVersion: app.getVersion(), copyright: 'VIAIMAGIA.COM · Claude (Anthropic)' });
     Menu.setApplicationMenu(
       Menu.buildFromTemplate([
         {

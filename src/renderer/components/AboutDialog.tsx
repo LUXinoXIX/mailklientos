@@ -3,6 +3,9 @@ import { kb } from '../platform';
 import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface } from '@fluentui/react-components';
 import { useEffect, useState } from 'react';
 import icon from '../app-icon.svg';
+import supportQr from '../support-qr.png';
+
+const SUPPORT_URL = 'https://buymeacoffee.com/viaimagia.com';
 
 const TECH: Array<[string, string]> = [
   ['Electron', 'okno aplikácie (Chromium + Node.js)'],
@@ -37,8 +40,18 @@ export function AboutDialog(props: { onClose: () => void }) {
               </div>
             </div>
             <div className="about-sec">Autori</div>
-            <div>LUKY.EU – zadanie, návrh a testovanie</div>
+            <div>VIAIMAGIA.COM – zadanie, návrh a testovanie</div>
             <div>Claude (Anthropic) – návrh architektúry a vývoj</div>
+            <div className="about-support">
+              <img src={supportQr} width={104} height={104} alt="QR kód na podporu vývoja – buymeacoffee.com/viaimagia.com" />
+              <div>
+                <div className="about-support-t">Páči sa vám program? Podporte vývoj kávou ☕</div>
+                <div className="muted small">Naskenujte QR kód telefónom alebo otvorte odkaz:</div>
+                <button className="link about-support-l" onClick={() => void window.mailApi?.webOpenOutside(SUPPORT_URL)}>
+                  buymeacoffee.com/viaimagia.com
+                </button>
+              </div>
+            </div>
             <div className="about-sec">Použité technológie (open source)</div>
             <div className="about-tech">
               {TECH.map(([n, d]) => (
@@ -49,7 +62,7 @@ export function AboutDialog(props: { onClose: () => void }) {
             <div className="muted small">github.com/LUXinoXIX/mailklientos · knižnice tretích strán podliehajú svojim licenciám (MIT, Apache 2.0, LGPL, BSD).</div>
           </DialogContent>
           <DialogActions>
-            <Button appearance="primary" onClick={() => void window.mailApi?.updateCheck()}>Skontrolovať aktualizácie</Button>
+            <Button appearance="primary" style={{ whiteSpace: 'nowrap' }} onClick={() => void window.mailApi?.updateCheck()}>Skontrolovať aktualizácie</Button>
             <Button onClick={props.onClose}>Zavrieť</Button>
           </DialogActions>
         </DialogBody>
