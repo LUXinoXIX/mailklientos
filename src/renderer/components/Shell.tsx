@@ -17,6 +17,7 @@ import { SEARCH_FIELDS, type Category, type QuickStep, type SearchField, type Si
 import type { OrganizeTab } from './OrganizeDialog';
 import type { ComposerHandle, ComposerState } from './Composer';
 
+import { tr } from '../../core/i18n';
 export function TopBar(props: {
   title: string;
   subtitle: string;
@@ -54,7 +55,7 @@ export function TopBar(props: {
         <div className="topbar-searchwrap">
           <SearchBox
             className="topbar-search"
-            placeholder={so && so.field !== 'all' ? `Hľadať: ${SEARCH_FIELDS.find((x) => x.id === so.field)?.label.toLowerCase()}` : 'Hľadať v pošte (predmet, odosielateľ, text)'}
+            placeholder={so && so.field !== 'all' ? tr('Hľadať: {0}', SEARCH_FIELDS.find((x) => x.id === so.field)?.label.toLowerCase()) : tr('Hľadať v pošte (predmet, odosielateľ, text)')}
             value={props.search ?? ''}
             onChange={(_, d) => props.onSearch!(d.value)}
             appearance="filled-lighter"
@@ -69,13 +70,13 @@ export function TopBar(props: {
               }}
             >
               <MenuTrigger disableButtonEnhancement>
-                <button className="topbar-search-opt" aria-label="Možnosti hľadania" title="Možnosti hľadania">▾</button>
+                <button className="topbar-search-opt" aria-label={tr('Možnosti hľadania')} title={tr('Možnosti hľadania')}>▾</button>
               </MenuTrigger>
               <MenuPopover style={{ minWidth: 380, maxWidth: 'none' }}>
                 <MenuList>
                   <Menu>
                     <MenuTrigger disableButtonEnhancement>
-                      <MenuItem disabled={!so.history.length}>Nedávne hľadania</MenuItem>
+                      <MenuItem disabled={!so.history.length}>{tr('Nedávne hľadania')}</MenuItem>
                     </MenuTrigger>
                     <MenuPopover>
                       <MenuList>
@@ -83,7 +84,7 @@ export function TopBar(props: {
                           <MenuItem key={q} onClick={() => so.onHistory(q)}>{q}</MenuItem>
                         ))}
                         <MenuDivider />
-                        <MenuItem onClick={so.onClearHistory}>Vymazať históriu</MenuItem>
+                        <MenuItem onClick={so.onClearHistory}>{tr('Vymazať históriu')}</MenuItem>
                       </MenuList>
                     </MenuPopover>
                   </Menu>
@@ -92,9 +93,9 @@ export function TopBar(props: {
                     <MenuItemRadio key={f.id} name="field" value={f.id}>{f.label}</MenuItemRadio>
                   ))}
                   <MenuDivider />
-                  <MenuItemCheckbox name="server" value="on">Hľadať aj na serveri (celý priečinok)</MenuItemCheckbox>
+                  <MenuItemCheckbox name="server" value="on">{tr('Hľadať aj na serveri (celý priečinok)')}</MenuItemCheckbox>
                   <MenuDivider />
-                  <MenuItem disabled={!so.onSaveFolder} onClick={() => so.onSaveFolder?.()}>Vytvoriť priečinok hľadania…</MenuItem>
+                  <MenuItem disabled={!so.onSaveFolder} onClick={() => so.onSaveFolder?.()}>{tr('Vytvoriť priečinok hľadania…')}</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
@@ -104,9 +105,9 @@ export function TopBar(props: {
         <div />
       )}
       <div className="topbar-tools">
-        <Tooltip content={props.rightOpen ? 'Skryť pravý panel' : 'Pravý panel: weby a programy'} relationship="label">
+        <Tooltip content={props.rightOpen ? tr('Skryť pravý panel') : tr('Pravý panel: weby a programy')} relationship="label">
           <button className={`topbar-btn ${props.rightOpen ? 'on' : ''}`} onClick={props.onToggleRight} aria-pressed={props.rightOpen}>
-            <PanelIcon /> <span>Pravý panel</span>
+            <PanelIcon /> <span>{tr('Pravý panel')}</span>
           </button>
         </Tooltip>
       </div>
@@ -131,18 +132,18 @@ function SendLaterMenu(props: { onPick: (d: Date) => void }) {
   return (
     <Menu>
       <MenuTrigger disableButtonEnhancement>
-        <ToolbarButton icon={<SnoozeIcon />}>Odoslať neskôr</ToolbarButton>
+        <ToolbarButton icon={<SnoozeIcon />}>{tr('Odoslať neskôr')}</ToolbarButton>
       </MenuTrigger>
       <MenuPopover>
         <MenuList>
-          <MenuItem onClick={() => props.onPick(at(1, 8))}>Zajtra o 8:00</MenuItem>
-          <MenuItem onClick={() => props.onPick(at(1, 13))}>Zajtra o 13:00</MenuItem>
-          <MenuItem onClick={() => props.onPick(nextMonday())}>Budúci pondelok o 8:00</MenuItem>
+          <MenuItem onClick={() => props.onPick(at(1, 8))}>{tr('Zajtra o 8:00')}</MenuItem>
+          <MenuItem onClick={() => props.onPick(at(1, 13))}>{tr('Zajtra o 13:00')}</MenuItem>
+          <MenuItem onClick={() => props.onPick(nextMonday())}>{tr('Budúci pondelok o 8:00')}</MenuItem>
           <div className="snooze-custom" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-            <input type="datetime-local" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Dátum a čas odoslania" />
-            <Button size="small" disabled={!custom} onClick={() => custom && props.onPick(new Date(custom))}>Naplánovať</Button>
+            <input type="datetime-local" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label={tr('Dátum a čas odoslania')} />
+            <Button size="small" disabled={!custom} onClick={() => custom && props.onPick(new Date(custom))}>{tr('Naplánovať')}</Button>
           </div>
-          <div className="muted small pad">Universum eMail musí byť v tom čase spustený.</div>
+          <div className="muted small pad">{tr('Universum eMail musí byť v tom čase spustený.')}</div>
         </MenuList>
       </MenuPopover>
     </Menu>
@@ -163,15 +164,15 @@ function TaskMenu(props: { disabled: boolean; onTask: (due?: string) => void }) 
   return (
     <Menu>
       <MenuTrigger disableButtonEnhancement>
-        <ToolbarButton icon={<TasksIcon />} disabled={props.disabled}>Úloha</ToolbarButton>
+        <ToolbarButton icon={<TasksIcon />} disabled={props.disabled}>{tr('Úloha')}</ToolbarButton>
       </MenuTrigger>
       <MenuPopover>
         <MenuList>
-          <MenuItem onClick={() => props.onTask(plus(0))}>Dnes</MenuItem>
-          <MenuItem onClick={() => props.onTask(plus(1))}>Zajtra</MenuItem>
-          <MenuItem onClick={() => props.onTask(weekday(5, false))}>Tento týždeň (piatok)</MenuItem>
-          <MenuItem onClick={() => props.onTask(weekday(1, true))}>Budúci týždeň (pondelok)</MenuItem>
-          <MenuItem onClick={() => props.onTask(undefined)}>Bez termínu</MenuItem>
+          <MenuItem onClick={() => props.onTask(plus(0))}>{tr('Dnes')}</MenuItem>
+          <MenuItem onClick={() => props.onTask(plus(1))}>{tr('Zajtra')}</MenuItem>
+          <MenuItem onClick={() => props.onTask(weekday(5, false))}>{tr('Tento týždeň (piatok)')}</MenuItem>
+          <MenuItem onClick={() => props.onTask(weekday(1, true))}>{tr('Budúci týždeň (pondelok)')}</MenuItem>
+          <MenuItem onClick={() => props.onTask(undefined)}>{tr('Bez termínu')}</MenuItem>
         </MenuList>
       </MenuPopover>
     </Menu>
@@ -196,16 +197,16 @@ function SnoozeMenu(props: { disabled: boolean; onSnooze: (d: Date) => void }) {
   return (
     <Menu>
       <MenuTrigger disableButtonEnhancement>
-        <ToolbarButton icon={<SnoozeIcon />} disabled={props.disabled}>Odložiť</ToolbarButton>
+        <ToolbarButton icon={<SnoozeIcon />} disabled={props.disabled}>{tr('Odložiť')}</ToolbarButton>
       </MenuTrigger>
       <MenuPopover>
         <MenuList>
-          <MenuItem onClick={() => props.onSnooze(laterToday())}>O 3 hodiny</MenuItem>
-          <MenuItem onClick={() => props.onSnooze(at(1, 8))}>Zajtra o 8:00</MenuItem>
-          <MenuItem onClick={() => props.onSnooze(nextMonday())}>Budúci pondelok o 8:00</MenuItem>
+          <MenuItem onClick={() => props.onSnooze(laterToday())}>{tr('O 3 hodiny')}</MenuItem>
+          <MenuItem onClick={() => props.onSnooze(at(1, 8))}>{tr('Zajtra o 8:00')}</MenuItem>
+          <MenuItem onClick={() => props.onSnooze(nextMonday())}>{tr('Budúci pondelok o 8:00')}</MenuItem>
           <div className="snooze-custom" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-            <input type="datetime-local" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Vlastný dátum a čas" />
-            <Button size="small" disabled={!custom} onClick={() => custom && props.onSnooze(new Date(custom))}>Odložiť</Button>
+            <input type="datetime-local" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label={tr('Vlastný dátum a čas')} />
+            <Button size="small" disabled={!custom} onClick={() => custom && props.onSnooze(new Date(custom))}>{tr('Odložiť')}</Button>
           </div>
         </MenuList>
       </MenuPopover>
@@ -294,68 +295,68 @@ export function Ribbon(props: {
   return (
     <div className={`ribbon ${p.compact ? 'ribbon-compact' : ''}`}>
       <TabList className="ribbon-tabs" size="small" selectedValue={p.tab} onTabSelect={(_, d) => p.onTab(d.value as RibbonTab)}>
-        <Tab value="home">Domov</Tab>
-        {c && <Tab value="message">Správa</Tab>}
-        {c && <Tab value="insert">Vložiť</Tab>}
-        <Tab value="view">Zobrazenie</Tab>
+        <Tab value="home">{tr('Domov')}</Tab>
+        {c && <Tab value="message">{tr('Správa')}</Tab>}
+        {c && <Tab value="insert">{tr('Vložiť')}</Tab>}
+        <Tab value="view">{tr('Zobrazenie')}</Tab>
       </TabList>
       <Toolbar size={sz} className="ribbon-bar">
         {c && p.tab === 'message' ? (
           <>
-            <ToolbarButton appearance="primary" disabled={c.state.sending} onClick={() => c.run((h) => h.send())}>Odoslať</ToolbarButton>
+            <ToolbarButton appearance="primary" disabled={c.state.sending} onClick={() => c.run((h) => h.send())}>{tr('Odoslať')}</ToolbarButton>
             <SendLaterMenu onPick={(d) => c.run((h) => h.sendLater(d))} />
-            <ToolbarButton onClick={() => c.run((h) => h.discard())}>Zahodiť</ToolbarButton>
-            <ToolbarButton onClick={() => c.run((h) => h.popOut())}>Samostatné okno</ToolbarButton>
+            <ToolbarButton onClick={() => c.run((h) => h.discard())}>{tr('Zahodiť')}</ToolbarButton>
+            <ToolbarButton onClick={() => c.run((h) => h.popOut())}>{tr('Samostatné okno')}</ToolbarButton>
             <ToolbarDivider />
-            <ToolbarButton icon={<AttachIcon />} onClick={() => c.run((h) => h.attach())}>Priložiť súbor</ToolbarButton>
+            <ToolbarButton icon={<AttachIcon />} onClick={() => c.run((h) => h.attach())}>{tr('Priložiť súbor')}</ToolbarButton>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <ToolbarButton icon={<SignatureIcon />}>Podpis</ToolbarButton>
+                <ToolbarButton icon={<SignatureIcon />}>{tr('Podpis')}</ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
                   {c.signatures.map((s) => (
                     <MenuItem key={s.id} onClick={() => c.run((h) => h.setSignature(s.id))}>{s.name}</MenuItem>
                   ))}
-                  <MenuItem onClick={() => c.run((h) => h.setSignature(null))}>(bez podpisu)</MenuItem>
-                  <MenuItem onClick={p.onSignatures}>Upraviť podpisy…</MenuItem>
+                  <MenuItem onClick={() => c.run((h) => h.setSignature(null))}>{tr('(bez podpisu)')}</MenuItem>
+                  <MenuItem onClick={p.onSignatures}>{tr('Upraviť podpisy…')}</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <ToolbarButton icon={<TemplateIcon />}>Šablóny</ToolbarButton>
+                <ToolbarButton icon={<TemplateIcon />}>{tr('Šablóny')}</ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
                   {c.templates.map((t) => (
                     <MenuItem key={t.id} onClick={() => c.run((h) => h.insertTemplate(t.id))}>{t.name}</MenuItem>
                   ))}
-                  {!c.templates.length && <MenuItem disabled>Zatiaľ žiadne</MenuItem>}
-                  <MenuItem onClick={() => c.run((h) => h.saveAsTemplate())}>Uložiť túto správu ako šablónu</MenuItem>
-                  <MenuItem onClick={c.onManageTemplates}>Spravovať šablóny…</MenuItem>
+                  {!c.templates.length && <MenuItem disabled>{tr('Zatiaľ žiadne')}</MenuItem>}
+                  <MenuItem onClick={() => c.run((h) => h.saveAsTemplate())}>{tr('Uložiť túto správu ako šablónu')}</MenuItem>
+                  <MenuItem onClick={c.onManageTemplates}>{tr('Spravovať šablóny…')}</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
             <ToolbarDivider />
             <ToolbarButton onClick={() => c.run((h) => h.setPriority(c.state.priority === 'high' ? 'normal' : 'high'))} aria-pressed={c.state.priority === 'high'}>
-              {c.state.priority === 'high' ? '✓ ' : ''}Vysoká dôležitosť
+              {c.state.priority === 'high' ? '✓ ' : ''}{tr('Vysoká dôležitosť')}
             </ToolbarButton>
             <ToolbarButton onClick={() => c.run((h) => h.setPriority(c.state.priority === 'low' ? 'normal' : 'low'))} aria-pressed={c.state.priority === 'low'}>
-              {c.state.priority === 'low' ? '✓ ' : ''}Nízka dôležitosť
+              {c.state.priority === 'low' ? '✓ ' : ''}{tr('Nízka dôležitosť')}
             </ToolbarButton>
             <ToolbarButton onClick={() => c.run((h) => h.toggleReceipt())} aria-pressed={c.state.receipt}>
-              {c.state.receipt ? '✓ ' : ''}Potvrdenie o prečítaní
+              {c.state.receipt ? '✓ ' : ''}{tr('Potvrdenie o prečítaní')}
             </ToolbarButton>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <ToolbarButton icon={<SnoozeIcon />}>{c.state.followUp ? `Pripomenúť o ${c.state.followUp} d` : 'Pripomenúť, ak neodpovie'}</ToolbarButton>
+                <ToolbarButton icon={<SnoozeIcon />}>{c.state.followUp ? tr('Pripomenúť o {0} d', c.state.followUp) : tr('Pripomenúť, ak neodpovie')}</ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
                   {[0, 1, 2, 3, 5, 7, 14].map((d) => (
                     <MenuItem key={d} onClick={() => c.run((h) => h.setFollowUp(d))}>
-                      {(c.state.followUp ?? 0) === d ? '✓ ' : ''}{d ? `ak neodpovie do ${d} ${d === 1 ? 'dňa' : 'dní'}` : 'nepripomínať'}
+                      {(c.state.followUp ?? 0) === d ? '✓ ' : ''}{d ? d === 1 ? tr('ak neodpovie do 1 dňa') : tr('ak neodpovie do {0} dní', d) : tr('nepripomínať')}
                     </MenuItem>
                   ))}
                 </MenuList>
@@ -365,7 +366,7 @@ export function Ribbon(props: {
             <Menu>
               <MenuTrigger disableButtonEnhancement>
                 <ToolbarButton icon={<LockIcon />}>
-                  {c.state.security?.encrypt ? 'Šifrované' : c.state.security?.sign ? 'Podpísané' : 'Zabezpečenie'}
+                  {c.state.security?.encrypt ? tr('Šifrované') : c.state.security?.sign ? tr('Podpísané') : tr('Zabezpečenie')}
                 </ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
@@ -375,12 +376,12 @@ export function Ribbon(props: {
                     const set = (x: typeof sec) => c.run((h) => h.setSecurity(x));
                     return (
                       <>
-                        <MenuItem onClick={() => set({})}>{!sec.sign && !sec.encrypt ? '✓ ' : ''}Bez zabezpečenia</MenuItem>
-                        <MenuItem onClick={() => set({ sign: 'smime' })}>{sec.sign === 'smime' && !sec.encrypt ? '✓ ' : ''}Podpísať (S/MIME)</MenuItem>
-                        <MenuItem onClick={() => set({ sign: 'smime', encrypt: 'smime' })}>{sec.encrypt === 'smime' ? '✓ ' : ''}Podpísať a šifrovať (S/MIME)</MenuItem>
-                        <MenuItem onClick={() => set({ sign: 'pgp' })}>{sec.sign === 'pgp' && !sec.encrypt ? '✓ ' : ''}Podpísať (PGP)</MenuItem>
-                        <MenuItem onClick={() => set({ sign: 'pgp', encrypt: 'pgp' })}>{sec.encrypt === 'pgp' ? '✓ ' : ''}Podpísať a šifrovať (PGP)</MenuItem>
-                        <MenuItem onClick={c.onManageCrypto}>Kľúče a certifikáty…</MenuItem>
+                        <MenuItem onClick={() => set({})}>{!sec.sign && !sec.encrypt ? '✓ ' : ''}{tr('Bez zabezpečenia')}</MenuItem>
+                        <MenuItem onClick={() => set({ sign: 'smime' })}>{sec.sign === 'smime' && !sec.encrypt ? '✓ ' : ''}{tr('Podpísať (S/MIME)')}</MenuItem>
+                        <MenuItem onClick={() => set({ sign: 'smime', encrypt: 'smime' })}>{sec.encrypt === 'smime' ? '✓ ' : ''}{tr('Podpísať a šifrovať (S/MIME)')}</MenuItem>
+                        <MenuItem onClick={() => set({ sign: 'pgp' })}>{sec.sign === 'pgp' && !sec.encrypt ? '✓ ' : ''}{tr('Podpísať (PGP)')}</MenuItem>
+                        <MenuItem onClick={() => set({ sign: 'pgp', encrypt: 'pgp' })}>{sec.encrypt === 'pgp' ? '✓ ' : ''}{tr('Podpísať a šifrovať (PGP)')}</MenuItem>
+                        <MenuItem onClick={c.onManageCrypto}>{tr('Kľúče a certifikáty…')}</MenuItem>
                       </>
                     );
                   })()}
@@ -390,42 +391,42 @@ export function Ribbon(props: {
           </>
         ) : c && p.tab === 'insert' ? (
           <>
-            <ToolbarButton icon={<AttachIcon />} onClick={() => c.run((h) => h.attach())}>Súbor</ToolbarButton>
-            <ToolbarButton onClick={() => c.run((h) => h.insertImage())}>Obrázok</ToolbarButton>
-            <ToolbarButton onClick={() => c.run((h) => h.insertTable())}>Tabuľka</ToolbarButton>
-            <ToolbarButton onClick={() => c.run((h) => h.insertHr())}>Vodorovná čiara</ToolbarButton>
-            <ToolbarButton onClick={() => c.run((h) => h.insertDate())}>Dátum a čas</ToolbarButton>
+            <ToolbarButton icon={<AttachIcon />} onClick={() => c.run((h) => h.attach())}>{tr('Súbor')}</ToolbarButton>
+            <ToolbarButton onClick={() => c.run((h) => h.insertImage())}>{tr('Obrázok')}</ToolbarButton>
+            <ToolbarButton onClick={() => c.run((h) => h.insertTable())}>{tr('Tabuľka')}</ToolbarButton>
+            <ToolbarButton onClick={() => c.run((h) => h.insertHr())}>{tr('Vodorovná čiara')}</ToolbarButton>
+            <ToolbarButton onClick={() => c.run((h) => h.insertDate())}>{tr('Dátum a čas')}</ToolbarButton>
           </>
         ) : p.tab === 'home' || (!c && (p.tab === 'message' || p.tab === 'insert')) ? (
           <>
-            <ToolbarButton appearance="primary" icon={<ComposeIcon />} onClick={p.onCompose}>Nová správa</ToolbarButton>
-            <ToolbarButton className="sr-btn" icon={<SendReceiveIcon />} onClick={p.onSendReceive} title="Skontrolovať poštu na všetkých kontách a odoslať čakajúce správy (F9)">Odoslať a prijať</ToolbarButton>
+            <ToolbarButton appearance="primary" icon={<ComposeIcon />} onClick={p.onCompose}>{tr('Nová správa')}</ToolbarButton>
+            <ToolbarButton className="sr-btn" icon={<SendReceiveIcon />} onClick={p.onSendReceive} title={tr('Skontrolovať poštu na všetkých kontách a odoslať čakajúce správy (F9)')}>{tr('Odoslať a prijať')}</ToolbarButton>
             <ToolbarDivider />
-            <ToolbarButton icon={<ReplyIcon />} disabled={!p.hasMessage} onClick={p.onReply}>Odpovedať</ToolbarButton>
-            <ToolbarButton icon={<ReplyAllIcon />} disabled={!p.hasMessage} onClick={p.onReplyAll}>Všetkým</ToolbarButton>
+            <ToolbarButton icon={<ReplyIcon />} disabled={!p.hasMessage} onClick={p.onReply}>{tr('Odpovedať')}</ToolbarButton>
+            <ToolbarButton icon={<ReplyAllIcon />} disabled={!p.hasMessage} onClick={p.onReplyAll}>{tr('Všetkým')}</ToolbarButton>
             <Menu positioning="below-start">
               <MenuTrigger disableButtonEnhancement>
-                <ToolbarButton icon={<ForwardIcon />} disabled={!p.hasMessage}>Poslať ďalej ▾</ToolbarButton>
+                <ToolbarButton icon={<ForwardIcon />} disabled={!p.hasMessage}>{tr('Poslať ďalej ▾')}</ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
-                  <MenuItem icon={<ForwardIcon />} onClick={() => p.onForward('inline')}>Poslať ďalej</MenuItem>
-                  <MenuItem onClick={() => p.onForward('attachment')}>Poslať ďalej ako prílohu…</MenuItem>
-                  <MenuItem onClick={() => p.onForward('redirect')}>Poslať ďalej ako originál…</MenuItem>
+                  <MenuItem icon={<ForwardIcon />} onClick={() => p.onForward('inline')}>{tr('Poslať ďalej')}</MenuItem>
+                  <MenuItem onClick={() => p.onForward('attachment')}>{tr('Poslať ďalej ako prílohu…')}</MenuItem>
+                  <MenuItem onClick={() => p.onForward('redirect')}>{tr('Poslať ďalej ako originál…')}</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
             <ToolbarDivider />
-            <ToolbarButton icon={<DeleteIcon />} disabled={!p.hasMessage} onClick={p.onDelete}>Odstrániť</ToolbarButton>
-            <ToolbarButton icon={<ArchiveIcon />} disabled={!p.hasMessage} onClick={p.onArchive}>Archív</ToolbarButton>
+            <ToolbarButton icon={<DeleteIcon />} disabled={!p.hasMessage} onClick={p.onDelete}>{tr('Odstrániť')}</ToolbarButton>
+            <ToolbarButton icon={<ArchiveIcon />} disabled={!p.hasMessage} onClick={p.onArchive}>{tr('Archív')}</ToolbarButton>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <ToolbarButton icon={<MoveIcon />} disabled={!p.hasMessage || !p.canMove}>Presunúť</ToolbarButton>
+                <ToolbarButton icon={<MoveIcon />} disabled={!p.hasMessage || !p.canMove}>{tr('Presunúť')}</ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
                   {p.folders.map((f) => (
-                    <MenuItem key={f.path} onClick={() => p.onMove(f.path)} style={{ paddingLeft: 12 + f.depth * 14 }}>
+                    <MenuItem key={f.path} onClick={() => p.onMove(f.path)} style={{ paddingInlineStart: 12 + f.depth * 14 }}>
                       {f.name}
                     </MenuItem>
                   ))}
@@ -434,14 +435,14 @@ export function Ribbon(props: {
             </Menu>
             <ToolbarDivider />
             <ToolbarButton icon={p.seen ? <MarkUnreadIcon /> : <MarkReadIcon />} disabled={!p.hasMessage} onClick={p.onToggleSeen}>
-              {p.seen ? 'Neprečítané' : 'Prečítané'}
+              {p.seen ? tr('Neprečítané') : tr('Prečítané')}
             </ToolbarButton>
             <ToolbarButton icon={<FlagIcon />} disabled={!p.hasMessage} onClick={p.onToggleFlag}>
-              {p.flagged ? 'Zrušiť vlajku' : 'Vlajka'}
+              {p.flagged ? tr('Zrušiť vlajku') : 'Vlajka'}
             </ToolbarButton>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <ToolbarButton icon={<TagIcon />} disabled={!p.hasMessage}>Kategorizovať</ToolbarButton>
+                <ToolbarButton icon={<TagIcon />} disabled={!p.hasMessage}>{tr('Kategorizovať')}</ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
@@ -453,111 +454,110 @@ export function Ribbon(props: {
                       </MenuItem>
                     );
                   })}
-                  <MenuItem onClick={() => p.onOrganize('categories')}>Spravovať kategórie…</MenuItem>
+                  <MenuItem onClick={() => p.onOrganize('categories')}>{tr('Spravovať kategórie…')}</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
             <ToolbarButton icon={<PinIcon />} disabled={!p.hasMessage} onClick={p.onTogglePin}>
-              {p.pinned ? 'Odopnúť' : 'Pripnúť'}
+              {p.pinned ? tr('Odopnúť') : tr('Pripnúť')}
             </ToolbarButton>
             <SnoozeMenu disabled={!p.hasMessage} onSnooze={p.onSnooze} />
             <TaskMenu disabled={!p.hasMessage} onTask={p.onTask} />
             <ToolbarDivider />
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <ToolbarButton icon={<QuickStepIcon />}>Rýchle kroky</ToolbarButton>
+                <ToolbarButton icon={<QuickStepIcon />}>{tr('Rýchle kroky')}</ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
                   {p.quickSteps.map((q) => (
                     <MenuItem key={q.id} disabled={!p.hasMessage} onClick={() => p.onQuickStep(q)}>{q.name}</MenuItem>
                   ))}
-                  {!p.quickSteps.length && <MenuItem disabled>Zatiaľ žiadne</MenuItem>}
-                  <MenuItem onClick={() => p.onOrganize('quick')}>Spravovať rýchle kroky…</MenuItem>
+                  {!p.quickSteps.length && <MenuItem disabled>{tr('Zatiaľ žiadne')}</MenuItem>}
+                  <MenuItem onClick={() => p.onOrganize('quick')}>{tr('Spravovať rýchle kroky…')}</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
-            <ToolbarButton icon={<RulesIcon />} onClick={() => p.onOrganize('rules')}>Pravidlá</ToolbarButton>
+            <ToolbarButton icon={<RulesIcon />} onClick={() => p.onOrganize('rules')}>{tr('Pravidlá')}</ToolbarButton>
             <ToolbarDivider />
-            <ToolbarButton icon={<SyncIcon />} onClick={p.onRefresh}>Obnoviť</ToolbarButton>
-            <ToolbarButton icon={<SignatureIcon />} onClick={p.onSignatures}>Podpisy</ToolbarButton>
+            <ToolbarButton icon={<SyncIcon />} onClick={p.onRefresh}>{tr('Obnoviť')}</ToolbarButton>
+            <ToolbarButton icon={<SignatureIcon />} onClick={p.onSignatures}>{tr('Podpisy')}</ToolbarButton>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <ToolbarButton icon={<FileIcon />}>Súbor</ToolbarButton>
+                <ToolbarButton icon={<FileIcon />}>{tr('Súbor')}</ToolbarButton>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
-                  <MenuItem disabled={!p.hasMessage} onClick={() => p.onIo('print')}>{kb('Tlačiť správu (Ctrl+P)')}</MenuItem>
-                  <MenuItem disabled={!p.hasMessage} onClick={() => p.onIo('pdf')}>Uložiť správu ako PDF</MenuItem>
-                  <MenuItem disabled={!p.hasMessage} onClick={() => p.onIo('eml')}>Uložiť správu ako .eml</MenuItem>
-                  <MenuItem onClick={() => p.onIo('mbox')}>Exportovať priečinok (.mbox)</MenuItem>
-                  <MenuItem onClick={() => p.onIo('import')}>Importovať .eml / .mbox…</MenuItem>
-                  <MenuItem onClick={() => p.onIo('thunderbird')}>Importovať z Thunderbirdu…</MenuItem>
-                  <MenuItem onClick={() => p.onIo('backup')}>Exportovať nastavenia…</MenuItem>
-                  <MenuItem onClick={() => p.onIo('restore')}>Importovať nastavenia…</MenuItem>
-                  <MenuItem onClick={() => p.onIo('shortcuts')}>Klávesové skratky</MenuItem>
-                  <MenuItem onClick={() => p.onIo('update')}>Skontrolovať aktualizácie</MenuItem>
+                  <MenuItem disabled={!p.hasMessage} onClick={() => p.onIo('print')}>{kb(tr('Tlačiť správu (Ctrl+P)'))}</MenuItem>
+                  <MenuItem disabled={!p.hasMessage} onClick={() => p.onIo('pdf')}>{tr('Uložiť správu ako PDF')}</MenuItem>
+                  <MenuItem disabled={!p.hasMessage} onClick={() => p.onIo('eml')}>{tr('Uložiť správu ako .eml')}</MenuItem>
+                  <MenuItem onClick={() => p.onIo('mbox')}>{tr('Exportovať priečinok (.mbox)')}</MenuItem>
+                  <MenuItem onClick={() => p.onIo('import')}>{tr('Importovať .eml / .mbox…')}</MenuItem>
+                  <MenuItem onClick={() => p.onIo('thunderbird')}>{tr('Importovať z Thunderbirdu…')}</MenuItem>
+                  <MenuItem onClick={() => p.onIo('backup')}>{tr('Exportovať nastavenia…')}</MenuItem>
+                  <MenuItem onClick={() => p.onIo('restore')}>{tr('Importovať nastavenia…')}</MenuItem>
+                  <MenuItem onClick={() => p.onIo('shortcuts')}>{tr('Klávesové skratky')}</MenuItem>
+                  <MenuItem onClick={() => p.onIo('update')}>{tr('Skontrolovať aktualizácie')}</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
             {p.onEditAccount && (
-              <ToolbarButton icon={<SettingsIcon />} onClick={p.onEditAccount}>Nastavenia konta</ToolbarButton>
+              <ToolbarButton icon={<SettingsIcon />} onClick={p.onEditAccount}>{tr('Nastavenia konta')}</ToolbarButton>
             )}
           </>
         ) : (
           <>
-            <label className="ribbon-label">Téma</label>
+            <label className="ribbon-label">{tr('Téma')}</label>
             <Select size="small" value={p.theme} onChange={(_, d) => p.onTheme(d.value as ThemeKey)}>
               {[...BUILTIN_THEMES, ...p.customThemes].map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
             </Select>
-            <ToolbarButton onClick={p.onEditThemes}>Vlastné témy…</ToolbarButton>
+            <ToolbarButton onClick={p.onEditThemes}>{tr('Vlastné témy…')}</ToolbarButton>
             <ToolbarDivider />
             <ToolbarButton icon={<PanelIcon />} onClick={p.onToggleRight}>
-              {p.rightOpen ? 'Skryť pravý panel' : 'Zobraziť pravý panel'}
+              {p.rightOpen ? tr('Skryť pravý panel') : tr('Zobraziť pravý panel')}
             </ToolbarButton>
-            <ToolbarButton onClick={() => p.onCompact(!p.compact)}>{p.compact ? 'Plný ribbon' : 'Kompaktný ribbon'}</ToolbarButton>
+            <ToolbarButton onClick={() => p.onCompact(!p.compact)}>{p.compact ? tr('Plný ribbon') : tr('Kompaktný ribbon')}</ToolbarButton>
             {p.onMyDay && (
               <>
-                <ToolbarButton icon={<CalendarSmallIcon />} onClick={() => p.onMyDay!({ ...p.myDay!, calendar: !p.myDay!.calendar })} aria-pressed={p.myDay!.calendar} title="Náhľad kalendára vedľa čítacieho panela">
-                  {p.myDay!.calendar ? '✓ ' : ''}Kalendár pri pošte
+                <ToolbarButton icon={<CalendarSmallIcon />} onClick={() => p.onMyDay!({ ...p.myDay!, calendar: !p.myDay!.calendar })} aria-pressed={p.myDay!.calendar} title={tr('Náhľad kalendára vedľa čítacieho panela')}>
+                  {p.myDay!.calendar ? '✓ ' : ''}{tr('Kalendár pri pošte')}
                 </ToolbarButton>
-                <ToolbarButton icon={<TasksSmallIcon />} onClick={() => p.onMyDay!({ ...p.myDay!, tasks: !p.myDay!.tasks })} aria-pressed={p.myDay!.tasks} title="Náhľad úloh vedľa čítacieho panela">
-                  {p.myDay!.tasks ? '✓ ' : ''}Úlohy pri pošte
+                <ToolbarButton icon={<TasksSmallIcon />} onClick={() => p.onMyDay!({ ...p.myDay!, tasks: !p.myDay!.tasks })} aria-pressed={p.myDay!.tasks} title={tr('Náhľad úloh vedľa čítacieho panela')}>
+                  {p.myDay!.tasks ? '✓ ' : ''}{tr('Úlohy pri pošte')}
                 </ToolbarButton>
               </>
             )}
             {p.onToggleSummary && (
-              <ToolbarButton icon={<HomeIcon />} onClick={p.onToggleSummary} aria-pressed={!!p.summaryEnabled} title="Úvodná stránka s prehľadom kont, stretnutí a úloh">
-                {p.summaryEnabled ? '✓ ' : ''}Súhrn
+              <ToolbarButton icon={<HomeIcon />} onClick={p.onToggleSummary} aria-pressed={!!p.summaryEnabled} title={tr('Úvodná stránka s prehľadom kont, stretnutí a úloh')}>
+                {p.summaryEnabled ? '✓ ' : ''}{tr('Súhrn')}
               </ToolbarButton>
             )}
             {p.onToggleAllInboxes && (
-              <ToolbarButton icon={<AllInboxIcon />} onClick={p.onToggleAllInboxes} aria-pressed={!!p.allInboxes} title="Ikona „Všetky doručené“ v páse kont vľavo">
-                {p.allInboxes ? '✓ ' : ''}Všetky doručené
+              <ToolbarButton icon={<AllInboxIcon />} onClick={p.onToggleAllInboxes} aria-pressed={!!p.allInboxes} title={tr('Ikona „Všetky doručené“ v páse kont vľavo')}>
+                {p.allInboxes ? '✓ ' : ''}{tr('Všetky doručené')}
               </ToolbarButton>
             )}
             <ToolbarButton icon={<ConversationIcon />} onClick={() => p.onConversations(!p.conversations)} aria-pressed={p.conversations}>
-              {p.conversations ? '✓ ' : ''}Konverzácie
+              {p.conversations ? '✓ ' : ''}{tr('Konverzácie')}
             </ToolbarButton>
-            <ToolbarButton icon={<SearchSmallIcon />} onClick={() => p.onOrganize('searches')}>Uložené hľadania</ToolbarButton>
+            <ToolbarButton icon={<SearchSmallIcon />} onClick={() => p.onOrganize('searches')}>{tr('Uložené hľadania')}</ToolbarButton>
             <ToolbarDivider />
             <ToolbarButton onClick={() => p.onDensity(p.density === 'compact' ? 'comfortable' : 'compact')}>
-              {p.density === 'compact' ? 'Pohodlný zoznam' : 'Kompaktný zoznam'}
+              {p.density === 'compact' ? tr('Pohodlný zoznam') : tr('Kompaktný zoznam')}
             </ToolbarButton>
             <ToolbarButton onClick={() => p.onPreviewLine(!p.previewLine)} aria-pressed={p.previewLine}>
-              {p.previewLine ? '✓ ' : ''}Náhľad textu v zozname
+              {p.previewLine ? '✓ ' : ''}{tr('Náhľad textu v zozname')}
             </ToolbarButton>
-            <ToolbarButton onClick={() => p.onOpenMode(p.openMode === 'window' ? 'tab' : 'window')} title="Dvojklik alebo Enter na správu; so Shiftom opačne">
-              Dvojklik otvorí: {p.openMode === 'window' ? 'nové okno' : 'kartu'}
+            <ToolbarButton onClick={() => p.onOpenMode(p.openMode === 'window' ? 'tab' : 'window')} title={tr('Dvojklik alebo Enter na správu; so Shiftom opačne')}>{tr('Dvojklik otvorí:')}{' '}{p.openMode === 'window' ? tr('nové okno') : 'kartu'}
             </ToolbarButton>
             <ToolbarButton onClick={() => p.onRunInBackground(!p.runInBackground)} aria-pressed={p.runInBackground}>
-              {p.runInBackground ? '✓ ' : ''}Po zatvorení bežať pri hodinách
+              {p.runInBackground ? '✓ ' : ''}{tr('Po zatvorení bežať pri hodinách')}
             </ToolbarButton>
             <ToolbarDivider />
-            <ToolbarButton onClick={p.onToggleGpu}>{p.gpuOff ? 'Zapnúť hardvérovú akceleráciu' : 'Vypnúť hardvérovú akceleráciu'}</ToolbarButton>
-            <ToolbarButton onClick={p.onOpenLog}>Záznam chýb</ToolbarButton>
+            <ToolbarButton onClick={p.onToggleGpu}>{p.gpuOff ? tr('Zapnúť hardvérovú akceleráciu') : tr('Vypnúť hardvérovú akceleráciu')}</ToolbarButton>
+            <ToolbarButton onClick={p.onOpenLog}>{tr('Záznam chýb')}</ToolbarButton>
           </>
         )}
       </Toolbar>
@@ -581,22 +581,22 @@ export interface ModuleDef<K extends string> {
 }
 
 export const IMAP_MODULES: ModuleDef<ImapModule>[] = [
-  { key: 'mail', label: 'Pošta', icon: <MailIcon /> },
-  { key: 'calendar', label: 'Kalendár', icon: <CalendarIcon /> },
-  { key: 'tasks', label: 'Úlohy', icon: <TasksIcon /> },
-  { key: 'contacts', label: 'Kontakty', icon: <ContactsIcon /> },
+  { key: 'mail', label: tr('Pošta'), icon: <MailIcon /> },
+  { key: 'calendar', label: tr('Kalendár'), icon: <CalendarIcon /> },
+  { key: 'tasks', label: tr('Úlohy'), icon: <TasksIcon /> },
+  { key: 'contacts', label: tr('Kontakty'), icon: <ContactsIcon /> },
 ];
 
 /** Firemný Outlook (Microsoft 365 pre prácu): pošta + firemné aplikácie. */
 export const M365_WORK_MODULES: ModuleDef<M365Module>[] = [
-  { key: 'mail', label: 'Pošta', icon: <MailIcon />, section: 'Outlook' },
-  { key: 'calendar', label: 'Kalendár', icon: <CalendarIcon /> },
-  { key: 'todo', label: 'To Do', icon: <TasksIcon /> },
-  { key: 'people', label: 'Ľudia', icon: <ContactsIcon /> },
-  { key: 'copilot', label: 'Copilot', icon: <CopilotIcon />, sep: true, section: 'Firemné' },
-  { key: 'teams', label: 'Teams (firemné)', icon: <TeamsIcon /> },
+  { key: 'mail', label: tr('Pošta'), icon: <MailIcon />, section: 'Outlook' },
+  { key: 'calendar', label: tr('Kalendár'), icon: <CalendarIcon /> },
+  { key: 'todo', label: tr('To Do'), icon: <TasksIcon /> },
+  { key: 'people', label: tr('Ľudia'), icon: <ContactsIcon /> },
+  { key: 'copilot', label: 'Copilot', icon: <CopilotIcon />, sep: true, section: tr('Firemné') },
+  { key: 'teams', label: tr('Teams (firemné)'), icon: <TeamsIcon /> },
   { key: 'planner', label: 'Planner', icon: <PlannerIcon /> },
-  { key: 'onedrive', label: 'OneDrive pre prácu', icon: <CloudIcon /> },
+  { key: 'onedrive', label: tr('OneDrive pre prácu'), icon: <CloudIcon /> },
   { key: 'sharepoint', label: 'SharePoint', icon: <SharePointIcon /> },
   { key: 'word', label: 'Word', icon: <WordIcon /> },
   { key: 'excel', label: 'Excel', icon: <ExcelIcon /> },
@@ -611,12 +611,12 @@ export const M365_WORK_MODULES: ModuleDef<M365Module>[] = [
 export const WEBMAIL_MODULES: ModuleDef<M365Module>[] = [{ key: 'mail', label: 'Webmail', icon: <MailIcon /> }];
 
 export const M365_PERSONAL_MODULES: ModuleDef<M365Module>[] = [
-  { key: 'mail', label: 'Pošta', icon: <MailIcon />, section: 'Outlook' },
-  { key: 'calendar', label: 'Kalendár', icon: <CalendarIcon /> },
-  { key: 'todo', label: 'To Do', icon: <TasksIcon /> },
-  { key: 'people', label: 'Ľudia', icon: <ContactsIcon /> },
-  { key: 'copilot', label: 'Copilot', icon: <CopilotIcon />, sep: true, section: 'Osobné' },
-  { key: 'teams', label: 'Teams (osobné)', icon: <TeamsIcon /> },
+  { key: 'mail', label: tr('Pošta'), icon: <MailIcon />, section: 'Outlook' },
+  { key: 'calendar', label: tr('Kalendár'), icon: <CalendarIcon /> },
+  { key: 'todo', label: tr('To Do'), icon: <TasksIcon /> },
+  { key: 'people', label: tr('Ľudia'), icon: <ContactsIcon /> },
+  { key: 'copilot', label: 'Copilot', icon: <CopilotIcon />, sep: true, section: tr('Osobné') },
+  { key: 'teams', label: tr('Teams (osobné)'), icon: <TeamsIcon /> },
   { key: 'onedrive', label: 'OneDrive', icon: <CloudIcon /> },
   { key: 'word', label: 'Word', icon: <WordIcon /> },
   { key: 'excel', label: 'Excel', icon: <ExcelIcon /> },
@@ -627,7 +627,7 @@ export const M365_PERSONAL_MODULES: ModuleDef<M365Module>[] = [
 
 export function ModuleRail<K extends string>(props: { modules: ModuleDef<K>[]; active: K | null; color: string; onSelect: (k: K) => void; /** otvoriť v novej karte (vložený Outlook) */ onSelectNew?: (k: K) => void; footer?: React.ReactNode }) {
   return (
-    <nav className="rail" aria-label="Moduly konta">
+    <nav className="rail" aria-label={tr('Moduly konta')}>
       {props.modules.map((m) => {
         const on = props.active === m.key;
         return (
@@ -643,7 +643,7 @@ export function ModuleRail<K extends string>(props: { modules: ModuleDef<K>[]; a
                   // prostredné tlačidlo myši = nová karta (ako v prehliadači)
                   onAuxClick={(e) => e.button === 1 && props.onSelectNew?.(m.key)}
                   aria-pressed={on}
-                  title={props.onSelectNew ? `${m.label} – pravý klik alebo Ctrl+klik: otvoriť v novej karte` : undefined}
+                  title={props.onSelectNew ? tr('{0} – pravý klik alebo Ctrl+klik: otvoriť v novej karte', m.label) : undefined}
                 >
                   {m.icon}
                   <span className="rail-label">{m.label}</span>
@@ -655,8 +655,8 @@ export function ModuleRail<K extends string>(props: { modules: ModuleDef<K>[]; a
                   <MenuTrigger disableButtonEnhancement>{btn}</MenuTrigger>
                   <MenuPopover>
                     <MenuList>
-                      <MenuItem onClick={() => props.onSelect(m.key)}>Otvoriť</MenuItem>
-                      <MenuItem onClick={() => props.onSelectNew!(m.key)} secondaryContent="Ctrl+klik">Otvoriť v novej karte</MenuItem>
+                      <MenuItem onClick={() => props.onSelect(m.key)}>{tr('Otvoriť')}</MenuItem>
+                      <MenuItem onClick={() => props.onSelectNew!(m.key)} secondaryContent="Ctrl+klik">{tr('Otvoriť v novej karte')}</MenuItem>
                     </MenuList>
                   </MenuPopover>
                 </Menu>
@@ -722,10 +722,10 @@ export function RailEditor(props: {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 520 }}>
         <DialogBody>
-          <DialogTitle>Pás aplikácií vľavo</DialogTitle>
+          <DialogTitle>{tr('Pás aplikácií vľavo')}</DialogTitle>
           <DialogContent className="dialog-content">
-            <Checkbox label="Zobraziť pás aplikácií (vypnutý = viac miesta pre Outlook; zapneš ho späť v nastaveniach konta)" checked={!off} onChange={(_, d) => setOff(!d.checked)} />
-            <div className="muted small">Poradie zmeníš ťahaním alebo šípkami. Odškrtnuté aplikácie sa v páse nezobrazia (Pošta ostáva vždy).</div>
+            <Checkbox label={tr('Zobraziť pás aplikácií (vypnutý = viac miesta pre Outlook; zapneš ho späť v nastaveniach konta)')} checked={!off} onChange={(_, d) => setOff(!d.checked)} />
+            <div className="muted small">{tr('Poradie zmeníš ťahaním alebo šípkami. Odškrtnuté aplikácie sa v páse nezobrazia (Pošta ostáva vždy).')}</div>
             <div className="rail-edit">
               {items.map((m, i) => (
                 <div
@@ -737,38 +737,37 @@ export function RailEditor(props: {
                   onDragEnd={() => setDrag(null)}
                 >
                   <span className="rail-edit-grip" aria-hidden="true">⋮⋮</span>
-                  <Checkbox checked={m.key === 'mail' || !hidden.includes(m.key)} disabled={m.key === 'mail'} onChange={(_, d) => setHidden((h) => (d.checked ? h.filter((x) => x !== m.key) : [...h, m.key]))} aria-label={`Zobraziť ${m.label}`} />
+                  <Checkbox checked={m.key === 'mail' || !hidden.includes(m.key)} disabled={m.key === 'mail'} onChange={(_, d) => setHidden((h) => (d.checked ? h.filter((x) => x !== m.key) : [...h, m.key]))} aria-label={tr('Zobraziť {0}', m.label)} />
                   <span className="rail-edit-ico">{m.icon}</span>
                   <span className="grow">{m.label}{m.key.startsWith('custom:') && <span className="muted small"> · {custom.find((c) => c.key === m.key)?.url.replace(/^https:\/\//, '')}</span>}</span>
-                  <button className="ics-mini" disabled={!i} onClick={() => move(m.key, i - 1)} aria-label="Vyššie">↑</button>
-                  <button className="ics-mini" disabled={i === items.length - 1} onClick={() => move(m.key, i + 1)} aria-label="Nižšie">↓</button>
+                  <button className="ics-mini" disabled={!i} onClick={() => move(m.key, i - 1)} aria-label={tr('Vyššie')}>↑</button>
+                  <button className="ics-mini" disabled={i === items.length - 1} onClick={() => move(m.key, i + 1)} aria-label={tr('Nižšie')}>↓</button>
                   {m.key.startsWith('custom:') && (
-                    <button className="ics-mini" onClick={() => { setCustom((c) => c.filter((x) => x.key !== m.key)); setOrder((o) => o.filter((x) => x !== m.key)); }} aria-label={`Odstrániť ${m.label}`}>×</button>
+                    <button className="ics-mini" onClick={() => { setCustom((c) => c.filter((x) => x.key !== m.key)); setOrder((o) => o.filter((x) => x !== m.key)); }} aria-label={tr('Odstrániť {0}', m.label)}>×</button>
                   )}
                 </div>
               ))}
             </div>
             <div className="ics-add">
-              <b>Pridať vlastný odkaz</b>
+              <b>{tr('Pridať vlastný odkaz')}</b>
               <div className="ics-edit-row">
-                <Input size="small" className="grow" placeholder="Názov (napr. Bookings)" value={form.label} onChange={(_, d) => setForm({ ...form, label: d.value })} />
+                <Input size="small" className="grow" placeholder={tr('Názov (napr. Bookings)')} value={form.label} onChange={(_, d) => setForm({ ...form, label: d.value })} />
                 <Input size="small" className="grow" placeholder="https://…" value={form.url} onChange={(_, d) => setForm({ ...form, url: d.value })} />
-                <Button size="small" onClick={addCustom} disabled={!form.url.trim()}>Pridať</Button>
+                <Button size="small" onClick={addCustom} disabled={!form.url.trim()}>{tr('Pridať')}</Button>
               </div>
-              <span className="muted small">Otvorí sa ako karta s prihlásením tohto konta (napr. Bookings, Power BI, intranet na SharePointe).</span>
+              <span className="muted small">{tr('Otvorí sa ako karta s prihlásením tohto konta (napr. Bookings, Power BI, intranet na SharePointe).')}</span>
             </div>
           </DialogContent>
           <DialogActions>
-            <Button appearance="subtle" onClick={() => { setOrder(defaultOrder.concat(custom.map((c) => c.key))); setHidden([]); }}>Pôvodné</Button>
-            <Button onClick={props.onClose}>Zrušiť</Button>
+            <Button appearance="subtle" onClick={() => { setOrder(defaultOrder.concat(custom.map((c) => c.key))); setHidden([]); }}>{tr('Pôvodné')}</Button>
+            <Button onClick={props.onClose}>{tr('Zrušiť')}</Button>
             <Button
               appearance="primary"
               onClick={() => {
                 const isDefault = order.slice(0, defaultOrder.length).every((k, i) => k === defaultOrder[i]);
                 props.onSave({ railOrder: isDefault ? undefined : order, railHidden: hidden.length ? hidden : undefined, railCustom: custom.length ? custom : undefined, railOff: off || undefined });
               }}
-            >
-              Uložiť
+            >{tr('Uložiť')}
             </Button>
           </DialogActions>
         </DialogBody>
@@ -784,7 +783,7 @@ export function AccountRailFooter(props: { accountName: string; onZimbra?: (tab?
       {props.onZimbra && (
         <Menu positioning="after-bottom">
           <MenuTrigger disableButtonEnhancement>
-            <Tooltip content={`Zimbra – ${props.accountName}: neprítomnosť, filtre, zdieľania, heslo…`} relationship="label" positioning="after">
+            <Tooltip content={tr('Zimbra – {0}: neprítomnosť, filtre, zdieľania, heslo…', props.accountName)} relationship="label" positioning="after">
               <button className="rail-btn">
                 <ServerIcon />
                 <span className="rail-label">Zimbra</span>
@@ -793,21 +792,21 @@ export function AccountRailFooter(props: { accountName: string; onZimbra?: (tab?
           </MenuTrigger>
           <MenuPopover>
             <MenuList>
-              <MenuGroupHeader>Zimbra – {props.accountName}</MenuGroupHeader>
-              <MenuItem onClick={() => props.onZimbra!('ooo')}>Neprítomnosť (automatická odpoveď)</MenuItem>
-              <MenuItem onClick={() => props.onZimbra!('filters')}>Filtre na serveri</MenuItem>
-              <MenuItem onClick={() => props.onZimbra!('shares')}>Zdieľané od kolegov</MenuItem>
-              <MenuItem onClick={() => props.onZimbra!('spam')}>Spam: dôveryhodní a blokovaní</MenuItem>
-              <MenuItem onClick={() => props.onZimbra!('sync')}>Podpisy, identity a značky</MenuItem>
-              <MenuItem onClick={() => props.onZimbra!('password')}>Zmeniť heslo</MenuItem>
+              <MenuGroupHeader>{tr('Zimbra –')}{' '}{props.accountName}</MenuGroupHeader>
+              <MenuItem onClick={() => props.onZimbra!('ooo')}>{tr('Neprítomnosť (automatická odpoveď)')}</MenuItem>
+              <MenuItem onClick={() => props.onZimbra!('filters')}>{tr('Filtre na serveri')}</MenuItem>
+              <MenuItem onClick={() => props.onZimbra!('shares')}>{tr('Zdieľané od kolegov')}</MenuItem>
+              <MenuItem onClick={() => props.onZimbra!('spam')}>{tr('Spam: dôveryhodní a blokovaní')}</MenuItem>
+              <MenuItem onClick={() => props.onZimbra!('sync')}>{tr('Podpisy, identity a značky')}</MenuItem>
+              <MenuItem onClick={() => props.onZimbra!('password')}>{tr('Zmeniť heslo')}</MenuItem>
             </MenuList>
           </MenuPopover>
         </Menu>
       )}
-      <Tooltip content={`Nastavenia konta ${props.accountName}`} relationship="label" positioning="after">
+      <Tooltip content={tr('Nastavenia konta {0}', props.accountName)} relationship="label" positioning="after">
         <button className="rail-btn" onClick={props.onAccount}>
           <SettingsIcon />
-          <span className="rail-label">Konto</span>
+          <span className="rail-label">{tr('Konto')}</span>
         </button>
       </Tooltip>
     </>

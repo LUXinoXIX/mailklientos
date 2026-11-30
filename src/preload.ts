@@ -4,6 +4,8 @@ import type { AppEvent, MailApi, WebEvent } from './core/api';
 const inv = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args);
 
 const api: MailApi = {
+  uiLang: (process.argv.find((a) => a.startsWith('--ui-lang=')) ?? '').slice('--ui-lang='.length),
+  setLanguage: (l) => inv('app:setLanguage', l),
   platform: process.platform,
   listAccounts: () => inv('accounts:list'),
   saveAccount: (acc, password) => inv('accounts:save', acc, password),

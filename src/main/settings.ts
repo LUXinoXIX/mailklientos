@@ -6,6 +6,7 @@ import path from 'node:path';
 import { app, nativeImage, BrowserWindow, dialog, shell } from 'electron';
 import { DEFAULT_SETTINGS, type AppSettings, type LauncherItem } from '../core/settings';
 
+import { tr } from '../core/i18n';
 const file = () => path.join(app.getPath('userData'), 'settings.json');
 
 export function loadSettings(): AppSettings {
@@ -42,7 +43,7 @@ export async function runLauncher(l: LauncherItem): Promise<string> {
     await shell.openExternal(t);
     return '';
   }
-  if (!fs.existsSync(t)) return `Program sa nenašiel: ${t}`;
+  if (!fs.existsSync(t)) return tr('Program sa nenašiel: {0}', t);
   if (l.args?.length) {
     const child = spawn(t, l.args, { detached: true, stdio: 'ignore', cwd: path.dirname(t) });
     child.on('error', () => undefined);
@@ -66,16 +67,16 @@ export async function runLauncher(l: LauncherItem): Promise<string> {
 export async function pickProgram(win: BrowserWindow | null): Promise<{ target: string; name: string } | null> {
   const filters =
     process.platform === 'win32'
-      ? [{ name: 'Programy', extensions: ['exe', 'lnk', 'bat', 'cmd', 'msc'] }, { name: 'Všetky súbory', extensions: ['*'] }]
+      ? [{ name: 'Programy', extensions: ['exe', 'lnk', 'bat', 'cmd', 'msc'] }, { name: tr('Všetky súbory'), extensions: ['*'] }]
       : process.platform === 'darwin'
-        ? [{ name: 'Aplikácie', extensions: ['app'] }, { name: 'Všetky súbory', extensions: ['*'] }]
-        : [{ name: 'Všetky súbory', extensions: ['*'] }];
+        ? [{ name: tr('Aplikácie'), extensions: ['app'] }, { name: tr('Všetky súbory'), extensions: ['*'] }]
+        : [{ name: tr('Všetky súbory'), extensions: ['*'] }];
   const opts: Electron.OpenDialogOptions = {
-    title: 'Vyber program',
+    title: tr('Vyber program'),
     // Mac: aplikácia (.app) je balík – vyberá sa ako súbor (s treatPackageAsDirectory by sa otvorila ako priečinok)
     properties: ['openFile'],
     filters,
-    defaultPath: process.platform === 'win32' ? 'C:\\Program Files' : process.platform === 'darwin' ? '/Applications' : '/usr/bin',
+    defaultPath: process.platform === 'win32' ? tr('C:\\Program Files') : process.platform === 'darwin' ? '/Applications' : '/usr/bin',
   };
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
   if (r.canceled || !r.filePaths[0]) return null;
@@ -173,11 +174,11 @@ async function winIcon(target: string): Promise<string | null> {
 /** Vlastná ikona programu: obrázok (png, jpg, ico, svg…) alebo ikona z iného programu (.exe, .lnk) → data URL */
 export async function pickLauncherIcon(win: BrowserWindow | null): Promise<string | null> {
   const opts: Electron.OpenDialogOptions = {
-    title: 'Vyber ikonu',
+    title: tr('Vyber ikonu'),
     properties: ['openFile'],
     filters: [
-      { name: 'Obrázky a ikony', extensions: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'ico', 'svg', 'webp', ...(process.platform === 'win32' ? ['exe', 'lnk', 'dll'] : [])] },
-      { name: 'Všetky súbory', extensions: ['*'] },
+      { name: tr('Obrázky a ikony'), extensions: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'ico', 'svg', 'webp', ...(process.platform === 'win32' ? ['exe', 'lnk', 'dll'] : [])] },
+      { name: tr('Všetky súbory'), extensions: ['*'] },
     ],
   };
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
@@ -185,12 +186,12 @@ export async function pickLauncherIcon(win: BrowserWindow | null): Promise<strin
   if (!f) return null;
   if (/\.svg$/i.test(f)) {
     const buf = fs.readFileSync(f);
-    if (buf.length > 200_000) throw new Error('Obrázok SVG je príliš veľký (max. 200 kB).');
+    if (buf.length > 200_000) throw new Error(tr('Obrázok SVG je príliš veľký (max. 200 kB).'));
     return `data:image/svg+xml;base64,${buf.toString('base64')}`;
   }
   if (/\.(png|jpe?g|gif|bmp|ico|webp)$/i.test(f)) {
     const img = nativeImage.createFromPath(f);
-    if (img.isEmpty()) throw new Error('Obrázok sa nepodarilo načítať.');
+    if (img.isEmpty()) throw new Error(tr('Obrázok sa nepodarilo načítať.'));
     const sz = img.getSize();
     return (sz.width > 64 || sz.height > 64 ? img.resize({ width: 64, height: 64, quality: 'best' }) : img).toDataURL();
   }
@@ -198,7 +199,7 @@ export async function pickLauncherIcon(win: BrowserWindow | null): Promise<strin
     const d = await winIcon(f);
     if (d) return d;
   }
-  throw new Error('Z tohto súboru sa ikona nedá získať – vyber obrázok (png, ico, svg…).');
+  throw new Error(tr('Z tohto súboru sa ikona nedá získať – vyber obrázok (png, ico, svg…).'));
 }
 
 export async function programIcon(target: string): Promise<string | null> {

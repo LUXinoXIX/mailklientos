@@ -203,6 +203,10 @@ export interface GoogleGrant {
 }
 
 export interface MailApi {
+  /** jazyk rozhrania tohto okna (z hlavného procesu) */
+  uiLang?: string;
+  /** zmeniť jazyk rozhrania – uloží a reštartuje program */
+  setLanguage(lang: string): Promise<Result<void>>;
   platform: string;
   // kontá
   listAccounts(): Promise<Result<{ accounts: AccountPublic[]; canStoreSecrets: boolean }>>;

@@ -20,6 +20,7 @@ import { RecipientField, formatAddress, splitAddresses, type Contact } from './R
 import { BriefcasePicker } from './BriefcasePicker';
 import { useAttachmentGuard } from './AttachmentGuard';
 
+import { tr, locale } from '../../core/i18n';
 export type ComposeKind = 'new' | 'reply' | 'replyAll' | 'forward';
 
 export interface ComposeInit {
@@ -123,12 +124,12 @@ const fmtSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(
 
 /** Hlavička pôvodnej správy ako v Outlooku (Od / Odoslané / Komu / Kópia / Predmet) + jej obsah. */
 function quoteHtml(m: MessageFull) {
-  const date = m.date ? new Date(m.date).toLocaleString('sk-SK', { dateStyle: 'full', timeStyle: 'short' }) : '';
+  const date = m.date ? new Date(m.date).toLocaleString(locale(), { dateStyle: 'full', timeStyle: 'short' }) : '';
   const head = [
     `<strong>Od:</strong> ${esc(m.fromName ? `${m.fromName} <${m.fromAddress}>` : m.fromAddress)}`,
-    `<strong>Odoslané:</strong> ${esc(date)}`,
+    tr('<strong>Odoslané:</strong> {0}', esc(date)),
     `<strong>Komu:</strong> ${esc(m.to)}`,
-    m.cc ? `<strong>Kópia:</strong> ${esc(m.cc)}` : '',
+    m.cc ? tr('<strong>Kópia:</strong> {0}', esc(m.cc)) : '',
     `<strong>Predmet:</strong> ${esc(m.subject)}`,
   ]
     .filter(Boolean)
@@ -183,56 +184,56 @@ export function FormatBar({ editor, onImage, table = true }: { editor: Editor; o
   const size = (ts.fontSize ?? '').replace(/pt$/, '') || '11';
   const chain = () => editor.chain().focus();
   return (
-    <div className="fmt" role="toolbar" aria-label="Formátovanie textu">
-      <Select size="small" aria-label="Písmo" value={FONTS.includes(font) ? font : 'Aptos'} onChange={(_, d) => chain().setFontFamily(d.value).run()} className="fmt-font">
+    <div className="fmt" role="toolbar" aria-label={tr('Formátovanie textu')}>
+      <Select size="small" aria-label={tr('Písmo')} value={FONTS.includes(font) ? font : 'Aptos'} onChange={(_, d) => chain().setFontFamily(d.value).run()} className="fmt-font">
         {FONTS.map((f) => <option key={f} value={f}>{f}</option>)}
       </Select>
-      <Select size="small" aria-label="Veľkosť písma" value={SIZES.includes(size) ? size : '11'} onChange={(_, d) => chain().setFontSize(`${d.value}pt`).run()} className="fmt-size">
+      <Select size="small" aria-label={tr('Veľkosť písma')} value={SIZES.includes(size) ? size : '11'} onChange={(_, d) => chain().setFontSize(`${d.value}pt`).run()} className="fmt-size">
         {SIZES.map((f) => <option key={f} value={f}>{f}</option>)}
       </Select>
       <span className="fmt-sep" />
-      <Tb label={kb("Tučné (Ctrl+B)")} active={editor.isActive('bold')} onClick={() => chain().toggleBold().run()} style={{ fontWeight: 700 }}>B</Tb>
-      <Tb label={kb("Kurzíva (Ctrl+I)")} active={editor.isActive('italic')} onClick={() => chain().toggleItalic().run()} style={{ fontStyle: 'italic', fontFamily: 'Georgia, serif' }}>I</Tb>
-      <Tb label={kb("Podčiarknuté (Ctrl+U)")} active={editor.isActive('underline')} onClick={() => chain().toggleUnderline().run()} style={{ textDecoration: 'underline' }}>U</Tb>
-      <Tb label="Prečiarknuté" active={editor.isActive('strike')} onClick={() => chain().toggleStrike().run()} style={{ textDecoration: 'line-through' }}>S</Tb>
+      <Tb label={kb(tr('Tučné (Ctrl+B)'))} active={editor.isActive('bold')} onClick={() => chain().toggleBold().run()} style={{ fontWeight: 700 }}>B</Tb>
+      <Tb label={kb(tr('Kurzíva (Ctrl+I)'))} active={editor.isActive('italic')} onClick={() => chain().toggleItalic().run()} style={{ fontStyle: 'italic', fontFamily: 'Georgia, serif' }}>I</Tb>
+      <Tb label={kb(tr('Podčiarknuté (Ctrl+U)'))} active={editor.isActive('underline')} onClick={() => chain().toggleUnderline().run()} style={{ textDecoration: 'underline' }}>U</Tb>
+      <Tb label={tr('Prečiarknuté')} active={editor.isActive('strike')} onClick={() => chain().toggleStrike().run()} style={{ textDecoration: 'line-through' }}>S</Tb>
       <Menu>
         <MenuTrigger disableButtonEnhancement>
-          <button type="button" className="tb" aria-label="Farba písma" onMouseDown={(e) => e.preventDefault()} style={{ fontWeight: 700, color: '#c50f1f', boxShadow: 'inset 0 -3px 0 #c50f1f' }}>A</button>
+          <button type="button" className="tb" aria-label={tr('Farba písma')} onMouseDown={(e) => e.preventDefault()} style={{ fontWeight: 700, color: '#c50f1f', boxShadow: 'inset 0 -3px 0 #c50f1f' }}>A</button>
         </MenuTrigger>
         <MenuPopover>
           <div className="swatches">
             {COLORS.map((c) => (
-              <button key={c} className="swatch" style={{ background: c }} aria-label={`Farba ${c}`} onClick={() => chain().setColor(c).run()} />
+              <button key={c} className="swatch" style={{ background: c }} aria-label={tr('Farba {0}', c)} onClick={() => chain().setColor(c).run()} />
             ))}
-            <button className="swatch-reset" onClick={() => chain().unsetColor().run()}>Automatická</button>
+            <button className="swatch-reset" onClick={() => chain().unsetColor().run()}>{tr('Automatická')}</button>
           </div>
         </MenuPopover>
       </Menu>
       <Menu>
         <MenuTrigger disableButtonEnhancement>
-          <button type="button" className="tb" aria-label="Zvýraznenie" onMouseDown={(e) => e.preventDefault()} style={{ boxShadow: 'inset 0 -3px 0 #ffd400' }}>ab</button>
+          <button type="button" className="tb" aria-label={tr('Zvýraznenie')} onMouseDown={(e) => e.preventDefault()} style={{ boxShadow: 'inset 0 -3px 0 #ffd400' }}>ab</button>
         </MenuTrigger>
         <MenuPopover>
           <div className="swatches">
             {HIGHLIGHTS.map((c) => (
-              <button key={c} className="swatch" style={{ background: c }} aria-label={`Zvýraznenie ${c}`} onClick={() => chain().toggleHighlight({ color: c }).run()} />
+              <button key={c} className="swatch" style={{ background: c }} aria-label={tr('Zvýraznenie {0}', c)} onClick={() => chain().toggleHighlight({ color: c }).run()} />
             ))}
-            <button className="swatch-reset" onClick={() => chain().unsetHighlight().run()}>Bez zvýraznenia</button>
+            <button className="swatch-reset" onClick={() => chain().unsetHighlight().run()}>{tr('Bez zvýraznenia')}</button>
           </div>
         </MenuPopover>
       </Menu>
       <span className="fmt-sep" />
-      <Tb label="Odrážky" active={editor.isActive('bulletList')} onClick={() => chain().toggleBulletList().run()}><BulletsIcon /></Tb>
-      <Tb label="Číslovanie" active={editor.isActive('orderedList')} onClick={() => chain().toggleOrderedList().run()}><NumberingIcon /></Tb>
-      <Tb label="Zmenšiť odsadenie" onClick={() => chain().liftListItem('listItem').run()}><OutdentIcon /></Tb>
-      <Tb label="Zväčšiť odsadenie" onClick={() => chain().sinkListItem('listItem').run()}><IndentIcon /></Tb>
-      <Tb label="Zarovnať doľava" active={editor.isActive({ textAlign: 'left' })} onClick={() => chain().setTextAlign('left').run()}><AlignLeftIcon /></Tb>
-      <Tb label="Na stred" active={editor.isActive({ textAlign: 'center' })} onClick={() => chain().setTextAlign('center').run()}><AlignCenterIcon /></Tb>
-      <Tb label="Zarovnať doprava" active={editor.isActive({ textAlign: 'right' })} onClick={() => chain().setTextAlign('right').run()}><AlignRightIcon /></Tb>
+      <Tb label={tr('Odrážky')} active={editor.isActive('bulletList')} onClick={() => chain().toggleBulletList().run()}><BulletsIcon /></Tb>
+      <Tb label={tr('Číslovanie')} active={editor.isActive('orderedList')} onClick={() => chain().toggleOrderedList().run()}><NumberingIcon /></Tb>
+      <Tb label={tr('Zmenšiť odsadenie')} onClick={() => chain().liftListItem('listItem').run()}><OutdentIcon /></Tb>
+      <Tb label={tr('Zväčšiť odsadenie')} onClick={() => chain().sinkListItem('listItem').run()}><IndentIcon /></Tb>
+      <Tb label={tr('Zarovnať doľava')} active={editor.isActive({ textAlign: 'left' })} onClick={() => chain().setTextAlign('left').run()}><AlignLeftIcon /></Tb>
+      <Tb label={tr('Na stred')} active={editor.isActive({ textAlign: 'center' })} onClick={() => chain().setTextAlign('center').run()}><AlignCenterIcon /></Tb>
+      <Tb label={tr('Zarovnať doprava')} active={editor.isActive({ textAlign: 'right' })} onClick={() => chain().setTextAlign('right').run()}><AlignRightIcon /></Tb>
       <span className="fmt-sep" />
       <Popover open={linkOpen} onOpenChange={(_, d) => { setLinkOpen(d.open); if (d.open) setLink(editor.getAttributes('link').href ?? ''); }} trapFocus>
         <PopoverTrigger disableButtonEnhancement>
-          <button type="button" className={`tb wide ${editor.isActive('link') ? 'on' : ''}`} onMouseDown={(e) => e.preventDefault()}>Odkaz</button>
+          <button type="button" className={`tb wide ${editor.isActive('link') ? 'on' : ''}`} onMouseDown={(e) => e.preventDefault()}>{tr('Odkaz')}</button>
         </PopoverTrigger>
         <PopoverSurface className="link-pop">
           <Input
@@ -249,12 +250,12 @@ export function FormatBar({ editor, onImage, table = true }: { editor: Editor; o
               }
             }}
           />
-          <span className="muted small">Enter = vložiť, prázdne = odstrániť odkaz</span>
+          <span className="muted small">{tr('Enter = vložiť, prázdne = odstrániť odkaz')}</span>
         </PopoverSurface>
       </Popover>
-      {onImage && <button type="button" className="tb wide" onMouseDown={(e) => e.preventDefault()} onClick={onImage}>Obrázok</button>}
-      {table && <button type="button" className="tb wide" onMouseDown={(e) => e.preventDefault()} onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: false }).run()}>Tabuľka</button>}
-      <button type="button" className="tb wide" onMouseDown={(e) => e.preventDefault()} onClick={() => chain().unsetAllMarks().clearNodes().run()}>Vymazať formát</button>
+      {onImage && <button type="button" className="tb wide" onMouseDown={(e) => e.preventDefault()} onClick={onImage}>{tr('Obrázok')}</button>}
+      {table && <button type="button" className="tb wide" onMouseDown={(e) => e.preventDefault()} onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: false }).run()}>{tr('Tabuľka')}</button>}
+      <button type="button" className="tb wide" onMouseDown={(e) => e.preventDefault()} onClick={() => chain().unsetAllMarks().clearNodes().run()}>{tr('Vymazať formát')}</button>
     </div>
   );
 }
@@ -344,7 +345,7 @@ export const Composer = forwardRef<
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Image.configure({ inline: true, allowBase64: true, resize: { enabled: true, alwaysPreserveAspectRatio: true, minWidth: 16, minHeight: 16 } }),
       TableKit.configure({ table: { resizable: false } }),
-      Placeholder.configure({ placeholder: 'Napíšte správu…' }),
+      Placeholder.configure({ placeholder: tr('Napíšte správu…') }),
     ],
     content: initialHtml(init, sig.current),
     shouldRerenderOnTransaction: true,
@@ -434,7 +435,7 @@ export const Composer = forwardRef<
         const r = await api.saveDraft(accountId, { ...input, draft: undefined }, draft.current ?? undefined);
         if (r.ok && r.data) {
           draft.current = r.data;
-          setSavedAt(new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }));
+          setSavedAt(new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }));
         }
       });
     }, 5000);
@@ -490,8 +491,8 @@ export const Composer = forwardRef<
     if (!api) return;
     const input = buildInput();
     if (!input) return;
-    if (!to.length && !cc.length && !bcc.length) return setError('Zadaj aspoň jedného príjemcu.');
-    if (!accountId || accountId === 'demo') return setError('V ukážkovom režime sa nedá odoslať. Pridaj konto.');
+    if (!to.length && !cc.length && !bcc.length) return setError(tr('Zadaj aspoň jedného príjemcu.'));
+    if (!accountId || accountId === 'demo') return setError(tr('V ukážkovom režime sa nedá odoslať. Pridaj konto.'));
     if (!force && missingAttachment(input)) {
       setAttachWarn(true);
       return;
@@ -509,7 +510,7 @@ export const Composer = forwardRef<
     props.onQueued?.(r.data);
     props.onClose(
       at
-        ? `Správa sa odošle ${at.toLocaleString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}.`
+        ? tr('Správa sa odošle {0}.', at.toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))
         : undefined,
     );
   }
@@ -521,12 +522,12 @@ export const Composer = forwardRef<
     await saving.current;
     const r = await api.saveDraft(accountId, { ...input, draft: undefined }, draft.current ?? undefined);
     if (!r.ok || !r.data) {
-      setError(r.ok ? 'Koncept sa nepodarilo uložiť (chýba priečinok Koncepty).' : r.error);
+      setError(r.ok ? tr('Koncept sa nepodarilo uložiť (chýba priečinok Koncepty).') : r.error);
       return false;
     }
     draft.current = r.data;
     await api.composeWindow(accountId, r.data.folder, r.data.uid);
-    props.onClose('Rozpísaná správa sa presunula do samostatného okna.');
+    props.onClose(tr('Rozpísaná správa sa presunula do samostatného okna.'));
     return true;
   }
 
@@ -551,9 +552,9 @@ export const Composer = forwardRef<
     await saving.current;
     if (input) {
       const r = await api.saveDraft(accountId, { ...input, draft: undefined }, draft.current ?? undefined);
-      if (!r.ok) return setError(`Koncept sa nepodarilo uložiť: ${r.error}`);
+      if (!r.ok) return setError(tr('Koncept sa nepodarilo uložiť: {0}', r.error));
     }
-    props.onClose('Rozpísaná správa je uložená v priečinku Koncepty.');
+    props.onClose(tr('Rozpísaná správa je uložená v priečinku Koncepty.'));
   }
 
   async function park(): Promise<boolean> {
@@ -567,7 +568,7 @@ export const Composer = forwardRef<
   async function discard() {
     await saving.current;
     if (draft.current && api) void api.deleteDraft(accountId, draft.current);
-    props.onClose('Koncept zahodený.');
+    props.onClose(tr('Koncept zahodený.'));
   }
 
   async function attach() {
@@ -582,7 +583,7 @@ export const Composer = forwardRef<
     insertImage: () => imageInput.current?.click(),
     insertTable: () => editorRef.current?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: false }).run(),
     insertHr: () => editorRef.current?.chain().focus().setHorizontalRule().run(),
-    insertDate: () => editorRef.current?.chain().focus().insertContent(esc(new Date().toLocaleString('sk-SK'))).run(),
+    insertDate: () => editorRef.current?.chain().focus().insertContent(esc(new Date().toLocaleString(locale()))).run(),
     setSignature: (id) => {
       const s = props.settings.signatures.find((x) => x.id === id);
       const next = signatureToHtml(s);
@@ -601,7 +602,7 @@ export const Composer = forwardRef<
     insertTemplate: (id) => insertTemplate(id),
     saveAsTemplate: () => {
       const ed = editorRef.current;
-      if (ed) props.onSaveTemplate?.({ name: subject.trim() || 'Nová šablóna', subject, html: ed.getHTML() });
+      if (ed) props.onSaveTemplate?.({ name: subject.trim() || tr('Nová šablóna'), subject, html: ed.getHTML() });
     },
     toggleImportance: () => setPriority((v) => (v === 'high' ? 'normal' : 'high')),
     setPriority,
@@ -609,7 +610,7 @@ export const Composer = forwardRef<
   }));
 
   const fwCount = init.kind !== 'forward' ? 0 : init.forwardAsAttachment ? 1 : init.original?.attachments.filter((a) => !a.inline).length ?? 0;
-  const title = init.kind === 'new' ? 'Nová správa' : init.kind === 'forward' ? (init.forwardAsAttachment ? 'Poslať ďalej ako prílohu' : 'Preposlať') : init.kind === 'replyAll' ? 'Odpovedať všetkým' : 'Odpovedať';
+  const title = init.kind === 'new' ? tr('Nová správa') : init.kind === 'forward' ? (init.forwardAsAttachment ? tr('Poslať ďalej ako prílohu') : tr('Preposlať')) : init.kind === 'replyAll' ? tr('Odpovedať všetkým') : tr('Odpovedať');
 
   return (
     <section
@@ -647,7 +648,7 @@ export const Composer = forwardRef<
       <div className="composer-card">
         <div className="composer-top">
           <Button appearance="primary" disabled={sending} onClick={() => void send()} style={{ background: accountColor(account?.color) }}>
-            {sending ? 'Odosielam…' : 'Odoslať'}
+            {sending ? 'Odosielam…' : tr('Odoslať')}
           </Button>
 
           <span className="composer-title">{title}</span>
@@ -659,35 +660,35 @@ export const Composer = forwardRef<
                 size="small"
                 className={`prio-btn prio-${priority}`}
                 icon={priority === 'low' ? <LowPriorityIcon /> : <ImportantIcon />}
-                title="Dôležitosť správy"
+                title={tr('Dôležitosť správy')}
               >
-                {priority === 'high' ? 'Vysoká dôležitosť' : priority === 'low' ? 'Nízka dôležitosť' : 'Dôležitosť'}
+                {priority === 'high' ? tr('Vysoká dôležitosť') : priority === 'low' ? tr('Nízka dôležitosť') : tr('Dôležitosť')}
               </Button>
             </MenuTrigger>
             <MenuPopover>
               <MenuList>
-                <MenuItem icon={<ImportantIcon style={{ color: '#c50f1f' }} />} onClick={() => setPriority('high')}>{priority === 'high' ? '✓ ' : ''}Vysoká dôležitosť</MenuItem>
-                <MenuItem onClick={() => setPriority('normal')}>{priority === 'normal' ? '✓ ' : ''}Normálna</MenuItem>
-                <MenuItem icon={<LowPriorityIcon />} onClick={() => setPriority('low')}>{priority === 'low' ? '✓ ' : ''}Nízka dôležitosť</MenuItem>
+                <MenuItem icon={<ImportantIcon style={{ color: '#c50f1f' }} />} onClick={() => setPriority('high')}>{priority === 'high' ? '✓ ' : ''}{tr('Vysoká dôležitosť')}</MenuItem>
+                <MenuItem onClick={() => setPriority('normal')}>{priority === 'normal' ? '✓ ' : ''}{tr('Normálna')}</MenuItem>
+                <MenuItem icon={<LowPriorityIcon />} onClick={() => setPriority('low')}>{priority === 'low' ? '✓ ' : ''}{tr('Nízka dôležitosť')}</MenuItem>
               </MenuList>
             </MenuPopover>
           </Menu>
-          {receipt && <span className="pill">Potvrdenie o prečítaní</span>}
-          {security.encrypt && <span className="pill sec">🔒 Šifrovať ({security.encrypt === 'pgp' ? 'PGP' : 'S/MIME'})</span>}
-          {security.sign && <span className="pill sec">✓ Podpísať ({security.sign === 'pgp' ? 'PGP' : 'S/MIME'})</span>}
-          <Button appearance="subtle" icon={<DeleteIcon />} onClick={() => void discard()} title="Zahodiť (zmaže aj koncept)" aria-label="Zahodiť" />
+          {receipt && <span className="pill">{tr('Potvrdenie o prečítaní')}</span>}
+          {security.encrypt && <span className="pill sec">{tr('🔒 Šifrovať (')}{security.encrypt === 'pgp' ? 'PGP' : 'S/MIME'})</span>}
+          {security.sign && <span className="pill sec">{tr('✓ Podpísať (')}{security.sign === 'pgp' ? 'PGP' : 'S/MIME'})</span>}
+          <Button appearance="subtle" icon={<DeleteIcon />} onClick={() => void discard()} title={tr('Zahodiť (zmaže aj koncept)')} aria-label={tr('Zahodiť')} />
           {!props.standalone && (
-            <Button appearance="subtle" icon={<NewWindowIcon />} onClick={() => void popOut()} title="Otvoriť v samostatnom okne" aria-label="Otvoriť v samostatnom okne" />
+            <Button appearance="subtle" icon={<NewWindowIcon />} onClick={() => void popOut()} title={tr('Otvoriť v samostatnom okne')} aria-label={tr('Otvoriť v samostatnom okne')} />
           )}
-          <button className="composer-x" onClick={() => void closeKeep()} title="Zavrieť (rozpísaná správa ostane v Konceptoch) – Esc" aria-label="Zavrieť správu">
+          <button className="composer-x" onClick={() => void closeKeep()} title={tr('Zavrieť (rozpísaná správa ostane v Konceptoch) – Esc')} aria-label={tr('Zavrieť správu')}>
             ×
           </button>
           <span className="grow" />
-          <span className="muted small">{savedAt ? `Koncept uložený ${savedAt}` : ''}</span>
+          <span className="muted small">{savedAt ? tr('Koncept uložený {0}', savedAt) : ''}</span>
         </div>
         <div className="composer-head">
           <div className="rcpt-row">
-            <span className="rcpt-label">Od</span>
+            <span className="rcpt-label">{tr('Od')}</span>
             <Select
               size="small"
               value={`${accountId}|${fromEmail}`}
@@ -697,7 +698,7 @@ export const Composer = forwardRef<
                 setFromEmail(email ?? '');
               }}
               className="from-select"
-              aria-label="Od"
+              aria-label={tr('Od')}
             >
               {props.accounts.flatMap((a) => [
                 <option key={a.id} value={`${a.id}|`}>
@@ -712,7 +713,7 @@ export const Composer = forwardRef<
             </Select>
           </div>
           <RecipientField
-            label="Komu"
+            label={tr('Komu')}
             value={to}
             onChange={setTo}
             contacts={props.contacts}
@@ -720,33 +721,33 @@ export const Composer = forwardRef<
             autoFocus={init.kind === 'new' || init.kind === 'forward'}
             extra={
               <span className="rcpt-extra">
-                {!showCc && <button className="linkbtn" onClick={() => setShowCc(true)}>Kópia</button>}
-                {!showBcc && <button className="linkbtn" onClick={() => setShowBcc(true)}>Skrytá</button>}
+                {!showCc && <button className="linkbtn" onClick={() => setShowCc(true)}>{tr('Kópia')}</button>}
+                {!showBcc && <button className="linkbtn" onClick={() => setShowBcc(true)}>{tr('Skrytá')}</button>}
               </span>
             }
           />
-          {showCc && <RecipientField label="Kópia" value={cc} onChange={setCc} contacts={props.contacts} lookup={zimbraOn ? lookup : undefined} />}
-          {showBcc && <RecipientField label="Skrytá" value={bcc} onChange={setBcc} contacts={props.contacts} lookup={zimbraOn ? lookup : undefined} />}
+          {showCc && <RecipientField label={tr('Kópia')} value={cc} onChange={setCc} contacts={props.contacts} lookup={zimbraOn ? lookup : undefined} />}
+          {showBcc && <RecipientField label={tr('Skrytá')} value={bcc} onChange={setBcc} contacts={props.contacts} lookup={zimbraOn ? lookup : undefined} />}
           <div className="rcpt-row">
-            <span className="rcpt-label">Predmet</span>
-            <input className="subject-input" aria-label="Predmet" placeholder="Pridajte predmet" value={subject} onChange={(e) => setSubject(e.target.value)} />
+            <span className="rcpt-label">{tr('Predmet')}</span>
+            <input className="subject-input" aria-label={tr('Predmet')} placeholder={tr('Pridajte predmet')} value={subject} onChange={(e) => setSubject(e.target.value)} />
           </div>
         </div>
         {(files.length > 0 || (init.kind === 'forward' && fwCount > 0)) && (
-          <div className={`composer-files ${files.length + fwCount > 4 ? 'many' : ''}`} aria-label="Prílohy">
+          <div className={`composer-files ${files.length + fwCount > 4 ? 'many' : ''}`} aria-label={tr('Prílohy')}>
             {init.kind === 'forward' && init.forwardAsAttachment && init.original && (
-              <span className="att-card" title="Pôvodná správa ako príloha">
+              <span className="att-card" title={tr('Pôvodná správa ako príloha')}>
                 <span className="att-ext eml">EML</span>
-                <span className="att-meta"><span className="att-name">{(init.original.subject || 'sprava').slice(0, 80)}.eml</span><span className="att-size">pôvodná správa</span></span>
+                <span className="att-meta"><span className="att-name">{(init.original.subject || 'sprava').slice(0, 80)}.eml</span><span className="att-size">{tr('pôvodná správa')}</span></span>
               </span>
             )}
             {init.kind === 'forward' &&
               !init.forwardAsAttachment &&
               init.original?.attachments.filter((a) => !a.inline).map((a, i) => (
-                <span key={`fw-${i}`} className="att-card" title={`${a.filename} – príloha preposlanej správy`}>
+                <span key={`fw-${i}`} className="att-card" title={tr('{0} – príloha preposlanej správy', a.filename)}>
                   <span className={`att-ext ${extClass(a.filename)}`}>{extLabel(a.filename)}</span>
                   <span className="att-meta"><span className="att-name">{a.filename}</span><span className="att-size">{fmtSize(a.size)}</span></span>
-                  <button className="icon-x att-prev" aria-label={`Náhľad ${a.filename}`} title="Náhľad" onClick={() => { const o = init.original!; showPreview(a.filename, async () => api?.previewAttachment(o.accountId, o.folder, o.uid, a.index ?? i), () => void api?.saveAttachment(o.accountId, o.folder, o.uid, a.index ?? i)); }}>
+                  <button className="icon-x att-prev" aria-label={tr('Náhľad {0}', a.filename)} title={tr('Náhľad')} onClick={() => { const o = init.original!; showPreview(a.filename, async () => api?.previewAttachment(o.accountId, o.folder, o.uid, a.index ?? i), () => void api?.saveAttachment(o.accountId, o.folder, o.uid, a.index ?? i)); }}>
                     <PreviewSmallIcon />
                   </button>
                 </span>
@@ -755,10 +756,10 @@ export const Composer = forwardRef<
               <span key={`${f.path}-${i}`} className="att-card" title={f.filename}>
                 <span className={`att-ext ${extClass(f.filename)}`}>{extLabel(f.filename)}</span>
                 <span className="att-meta"><span className="att-name">{f.filename}</span><span className="att-size">{fmtSize(f.size)}</span></span>
-                <button className="icon-x att-prev" aria-label={`Náhľad ${f.filename}`} title="Náhľad" onClick={() => showPreview(f.filename, async () => api?.previewFile(f.path, f.filename))}>
+                <button className="icon-x att-prev" aria-label={tr('Náhľad {0}', f.filename)} title={tr('Náhľad')} onClick={() => showPreview(f.filename, async () => api?.previewFile(f.path, f.filename))}>
                   <PreviewSmallIcon />
                 </button>
-                <button className="icon-x" aria-label={`Odobrať ${f.filename}`} title="Odobrať prílohu" onClick={() => setFiles((x) => x.filter((_, j) => j !== i))}>
+                <button className="icon-x" aria-label={tr('Odobrať {0}', f.filename)} title={tr('Odobrať prílohu')} onClick={() => setFiles((x) => x.filter((_, j) => j !== i))}>
                   <CloseSmallIcon />
                 </button>
               </span>
@@ -767,8 +768,8 @@ export const Composer = forwardRef<
         )}
         {attErr && <div className="att-err" role="alert">{attErr}</div>}
         {attPreview && (
-          <div className="att-preview" onClick={() => setAttPreview(null)} role="dialog" aria-label={`Náhľad ${attPreview.name}`}>
-            <div className="att-preview-bar">{attPreview.name} <span className="muted">– kliknutím zavrieť</span></div>
+          <div className="att-preview" onClick={() => setAttPreview(null)} role="dialog" aria-label={tr('Náhľad {0}', attPreview.name)}>
+            <div className="att-preview-bar">{attPreview.name} <span className="muted">{tr('– kliknutím zavrieť')}</span></div>
             <img src={attPreview.src} alt={attPreview.name} />
           </div>
         )}
@@ -778,9 +779,9 @@ export const Composer = forwardRef<
           <EditorContent editor={editor} />
         </div>
         <div className="composer-foot">
-          <Button size="small" icon={<AttachIcon />} onClick={() => void attach()}>Priložiť súbor</Button>
-          {zimbraOn && <Button size="small" onClick={() => setBriefcase(true)}>Z Aktovky</Button>}
-          <span className="muted small">Súbory aj obrázky môžeš pretiahnuť sem alebo vložiť cez {kb("Ctrl+V")}.</span>
+          <Button size="small" icon={<AttachIcon />} onClick={() => void attach()}>{tr('Priložiť súbor')}</Button>
+          {zimbraOn && <Button size="small" onClick={() => setBriefcase(true)}>{tr('Z Aktovky')}</Button>}
+          <span className="muted small">{tr('Súbory aj obrázky môžeš pretiahnuť sem alebo vložiť cez')}{' '}{kb("Ctrl+V")}.</span>
         </div>
         {briefcase && (
           <BriefcasePicker
@@ -790,10 +791,9 @@ export const Composer = forwardRef<
           />
         )}
         {attachWarn && (
-          <div className="attach-warn">
-            V texte spomínate prílohu, ale žiadna nie je priložená.
-            <Button size="small" onClick={() => void attach()}>Priložiť súbor</Button>
-            <Button size="small" appearance="subtle" onClick={() => void send(undefined, true)}>Odoslať bez prílohy</Button>
+          <div className="attach-warn">{tr('V texte spomínate prílohu, ale žiadna nie je priložená.')}
+            <Button size="small" onClick={() => void attach()}>{tr('Priložiť súbor')}</Button>
+            <Button size="small" appearance="subtle" onClick={() => void send(undefined, true)}>{tr('Odoslať bez prílohy')}</Button>
           </div>
         )}
         {error && <div className="pane-error pad">⚠ {error}</div>}

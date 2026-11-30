@@ -3,6 +3,7 @@ import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface
 import { useEffect, useState } from 'react';
 import type { BriefcaseDoc, PickedFile } from '../../core/api';
 
+import { tr, locale } from '../../core/i18n';
 export function BriefcasePicker(props: { accountId: string; onPick: (f: PickedFile) => void; onClose: () => void }) {
   const api = window.mailApi!;
   const [q, setQ] = useState('');
@@ -28,28 +29,28 @@ export function BriefcasePicker(props: { accountId: string; onPick: (f: PickedFi
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 640 }}>
         <DialogBody>
-          <DialogTitle>Priložiť z Aktovky</DialogTitle>
+          <DialogTitle>{tr('Priložiť z Aktovky')}</DialogTitle>
           <DialogContent className="dialog-content">
-            <Input placeholder="Hľadať súbor" value={q} onChange={(_, d) => setQ(d.value)} />
+            <Input placeholder={tr('Hľadať súbor')} value={q} onChange={(_, d) => setQ(d.value)} />
             {error && <div className="pane-error">⚠ {error}</div>}
             {docs === null && !error && <Spinner size="tiny" />}
             <div className="brief-list">
               {docs?.map((d) => (
                 <div key={d.id} className="org-row crypto-row">
-                  <span className="grow">{d.name}<br /><span className="muted small">{Math.ceil(d.size / 1024)} kB · {new Date(d.modified).toLocaleDateString('sk-SK')}</span></span>
+                  <span className="grow">{d.name}<br /><span className="muted small">{Math.ceil(d.size / 1024)}{' '}{tr('kB ·')}{' '}{new Date(d.modified).toLocaleDateString(locale())}</span></span>
                   <Button size="small" disabled={busy === d.id} onClick={async () => {
                     setBusy(d.id);
                     const r = await api.zimbraDownload(props.accountId, d);
                     setBusy(null);
                     if (r.ok) props.onPick(r.data);
                     else setError(r.error);
-                  }}>{busy === d.id ? 'Sťahujem…' : 'Priložiť'}</Button>
+                  }}>{busy === d.id ? tr('Sťahujem…') : tr('Priložiť')}</Button>
                 </div>
               ))}
-              {docs && !docs.length && <div className="muted small">Aktovka je prázdna.</div>}
+              {docs && !docs.length && <div className="muted small">{tr('Aktovka je prázdna.')}</div>}
             </div>
           </DialogContent>
-          <DialogActions><Button onClick={props.onClose}>Hotovo</Button></DialogActions>
+          <DialogActions><Button onClick={props.onClose}>{tr('Hotovo')}</Button></DialogActions>
         </DialogBody>
       </DialogSurface>
     </Dialog>

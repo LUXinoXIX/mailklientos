@@ -1,6 +1,7 @@
 // Ťahadlo na zmenu šírky stĺpca. Počas ťahania hlási nový rozmer, po pustení ho uloží.
 import { useRef } from 'react';
 
+import { tr, isRtl } from '../../core/i18n';
 export function Splitter(props: {
   /** poloha ťahadla v px od ľavého (side=left) alebo pravého (side=right) okraja rodiča */
   at: number;
@@ -16,7 +17,7 @@ export function Splitter(props: {
 }) {
   const start = useRef<{ x: number; v: number } | null>(null);
   const last = useRef(props.value);
-  const dir = props.side === 'right' ? -1 : 1;
+  const dir = (props.side === 'right' ? -1 : 1) * (isRtl() ? -1 : 1);
   const clamp = (v: number) => Math.round(Math.min(props.max, Math.max(props.min, v)));
   return (
     <div
@@ -26,8 +27,8 @@ export function Splitter(props: {
       aria-label={props.label}
       aria-valuenow={props.value}
       tabIndex={0}
-      title={`${props.label} – ťahaním zmeníte šírku, dvojklik vráti predvolenú`}
-      style={props.side === 'right' ? { right: props.at - 3 } : { left: props.at - 3 }}
+      title={tr('{0} – ťahaním zmeníte šírku, dvojklik vráti predvolenú', props.label)}
+      style={props.side === 'right' ? { insetInlineEnd: props.at - 3 } : { insetInlineStart: props.at - 3 }}
       onPointerDown={(e) => {
         e.preventDefault();
         (e.target as HTMLElement).setPointerCapture(e.pointerId);

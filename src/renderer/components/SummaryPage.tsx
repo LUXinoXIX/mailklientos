@@ -10,28 +10,29 @@ import { findMeeting, MEETING_LABEL } from '../../core/meeting';
 import type { SummarySettings, SummaryTile, Task } from '../../core/settings';
 import { loadFeed, type Feed } from '../rss';
 
+import { tr, locale } from '../../core/i18n';
 export const SUMMARY = '__summary__';
 
 const TILE_LABEL: Record<SummaryTile, string> = {
-  accounts: 'Kontá',
-  today: 'Dnes a zajtra',
-  tasks: 'Úlohy',
-  flagged: 'S vlajkou a pripnuté',
-  notice: 'Treba si všimnúť',
-  feeds: 'Kalendár z odkazu',
-  news: 'Správy',
-  weather: 'Počasie',
+  accounts: tr('Kontá'),
+  today: tr('Dnes a zajtra'),
+  tasks: tr('Úlohy'),
+  flagged: tr('S vlajkou a pripnuté'),
+  notice: tr('Treba si všimnúť'),
+  feeds: tr('Kalendár z odkazu'),
+  news: tr('Správy'),
+  weather: tr('Počasie'),
 };
 const DEFAULT_TILES: { id: SummaryTile; on: boolean; title?: string }[] = (['weather', 'accounts', 'today', 'tasks', 'flagged', 'notice', 'feeds', 'news'] as SummaryTile[]).map((id) => ({ id, on: id !== 'feeds' && id !== 'news' && id !== 'weather' }));
 
 // Vstavané tapety – vlastné jednoduché kresby (vlny), žiadne cudzie obrázky.
 const WALLS: Record<string, { name: string; dark: boolean; bg: [string, string, string]; waves: [string, string, string] }> = {
   sonoma: { name: 'Sonoma', dark: false, bg: ['#3b5bdb', '#7b5bd6', '#e8590c'], waves: ['#ffd43b', '#f76707', '#4dabf7'] },
-  sunset: { name: 'Západ slnka', dark: false, bg: ['#ff922b', '#e64980', '#5f3dc4'], waves: ['#ffe066', '#f03e3e', '#ff8787'] },
-  sage: { name: 'Šalvia', dark: false, bg: ['#d8e6df', '#8fb5a6', '#2f6f5e'], waves: ['#f1f5f2', '#6f9b8d', '#c3d9cf'] },
-  ocean: { name: 'Oceán', dark: false, bg: ['#a5d8ff', '#339af0', '#1864ab'], waves: ['#e7f5ff', '#74c0fc', '#1c7ed6'] },
-  night: { name: 'Noc', dark: true, bg: ['#0b1026', '#1e2a6b', '#3b2c7a'], waves: ['#4263eb', '#7048e8', '#1c7ed6'] },
-  plain: { name: 'Bez obrázka', dark: false, bg: ['#eef1f4', '#eef1f4', '#e3e6ea'], waves: ['#e3e6ea', '#dde1e6', '#e9ecef'] },
+  sunset: { name: tr('Západ slnka'), dark: false, bg: ['#ff922b', '#e64980', '#5f3dc4'], waves: ['#ffe066', '#f03e3e', '#ff8787'] },
+  sage: { name: tr('Šalvia'), dark: false, bg: ['#d8e6df', '#8fb5a6', '#2f6f5e'], waves: ['#f1f5f2', '#6f9b8d', '#c3d9cf'] },
+  ocean: { name: tr('Oceán'), dark: false, bg: ['#a5d8ff', '#339af0', '#1864ab'], waves: ['#e7f5ff', '#74c0fc', '#1c7ed6'] },
+  night: { name: tr('Noc'), dark: true, bg: ['#0b1026', '#1e2a6b', '#3b2c7a'], waves: ['#4263eb', '#7048e8', '#1c7ed6'] },
+  plain: { name: tr('Bez obrázka'), dark: false, bg: ['#eef1f4', '#eef1f4', '#e3e6ea'], waves: ['#e3e6ea', '#dde1e6', '#e9ecef'] },
 };
 
 function Wallpaper({ id }: { id: string }) {
@@ -55,7 +56,7 @@ function Wallpaper({ id }: { id: string }) {
 
 function greeting(d: Date) {
   const h = d.getHours();
-  return h < 5 ? 'Dobrú noc' : h < 9 ? 'Dobré ráno' : h < 12 ? 'Dobré dopoludnie' : h < 18 ? 'Dobré popoludnie' : h < 22 ? 'Dobrý večer' : 'Dobrú noc';
+  return h < 5 ? tr('Dobrú noc') : h < 9 ? tr('Dobré ráno') : h < 12 ? tr('Dobré dopoludnie') : h < 18 ? tr('Dobré popoludnie') : h < 22 ? tr('Dobrý večer') : tr('Dobrú noc');
 }
 const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -64,13 +65,13 @@ async function prepareImage(file: File): Promise<{ url: string; dark: boolean }>
   const src = await new Promise<string>((res, rej) => {
     const r = new FileReader();
     r.onload = () => res(String(r.result));
-    r.onerror = () => rej(new Error('Obrázok sa nepodarilo načítať.'));
+    r.onerror = () => rej(new Error(tr('Obrázok sa nepodarilo načítať.')));
     r.readAsDataURL(file);
   });
   const img = await new Promise<HTMLImageElement>((res, rej) => {
     const i = new Image();
     i.onload = () => res(i);
-    i.onerror = () => rej(new Error('Súbor nie je obrázok.'));
+    i.onerror = () => rej(new Error(tr('Súbor nie je obrázok.')));
     i.src = src;
   });
   const k = Math.min(1, 2560 / Math.max(img.width, img.height));
@@ -237,20 +238,20 @@ export function SummaryPage(props: {
                 <b className={props.unread[a.id] ? '' : 'sum-dim'}>{props.unread[a.id] ?? 0}</b>
               </button>
             ))}
-            {!props.accounts.length && <div className="sum-dim">Zatiaľ žiadne kontá.</div>}
+            {!props.accounts.length && <div className="sum-dim">{tr('Zatiaľ žiadne kontá.')}</div>}
           </>
         );
       case 'today':
         return (
           <>
-            {events === null && <div className="sum-dim">Načítavam kalendáre…</div>}
-            {events && !todayEv.length && <div className="sum-dim">Dnes nemáš žiadne stretnutia.</div>}
+            {events === null && <div className="sum-dim">{tr('Načítavam kalendáre…')}</div>}
+            {events && !todayEv.length && <div className="sum-dim">{tr('Dnes nemáš žiadne stretnutia.')}</div>}
             {todayEv.map((e, i) => {
               const m = findMeeting(e);
               const past = !e.allDay && Date.parse(e.end) < now.getTime();
               return (
                 <div key={i} className={`sum-row ${past ? 'sum-past' : ''}`}>
-                  <b className="sum-time">{e.allDay ? 'celý deň' : new Date(e.start).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })}</b>
+                  <b className="sum-time">{e.allDay ? tr('celý deň') : new Date(e.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}</b>
                   <button className="grow sum-ell sum-link" onClick={() => props.onOpenCalendar(e.accountId)} title={`${e.summary} · ${accName(e.accountId)}`}>{e.summary}</button>
                   {m && !past && (
                     <button className="sum-pill sum-click" title={m.url} onClick={() => (m.kind === 'jitsi' ? void api?.meetJitsi(m.url) : void api?.openExternal(m.url))}>
@@ -262,7 +263,7 @@ export function SummaryPage(props: {
             })}
             {events && tomorrow.length > 0 && (
               <div className="sum-foot">
-                Zajtra: {tomorrow.slice(0, 3).map((e) => `${e.allDay ? '' : new Date(e.start).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }) + ' '}${e.summary}`).join(' · ')}
+                {tr('Zajtra:')}{' '}{tomorrow.slice(0, 3).map((e) => `${e.allDay ? '' : new Date(e.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) + ' '}${e.summary}`).join(' · ')}
                 {tomorrow.length > 3 ? ` (+${tomorrow.length - 3})` : ''}
               </div>
             )}
@@ -271,14 +272,14 @@ export function SummaryPage(props: {
       case 'tasks':
         return (
           <>
-            {!openTasks.length && <div className="sum-dim">Žiadne otvorené úlohy.</div>}
+            {!openTasks.length && <div className="sum-dim">{tr('Žiadne otvorené úlohy.')}</div>}
             {openTasks.map((t) => {
               const late = t.due && t.due < today;
               return (
                 <div key={t.id} className="sum-row">
-                  <input type="checkbox" checked={t.done} onChange={() => props.onToggleTask(t)} aria-label={`Hotovo: ${t.title}`} />
+                  <input type="checkbox" checked={t.done} onChange={() => props.onToggleTask(t)} aria-label={tr('Hotovo: {0}', t.title)} />
                   <button className="grow sum-ell sum-link" onClick={props.onOpenTasks}>{t.title}</button>
-                  {t.due && <span className={`sum-pill ${late ? 'sum-late' : ''}`}>{late ? 'po termíne' : t.due === today ? 'dnes' : new Date(`${t.due}T12:00`).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' })}</span>}
+                  {t.due && <span className={`sum-pill ${late ? 'sum-late' : ''}`}>{late ? tr('po termíne') : t.due === today ? tr('dnes') : new Date(`${t.due}T12:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' })}</span>}
                 </div>
               );
             })}
@@ -287,8 +288,8 @@ export function SummaryPage(props: {
       case 'flagged':
         return (
           <>
-            {flagged === null && <div className="sum-dim">Načítavam…</div>}
-            {flagged && !flagged.length && <div className="sum-dim">Žiadne správy s vlajkou.</div>}
+            {flagged === null && <div className="sum-dim">{tr('Načítavam…')}</div>}
+            {flagged && !flagged.length && <div className="sum-dim">{tr('Žiadne správy s vlajkou.')}</div>}
             {(flagged ?? []).map((m) => (
               <button key={`${m.accountId}/${m.folder}/${m.uid}`} className="sum-row sum-click" onClick={() => props.onOpenMessage(m)} title={`${m.fromName || m.fromAddress} – ${m.subject}`}>
                 <span className="sum-sw" style={{ background: props.colorOf(m.accountId) }} />
@@ -300,23 +301,23 @@ export function SummaryPage(props: {
       case 'feeds':
         return (
           <>
-            {!feeds.length && <div className="sum-dim">Pridaj kalendár z odkazu v „Upraviť súhrn“ (napr. sviatky, rozvrh, zdieľaný kalendár).</div>}
+            {!feeds.length && <div className="sum-dim">{tr('Pridaj kalendár z odkazu v „Upraviť súhrn“ (napr. sviatky, rozvrh, zdieľaný kalendár).')}</div>}
             {feeds.map((f) => {
               const d = feedData[f.id];
               return (
                 <div key={f.id} className="sum-feed">
                   {(feeds.length > 1 || wideFeeds) && <div className="sum-feed-name">{f.name}</div>}
-                  {!d && <div className="sum-dim">Načítavam…</div>}
+                  {!d && <div className="sum-dim">{tr('Načítavam…')}</div>}
                   {d?.error && <div className="sum-dim">⚠ {d.error}</div>}
-                  {d?.list && !d.list.length && <div className="sum-dim">Žiadne nadchádzajúce udalosti.</div>}
+                  {d?.list && !d.list.length && <div className="sum-dim">{tr('Žiadne nadchádzajúce udalosti.')}</div>}
                   {d?.list?.map((e, i) => {
                     const st = new Date(e.start);
                     const isToday = dayKey(st) === today;
                     return (
                       <div key={i} className="sum-row">
                         <b className="sum-time sum-time-wide">
-                          {isToday ? 'dnes' : st.toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' })}
-                          {!e.allDay && ` ${st.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })}`}
+                          {isToday ? tr('dnes') : st.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' })}
+                          {!e.allDay && ` ${st.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`}
                         </b>
                         <span className="grow sum-ell" title={[e.summary, e.location].filter(Boolean).join(' · ')}>{e.summary}</span>
                       </div>
@@ -328,8 +329,8 @@ export function SummaryPage(props: {
           </>
         );
       case 'weather': {
-        if (!place) return <div className="sum-dim">Nastav miesto v „Upraviť súhrn“ → Počasie.</div>;
-        if (!wx) return <div className="sum-dim">Načítavam…</div>;
+        if (!place) return <div className="sum-dim">{tr('Nastav miesto v „Upraviť súhrn“ → Počasie.')}</div>;
+        if (!wx) return <div className="sum-dim">{tr('Načítavam…')}</div>;
         if (wx.error || !wx.data) return <div className="sum-dim">⚠ {wx.error}</div>;
         const c = wx.data.current;
         return (
@@ -340,13 +341,13 @@ export function SummaryPage(props: {
               <span className="sum-wx-desc">
                 <b>{place.name}</b>
                 <span>{wxText(c.code)}</span>
-                <span className="sum-dim small">pocitovo {Math.round(c.feels)}° · vietor {Math.round(c.wind)} km/h · vlhkosť {Math.round(c.humidity)} %</span>
+                <span className="sum-dim small">{tr('pocitovo')}{' '}{Math.round(c.feels)}{tr('° · vietor')}{' '}{Math.round(c.wind)}{' '}{tr('km/h · vlhkosť')}{' '}{Math.round(c.humidity)} %</span>
               </span>
             </div>
             <div className="sum-wx-days">
               {wx.data.days.map((d, i) => (
                 <div key={d.date} className="sum-wx-day" title={wxText(d.code)}>
-                  <span className="sum-dim small">{i === 0 ? 'dnes' : new Date(d.date + 'T12:00').toLocaleDateString('sk-SK', { weekday: 'short' })}</span>
+                  <span className="sum-dim small">{i === 0 ? tr('dnes') : new Date(d.date + 'T12:00').toLocaleDateString(locale(), { weekday: 'short' })}</span>
                   <span className="sum-wx-dico" aria-hidden="true">{wxIcon(d.code, true)}</span>
                   <span><b>{Math.round(d.max)}°</b> <span className="sum-dim">{Math.round(d.min)}°</span></span>
                   {d.rain !== null && d.rain >= 20 && <span className="sum-dim small">☂ {d.rain} %</span>}
@@ -360,13 +361,13 @@ export function SummaryPage(props: {
       case 'news':
         return (
           <>
-            {!news.length && <div className="sum-dim">Pridaj RSS kanál v „Upraviť súhrn“ – napr. dennikn.sk/feed alebo adresu webu, kanál sa nájde sám.</div>}
+            {!news.length && <div className="sum-dim">{tr('Pridaj RSS kanál v „Upraviť súhrn“ – napr. dennikn.sk/feed alebo adresu webu, kanál sa nájde sám.')}</div>}
             {news.map((n) => {
               const d = newsData[n.id];
               return (
                 <div key={n.id} className="sum-feed">
                   {news.length > 1 && <div className="sum-feed-name">{n.name}</div>}
-                  {!d && <div className="sum-dim">Načítavam…</div>}
+                  {!d && <div className="sum-dim">{tr('Načítavam…')}</div>}
                   {d?.error && <div className="sum-dim">⚠ {d.error}</div>}
                   {d?.feed?.items.slice(0, n.count).map((it, i) => (
                     <button key={i} className="sum-row sum-click sum-news" onClick={() => void api?.openExternal(it.link)} title={it.title}>
@@ -374,7 +375,7 @@ export function SummaryPage(props: {
                       <span className="grow sum-news-t">{it.title}</span>
                       {it.date && !Number.isNaN(Date.parse(it.date)) && (
                         <span className="sum-pill">
-                          {dayKey(new Date(it.date)) === today ? new Date(it.date).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }) : new Date(it.date).toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric' })}
+                          {dayKey(new Date(it.date)) === today ? new Date(it.date).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : new Date(it.date).toLocaleDateString(locale(), { day: 'numeric', month: 'numeric' })}
                         </span>
                       )}
                     </button>
@@ -386,11 +387,11 @@ export function SummaryPage(props: {
         );
       case 'notice': {
         const items: string[] = [];
-        if (failed.length) items.push(`${failed.length} ${failed.length === 1 ? 'správa sa nepodarila odoslať' : 'správy sa nepodarilo odoslať'} – skúsi sa znova (Odoslať a prijať)`);
-        if (later.length) items.push(`${later.length} naplánované na neskoršie odoslanie`);
-        for (const a of fullBoxes) items.push(`Schránka ${a.name} je plná na ${Math.round((props.quota[a.id]!.used / props.quota[a.id]!.limit) * 100)} %`);
-        if (totalUnread) items.push(`Spolu ${totalUnread} neprečítaných správ`);
-        return items.length ? <>{items.map((t, i) => <div key={i} className="sum-row">{t}</div>)}</> : <div className="sum-dim">Všetko v poriadku.</div>;
+        if (failed.length) items.push(tr('Neodoslané správy: {0} – skúsi sa znova (Odoslať a prijať)', failed.length));
+        if (later.length) items.push(tr('{0} naplánované na neskoršie odoslanie', later.length));
+        for (const a of fullBoxes) items.push(tr('Schránka {0} je plná na {1} %', a.name, Math.round((props.quota[a.id]!.used / props.quota[a.id]!.limit) * 100)));
+        if (totalUnread) items.push(tr('Spolu {0} neprečítaných správ', totalUnread));
+        return items.length ? <>{items.map((t, i) => <div key={i} className="sum-row">{t}</div>)}</> : <div className="sum-dim">{tr('Všetko v poriadku.')}</div>;
       }
     }
   };
@@ -417,46 +418,45 @@ export function SummaryPage(props: {
   };
 
   return (
-    <section className={`summary ${dark ? 'dark' : ''}`} aria-label="Súhrn">
+    <section className={`summary ${dark ? 'dark' : ''}`} aria-label={tr('Súhrn')}>
       {custom ? <div className="sum-wall sum-img" style={{ backgroundImage: `url(${s.customImage})` }} /> : <Wallpaper id={WALLS[wallId] ? wallId : 'sonoma'} />}
       <div className="sum-content">
         <div className="sum-head">
           <span className="sum-hello">{greeting(now)}</span>
           <span className="sum-date">
-            {now.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}{' '}
-            <b className="sum-clock">{now.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })}</b>
+            {now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}{' '}
+            <b className="sum-clock">{now.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}</b>
           </span>
           <span className="grow" />
-          <Button size="small" className="sum-edit-btn" style={cardStyle} onClick={() => setEdit((x) => !x)}>{edit ? 'Hotovo' : 'Upraviť súhrn'}</Button>
+          <Button size="small" className="sum-edit-btn" style={cardStyle} onClick={() => setEdit((x) => !x)}>{edit ? 'Hotovo' : tr('Upraviť súhrn')}</Button>
         </div>
 
         {edit && (
           <div className="sum-card sum-settings" style={cardStyle}>
             <div className="sum-set-grid">
               <section>
-                <div className="sum-h">Po spustení otvoriť</div>
+                <div className="sum-h">{tr('Po spustení otvoriť')}</div>
                 <RadioGroup value={s.startup ?? 'summary'} onChange={(_, d) => props.onSettings({ ...s, startup: d.value as SummarySettings['startup'] })}>
-                  <Radio value="summary" label="Súhrn" />
-                  <Radio value="all" label="Všetky doručené" />
-                  <Radio value="last" label="Naposledy otvorené konto" />
+                  <Radio value="summary" label={tr('Súhrn')} />
+                  <Radio value="all" label={tr('Všetky doručené')} />
+                  <Radio value="last" label={tr('Naposledy otvorené konto')} />
                 </RadioGroup>
-                <Button size="small" appearance="subtle" onClick={props.onDisable} title="Súhrn zmizne z pásu kont; zapneš ho späť v ozubenom kolieske dole vľavo">
-                  Vypnúť Súhrn úplne
+                <Button size="small" appearance="subtle" onClick={props.onDisable} title={tr('Súhrn zmizne z pásu kont; zapneš ho späť v ozubenom kolieske dole vľavo')}>{tr('Vypnúť Súhrn úplne')}
                 </Button>
               </section>
               <section>
-                <div className="sum-h">Dlaždice</div>
+                <div className="sum-h">{tr('Dlaždice')}</div>
                 {tiles.map((t, i) => (
                   <div key={t.id} className="sum-tile-set">
-                    <Checkbox checked={t.on} onChange={(_, d) => props.onSettings({ ...s, tiles: tiles.map((x) => (x.id === t.id ? { ...x, on: !!d.checked } : x)) })} aria-label={`Zobraziť ${tileName(t.id)}`} />
-                    <input className="sum-input grow" value={t.title ?? ''} placeholder={TILE_LABEL[t.id]} onChange={(ev) => renameTile(t.id, ev.target.value)} aria-label={`Názov dlaždice ${TILE_LABEL[t.id]}`} title="Vlastný názov – prázdne = pôvodný" />
-                    <Button size="small" appearance="subtle" disabled={!i} onClick={() => moveTile(i, -1)} aria-label="Vyššie">↑</Button>
-                    <Button size="small" appearance="subtle" disabled={i === tiles.length - 1} onClick={() => moveTile(i, 1)} aria-label="Nižšie">↓</Button>
+                    <Checkbox checked={t.on} onChange={(_, d) => props.onSettings({ ...s, tiles: tiles.map((x) => (x.id === t.id ? { ...x, on: !!d.checked } : x)) })} aria-label={tr('Zobraziť {0}', tileName(t.id))} />
+                    <input className="sum-input grow" value={t.title ?? ''} placeholder={TILE_LABEL[t.id]} onChange={(ev) => renameTile(t.id, ev.target.value)} aria-label={tr('Názov dlaždice {0}', TILE_LABEL[t.id])} title={tr('Vlastný názov – prázdne = pôvodný')} />
+                    <Button size="small" appearance="subtle" disabled={!i} onClick={() => moveTile(i, -1)} aria-label={tr('Vyššie')}>↑</Button>
+                    <Button size="small" appearance="subtle" disabled={i === tiles.length - 1} onClick={() => moveTile(i, 1)} aria-label={tr('Nižšie')}>↓</Button>
                   </div>
                 ))}
               </section>
               <section>
-                <div className="sum-h">Pozadie</div>
+                <div className="sum-h">{tr('Pozadie')}</div>
                 <div className="sum-walls">
                   {Object.entries(WALLS).map(([id, w]) => (
                     <button key={id} className={`sum-wall-pick ${wallId === id ? 'on' : ''}`} onClick={() => props.onSettings({ ...s, wallpaper: id })} title={w.name}>
@@ -464,12 +464,11 @@ export function SummaryPage(props: {
                       {w.name}
                     </button>
                   ))}
-                  <button className={`sum-wall-pick ${wallId === 'custom' ? 'on' : ''}`} onClick={() => (s.customImage ? props.onSettings({ ...s, wallpaper: 'custom' }) : fileRef.current?.click())} title="Vlastný obrázok">
-                    <span style={s.customImage ? { backgroundImage: `url(${s.customImage})`, backgroundSize: 'cover' } : undefined}>{s.customImage ? '' : '+'}</span>
-                    Vlastný
+                  <button className={`sum-wall-pick ${wallId === 'custom' ? 'on' : ''}`} onClick={() => (s.customImage ? props.onSettings({ ...s, wallpaper: 'custom' }) : fileRef.current?.click())} title={tr('Vlastný obrázok')}>
+                    <span style={s.customImage ? { backgroundImage: `url(${s.customImage})`, backgroundSize: 'cover' } : undefined}>{s.customImage ? '' : '+'}</span>{tr('Vlastný')}
                   </button>
                 </div>
-                <Button size="small" onClick={() => fileRef.current?.click()}>Vybrať obrázok…</Button>
+                <Button size="small" onClick={() => fileRef.current?.click()}>{tr('Vybrať obrázok…')}</Button>
                 <input
                   ref={fileRef}
                   type="file"
@@ -491,22 +490,22 @@ export function SummaryPage(props: {
                 {imgErr && <div className="pane-error">{imgErr}</div>}
               </section>
               <section>
-                <div className="sum-h">Kalendár z odkazu (iCal)</div>
-                <Checkbox label="Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami" checked={!!s.feedsWide} onChange={(_, d) => props.onSettings({ ...s, feedsWide: !!d.checked })} />
+                <div className="sum-h">{tr('Kalendár z odkazu (iCal)')}</div>
+                <Checkbox label={tr('Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami')} checked={!!s.feedsWide} onChange={(_, d) => props.onSettings({ ...s, feedsWide: !!d.checked })} />
                 {feeds.map((f) => (
                   <div key={f.id} className="sum-tile-set">
                     <span className="grow sum-ell" title={f.url}>{f.name}</span>
-                    <select className="sum-count" value={f.count} onChange={(ev) => props.onSettings({ ...s, feeds: feeds.map((x) => (x.id === f.id ? { ...x, count: Number(ev.target.value) } : x)) })} aria-label="Počet udalostí">
+                    <select className="sum-count" value={f.count} onChange={(ev) => props.onSettings({ ...s, feeds: feeds.map((x) => (x.id === f.id ? { ...x, count: Number(ev.target.value) } : x)) })} aria-label={tr('Počet udalostí')}>
                       {[3, 5, 8, 10, 15].map((n) => <option key={n} value={n}>{n}</option>)}
                     </select>
-                    <Button size="small" appearance="subtle" onClick={() => props.onSettings({ ...s, feeds: feeds.filter((x) => x.id !== f.id) })} aria-label={`Odstrániť ${f.name}`}>×</Button>
+                    <Button size="small" appearance="subtle" onClick={() => props.onSettings({ ...s, feeds: feeds.filter((x) => x.id !== f.id) })} aria-label={tr('Odstrániť {0}', f.name)}>×</Button>
                   </div>
                 ))}
-                <input className="sum-input" placeholder="https://… alebo webcal://…" value={feedForm.url} onChange={(ev) => setFeedForm({ ...feedForm, url: ev.target.value })} />
+                <input className="sum-input" placeholder={tr('https://… alebo webcal://…')} value={feedForm.url} onChange={(ev) => setFeedForm({ ...feedForm, url: ev.target.value })} />
                 <div className="sum-tile-set">
-                  <input className="sum-input grow" placeholder="Názov (napr. Sviatky)" value={feedForm.name} onChange={(ev) => setFeedForm({ ...feedForm, name: ev.target.value })} />
-                  <select className="sum-count" value={feedForm.count} onChange={(ev) => setFeedForm({ ...feedForm, count: Number(ev.target.value) })} aria-label="Počet udalostí">
-                    {[3, 5, 8, 10, 15].map((n) => <option key={n} value={n}>{n} udal.</option>)}
+                  <input className="sum-input grow" placeholder={tr('Názov (napr. Sviatky)')} value={feedForm.name} onChange={(ev) => setFeedForm({ ...feedForm, name: ev.target.value })} />
+                  <select className="sum-count" value={feedForm.count} onChange={(ev) => setFeedForm({ ...feedForm, count: Number(ev.target.value) })} aria-label={tr('Počet udalostí')}>
+                    {[3, 5, 8, 10, 15].map((n) => <option key={n} value={n}>{n}{' '}{tr('udal.')}</option>)}
                   </select>
                   <Button
                     size="small"
@@ -517,33 +516,32 @@ export function SummaryPage(props: {
                       try {
                         name ||= new URL(url.replace(/^webcals?:/i, 'https:')).hostname;
                       } catch {
-                        name ||= 'Kalendár';
+                        name ||= tr('Kalendár');
                       }
                       const tilesNow = tiles.map((t) => (t.id === 'feeds' ? { ...t, on: true } : t));
                       props.onSettings({ ...s, tiles: tilesNow, feeds: [...feeds, { id: Math.random().toString(36).slice(2, 10), name, url, count: feedForm.count }] });
                       setFeedForm({ url: '', name: '', count: 5 });
                     }}
-                  >
-                    Pridať
+                  >{tr('Pridať')}
                   </Button>
                 </div>
               </section>
               <section>
-                <div className="sum-h">Správy (RSS)</div>
+                <div className="sum-h">{tr('Správy (RSS)')}</div>
                 {news.map((n) => (
                   <div key={n.id} className="sum-tile-set">
                     <span className="grow sum-ell" title={n.url}>{newsData[n.id]?.feed?.title && n.name === n.url ? newsData[n.id]!.feed!.title : n.name}</span>
-                    <select className="sum-count" value={n.count} onChange={(ev) => props.onSettings({ ...s, news: news.map((x) => (x.id === n.id ? { ...x, count: Number(ev.target.value) } : x)) })} aria-label="Počet správ">
+                    <select className="sum-count" value={n.count} onChange={(ev) => props.onSettings({ ...s, news: news.map((x) => (x.id === n.id ? { ...x, count: Number(ev.target.value) } : x)) })} aria-label={tr('Počet správ')}>
                       {[3, 5, 8, 10, 15].map((k) => <option key={k} value={k}>{k}</option>)}
                     </select>
-                    <Button size="small" appearance="subtle" onClick={() => props.onSettings({ ...s, news: news.filter((x) => x.id !== n.id) })} aria-label={`Odstrániť ${n.name}`}>×</Button>
+                    <Button size="small" appearance="subtle" onClick={() => props.onSettings({ ...s, news: news.filter((x) => x.id !== n.id) })} aria-label={tr('Odstrániť {0}', n.name)}>×</Button>
                   </div>
                 ))}
-                <input className="sum-input" placeholder="dennikn.sk/feed alebo adresa webu" value={newsForm.url} onChange={(ev) => setNewsForm({ ...newsForm, url: ev.target.value })} />
+                <input className="sum-input" placeholder={tr('dennikn.sk/feed alebo adresa webu')} value={newsForm.url} onChange={(ev) => setNewsForm({ ...newsForm, url: ev.target.value })} />
                 <div className="sum-tile-set">
-                  <input className="sum-input grow" placeholder="Názov (nepovinné)" value={newsForm.name} onChange={(ev) => setNewsForm({ ...newsForm, name: ev.target.value })} />
-                  <select className="sum-count" value={newsForm.count} onChange={(ev) => setNewsForm({ ...newsForm, count: Number(ev.target.value) })} aria-label="Počet správ">
-                    {[3, 5, 8, 10, 15].map((k) => <option key={k} value={k}>{k} správ</option>)}
+                  <input className="sum-input grow" placeholder={tr('Názov (nepovinné)')} value={newsForm.name} onChange={(ev) => setNewsForm({ ...newsForm, name: ev.target.value })} />
+                  <select className="sum-count" value={newsForm.count} onChange={(ev) => setNewsForm({ ...newsForm, count: Number(ev.target.value) })} aria-label={tr('Počet správ')}>
+                    {[3, 5, 8, 10, 15].map((k) => <option key={k} value={k}>{k}{' '}{tr('správ')}</option>)}
                   </select>
                   <Button
                     size="small"
@@ -563,28 +561,26 @@ export function SummaryPage(props: {
                       props.onSettings({ ...s, tiles: tilesNow, news: [...news, { id: Math.random().toString(36).slice(2, 10), name, url, count: newsForm.count }] });
                       setNewsForm({ url: '', name: '', count: 5 });
                     }}
-                  >
-                    Pridať
+                  >{tr('Pridať')}
                   </Button>
                 </div>
               </section>
               <section>
-                <div className="sum-h">Počasie</div>
-                <div className="sum-dim small">{place ? `Miesto: ${place.name}${place.detail ? ` (${place.detail})` : ''}` : 'Zadaj mesto alebo obec.'}</div>
+                <div className="sum-h">{tr('Počasie')}</div>
+                <div className="sum-dim small">{place ? `Miesto: ${place.name}${place.detail ? ` (${place.detail})` : ''}` : tr('Zadaj mesto alebo obec.')}</div>
                 <div className="row gap">
                   <input
                     className="sum-input grow"
-                    placeholder="napr. Bratislava"
+                    placeholder={tr('napr. Bratislava')}
                     value={wxQ}
                     onChange={(ev) => setWxQ(ev.target.value)}
                     onKeyDown={(ev) => ev.key === 'Enter' && void window.mailApi?.weatherSearch(wxQ).then((r) => setWxRes(r.ok ? r.data : []))}
-                    aria-label="Miesto pre počasie"
+                    aria-label={tr('Miesto pre počasie')}
                   />
-                  <Button size="small" disabled={wxQ.trim().length < 2} onClick={() => void window.mailApi?.weatherSearch(wxQ).then((r) => setWxRes(r.ok ? r.data : []))}>
-                    Hľadať
+                  <Button size="small" disabled={wxQ.trim().length < 2} onClick={() => void window.mailApi?.weatherSearch(wxQ).then((r) => setWxRes(r.ok ? r.data : []))}>{tr('Hľadať')}
                   </Button>
                 </div>
-                {wxRes && !wxRes.length && <div className="sum-dim small">Nič sa nenašlo.</div>}
+                {wxRes && !wxRes.length && <div className="sum-dim small">{tr('Nič sa nenašlo.')}</div>}
                 {wxRes?.map((p) => (
                   <button
                     key={`${p.lat},${p.lon}`}
@@ -603,14 +599,14 @@ export function SummaryPage(props: {
                 ))}
               </section>
               <section>
-                <div className="sum-h">Čitateľnosť blokov</div>
-                <div className="sum-dim small">Nepriehľadnosť: {Math.round(opacity * 100)} %</div>
-                <Slider min={30} max={100} step={5} value={Math.round(opacity * 100)} onChange={(_, d) => props.onSettings({ ...s, opacity: d.value / 100 })} aria-label="Nepriehľadnosť blokov" />
-                <Checkbox label="Rozmazať pozadie (matné sklo)" checked={s.blur !== false} onChange={(_, d) => props.onSettings({ ...s, blur: !!d.checked })} />
+                <div className="sum-h">{tr('Čitateľnosť blokov')}</div>
+                <div className="sum-dim small">{tr('Nepriehľadnosť:')}{' '}{Math.round(opacity * 100)} %</div>
+                <Slider min={30} max={100} step={5} value={Math.round(opacity * 100)} onChange={(_, d) => props.onSettings({ ...s, opacity: d.value / 100 })} aria-label={tr('Nepriehľadnosť blokov')} />
+                <Checkbox label={tr('Rozmazať pozadie (matné sklo)')} checked={s.blur !== false} onChange={(_, d) => props.onSettings({ ...s, blur: !!d.checked })} />
                 <RadioGroup layout="horizontal" value={s.dark === undefined ? 'auto' : s.dark ? 'dark' : 'light'} onChange={(_, d) => props.onSettings({ ...s, dark: d.value === 'auto' ? undefined : d.value === 'dark' })}>
-                  <Radio value="auto" label="Podľa pozadia" />
-                  <Radio value="light" label="Svetlé" />
-                  <Radio value="dark" label="Tmavé" />
+                  <Radio value="auto" label={tr('Podľa pozadia')} />
+                  <Radio value="light" label={tr('Svetlé')} />
+                  <Radio value="dark" label={tr('Tmavé')} />
                 </RadioGroup>
               </section>
             </div>
@@ -643,14 +639,14 @@ export function SummaryPage(props: {
               onDragEnd={() => setDragOver(null)}
             >
               <div className="sum-h">
-                {edit && <span className="sum-grip" title="Potiahni a presuň">⠿</span>}
+                {edit && <span className="sum-grip" title={tr('Potiahni a presuň')}>⠿</span>}
                 {edit ? (
-                  <input className="sum-title-edit" value={t.title ?? TILE_LABEL[t.id]} onChange={(ev) => renameTile(t.id, ev.target.value, true)} onBlur={(ev) => !ev.target.value.trim() && renameTile(t.id, '')} draggable={false} onDragStart={(ev) => ev.preventDefault()} aria-label="Názov dlaždice" />
+                  <input className="sum-title-edit" value={t.title ?? TILE_LABEL[t.id]} onChange={(ev) => renameTile(t.id, ev.target.value, true)} onBlur={(ev) => !ev.target.value.trim() && renameTile(t.id, '')} draggable={false} onDragStart={(ev) => ev.preventDefault()} aria-label={tr('Názov dlaždice')} />
                 ) : (
                   tileName(t.id)
                 )}
                 {t.id === 'feeds' && feeds.length > 1 && (
-                  <button className="sum-wide-btn" title="Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami" onClick={() => props.onSettings({ ...s, feedsWide: true })}>⇔</button>
+                  <button className="sum-wide-btn" title={tr('Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami')} onClick={() => props.onSettings({ ...s, feedsWide: true })}>⇔</button>
                 )}
               </div>
               {tile(t.id)}
@@ -661,13 +657,13 @@ export function SummaryPage(props: {
           <div className="sum-card sum-feeds-wide" style={cardStyle}>
             <div className="sum-h">
               {tileName('feeds')}
-              <button className="sum-wide-btn" title="Späť medzi ostatné dlaždice" onClick={() => props.onSettings({ ...s, feedsWide: false })}>⇤⇥</button>
+              <button className="sum-wide-btn" title={tr('Späť medzi ostatné dlaždice')} onClick={() => props.onSettings({ ...s, feedsWide: false })}>⇤⇥</button>
             </div>
             <div className="sum-feed-cols" style={{ gridTemplateColumns: `repeat(${Math.max(1, feeds.length)}, minmax(0, 1fr))` }}>{tile('feeds')}</div>
           </div>
         )}
       </div>
-      {appVer && <div className="sum-appver">Universum eMail {appVer}</div>}
+      {appVer && <div className="sum-appver">{tr('Universum eMail')}{' '}{appVer}</div>}
     </section>
   );
 }
@@ -687,12 +683,12 @@ function wxIcon(code: number, day: boolean): string {
 }
 function wxText(code: number): string {
   const t: Record<number, string> = {
-    0: 'Jasno', 1: 'Prevažne jasno', 2: 'Polojasno', 3: 'Zamračené', 45: 'Hmla', 48: 'Hmla s námrazou',
-    51: 'Slabé mrholenie', 53: 'Mrholenie', 55: 'Silné mrholenie', 56: 'Mrznúce mrholenie', 57: 'Mrznúce mrholenie',
-    61: 'Slabý dážď', 63: 'Dážď', 65: 'Silný dážď', 66: 'Mrznúci dážď', 67: 'Mrznúci dážď',
-    71: 'Slabé sneženie', 73: 'Sneženie', 75: 'Silné sneženie', 77: 'Snehové zrná',
-    80: 'Prehánky', 81: 'Prehánky', 82: 'Silné prehánky', 85: 'Snehové prehánky', 86: 'Silné snehové prehánky',
-    95: 'Búrka', 96: 'Búrka s krúpami', 99: 'Silná búrka s krúpami',
+    0: 'Jasno', 1: tr('Prevažne jasno'), 2: 'Polojasno', 3: tr('Zamračené'), 45: 'Hmla', 48: tr('Hmla s námrazou'),
+    51: tr('Slabé mrholenie'), 53: 'Mrholenie', 55: tr('Silné mrholenie'), 56: tr('Mrznúce mrholenie'), 57: tr('Mrznúce mrholenie'),
+    61: tr('Slabý dážď'), 63: tr('Dážď'), 65: tr('Silný dážď'), 66: tr('Mrznúci dážď'), 67: tr('Mrznúci dážď'),
+    71: tr('Slabé sneženie'), 73: tr('Sneženie'), 75: tr('Silné sneženie'), 77: tr('Snehové zrná'),
+    80: tr('Prehánky'), 81: tr('Prehánky'), 82: tr('Silné prehánky'), 85: tr('Snehové prehánky'), 86: tr('Silné snehové prehánky'),
+    95: tr('Búrka'), 96: tr('Búrka s krúpami'), 99: tr('Silná búrka s krúpami'),
   };
-  return t[code] ?? 'Počasie';
+  return t[code] ?? tr('Počasie');
 }

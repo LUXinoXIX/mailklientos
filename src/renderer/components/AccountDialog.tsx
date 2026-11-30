@@ -15,6 +15,7 @@ import type { AppSettings } from '../../core/settings';
 import type { ProbeResult, Protocol } from '../../core/tls-types';
 import { ACCOUNT_COLORS } from '../theme';
 
+import { tr } from '../../core/i18n';
 const emptyServer = (proto: Protocol, host = ''): ServerConfig => ({
   host,
   port: DEFAULT_PORTS[proto].ssl,
@@ -44,20 +45,20 @@ function ProbeView(props: {
     return (
       <MessageBar intent="warning" layout="multiline">
         <MessageBarBody>
-          <MessageBarTitle>Dôverovať tomuto certifikátu?</MessageBarTitle>
+          <MessageBarTitle>{tr('Dôverovať tomuto certifikátu?')}</MessageBarTitle>
           {r.message}
           <div className="cert">
-            <div><span className="muted">Vydané pre:</span> {r.cert.subject}</div>
-            <div><span className="muted">Vydal:</span> {r.cert.selfSigned ? 'sám sebe (self-signed)' : r.cert.issuer}</div>
-            <div><span className="muted">Platnosť:</span> {r.cert.validFrom} – {r.cert.validTo}</div>
-            {r.cert.altNames && <div><span className="muted">Názvy:</span> {r.cert.altNames}</div>}
+            <div><span className="muted">{tr('Vydané pre:')}</span> {r.cert.subject}</div>
+            <div><span className="muted">{tr('Vydal:')}</span> {r.cert.selfSigned ? tr('sám sebe (self-signed)') : r.cert.issuer}</div>
+            <div><span className="muted">{tr('Platnosť:')}</span> {r.cert.validFrom} – {r.cert.validTo}</div>
+            {r.cert.altNames && <div><span className="muted">{tr('Názvy:')}</span> {r.cert.altNames}</div>}
             <div><span className="muted">SHA-256:</span> <code className="fp">{fmtFp(r.cert.fingerprint256)}</code></div>
-            {r.protocol && <div><span className="muted">Protokol:</span> {r.protocol}{r.cipher ? `, ${r.cipher}` : ''}</div>}
+            {r.protocol && <div><span className="muted">{tr('Protokol:')}</span> {r.protocol}{r.cipher ? `, ${r.cipher}` : ''}</div>}
           </div>
-          <div className="muted small">Odtlačok si môžeš overiť u správcu servera. Výnimka platí len pre tento server v tomto konte; pri zmene certifikátu sa aplikácia opýta znova.</div>
+          <div className="muted small">{tr('Odtlačok si môžeš overiť u správcu servera. Výnimka platí len pre tento server v tomto konte; pri zmene certifikátu sa aplikácia opýta znova.')}</div>
           <div className="row gap">
-            <Button appearance="primary" size="small" onClick={props.onTrust}>Dôverovať tomuto certifikátu</Button>
-            <Button size="small" onClick={props.onIgnore}>Ignorovať všetky chyby certifikátu</Button>
+            <Button appearance="primary" size="small" onClick={props.onTrust}>{tr('Dôverovať tomuto certifikátu')}</Button>
+            <Button size="small" onClick={props.onIgnore}>{tr('Ignorovať všetky chyby certifikátu')}</Button>
           </div>
         </MessageBarBody>
       </MessageBar>
@@ -69,7 +70,7 @@ function ProbeView(props: {
         {r.hint}
         {r.suggestLegacy && (
           <div className="row gap">
-            <Button size="small" appearance="primary" onClick={props.onLegacy}>Zapnúť kompatibilitu so starými servermi</Button>
+            <Button size="small" appearance="primary" onClick={props.onLegacy}>{tr('Zapnúť kompatibilitu so starými servermi')}</Button>
           </div>
         )}
       </MessageBarBody>
@@ -95,54 +96,52 @@ function ServerSection(props: {
     const wasDefault = Object.values(DEFAULT_PORTS[props.proto]).includes(v.port);
     set({ security, port: wasDefault ? DEFAULT_PORTS[props.proto][security] : v.port });
   };
-  const label = props.proto === 'imap' ? 'Prichádzajúca pošta (IMAP)' : 'Odchádzajúca pošta (SMTP)';
+  const label = props.proto === 'imap' ? tr('Prichádzajúca pošta (IMAP)') : tr('Odchádzajúca pošta (SMTP)');
   return (
     <fieldset className="server">
       <legend>{label}</legend>
       <div className="grid3">
-        <Field label="Server">
+        <Field label={tr('Server')}>
           <Input value={v.host} onChange={(_, d) => set({ host: d.value.trim() })} placeholder="mail.firma.sk" />
         </Field>
-        <Field label="Šifrovanie">
+        <Field label={tr('Šifrovanie')}>
           <Select value={v.security} onChange={(_, d) => setSecurity(d.value as Security)}>
             <option value="ssl">SSL/TLS</option>
             <option value="starttls">STARTTLS</option>
-            <option value="none">Žiadne (nebezpečné)</option>
+            <option value="none">{tr('Žiadne (nebezpečné)')}</option>
           </Select>
         </Field>
-        <Field label="Port">
+        <Field label={tr('Port')}>
           <Input type="number" value={String(v.port)} onChange={(_, d) => set({ port: Number(d.value) || 0 })} />
         </Field>
       </div>
       {v.security !== 'none' && (
         <div className="grid2">
-          <Field label="Certifikát servera">
+          <Field label={tr('Certifikát servera')}>
             <Select value={v.tls.certMode} onChange={(_, d) => setTls({ certMode: d.value as CertMode })}>
-              <option value="strict">Overovať (odporúčané)</option>
-              <option value="pinned" disabled={!v.tls.pinnedSha256}>Dôverovať uloženému certifikátu</option>
-              <option value="ignore">Ignorovať chyby certifikátu (nebezpečné)</option>
+              <option value="strict">{tr('Overovať (odporúčané)')}</option>
+              <option value="pinned" disabled={!v.tls.pinnedSha256}>{tr('Dôverovať uloženému certifikátu')}</option>
+              <option value="ignore">{tr('Ignorovať chyby certifikátu (nebezpečné)')}</option>
             </Select>
           </Field>
-          <Field label="Staré servery" hint="Napr. staré verzie Zimbry: TLS 1.0/1.1, slabšie šifry a kľúče.">
+          <Field label={tr('Staré servery')} hint={tr('Napr. staré verzie Zimbry: TLS 1.0/1.1, slabšie šifry a kľúče.')}>
             <Switch
               checked={v.tls.legacy}
               onChange={(_, d) => setTls({ legacy: d.checked })}
-              label="Kompatibilita so starými servermi"
+              label={tr('Kompatibilita so starými servermi')}
             />
           </Field>
         </div>
       )}
       {v.tls.certMode === 'pinned' && v.tls.pinnedSha256 && (
-        <div className="muted small">
-          Uložená výnimka, SHA-256: <code className="fp">{fmtFp(v.tls.pinnedSha256)}</code>{' '}
-          <Button size="small" appearance="transparent" onClick={() => setTls({ certMode: 'strict', pinnedSha256: undefined })}>
-            Zrušiť výnimku
+        <div className="muted small">{tr('Uložená výnimka, SHA-256:')}{' '}<code className="fp">{fmtFp(v.tls.pinnedSha256)}</code>{' '}
+          <Button size="small" appearance="transparent" onClick={() => setTls({ certMode: 'strict', pinnedSha256: undefined })}>{tr('Zrušiť výnimku')}
           </Button>
         </div>
       )}
       {v.tls.certMode === 'ignore' && (
         <MessageBar intent="warning">
-          <MessageBarBody>Certifikát sa neoveruje: spojenie je šifrované, ale nie je chránené pred podvrhnutím servera.</MessageBarBody>
+          <MessageBarBody>{tr('Certifikát sa neoveruje: spojenie je šifrované, ale nie je chránené pred podvrhnutím servera.')}</MessageBarBody>
         </MessageBar>
       )}
       {props.probe && (
@@ -201,73 +200,69 @@ function GmailAuth(props: {
 
   return (
     <fieldset className="server gmail-auth">
-      <legend>Prihlásenie do Gmailu</legend>
+      <legend>{tr('Prihlásenie do Gmailu')}</legend>
       <RadioGroup value={acc.auth ?? 'password'} onChange={(_, d) => props.set({ auth: d.value as 'oauth' | 'password' })}>
-        <Radio value="oauth" label="Prihlásiť sa cez Google (odporúčané) – pošta, kalendár aj kontakty" />
-        <Radio value="password" label="Heslo pre aplikácie – len pošta (kalendár a kontakty Google takto nefungujú)" />
+        <Radio value="oauth" label={tr('Prihlásiť sa cez Google (odporúčané) – pošta, kalendár aj kontakty')} />
+        <Radio value="password" label={tr('Heslo pre aplikácie – len pošta (kalendár a kontakty Google takto nefungujú)')} />
       </RadioGroup>
 
       {(acc.auth ?? 'password') === 'oauth' ? (
         <div className="col gap">
           {props.grant ? (
             <MessageBar intent="success">
-              <MessageBarBody>
-                Prihlásené ako <b>{props.grant.email || acc.email}</b> · pošta {yes(props.grant.mail)} · kalendár {yes(props.grant.calendar)} · kontakty {yes(props.grant.contacts)}
-                {(!props.grant.calendar || !props.grant.contacts) && ' – chýbajúce povolíš opätovným prihlásením.'}
+              <MessageBarBody>{tr('Prihlásené ako')}{' '}<b>{props.grant.email || acc.email}</b>{' '}{tr('· pošta')}{' '}{yes(props.grant.mail)}{' '}{tr('· kalendár')}{' '}{yes(props.grant.calendar)}{' '}{tr('· kontakty')}{' '}{yes(props.grant.contacts)}
+                {(!props.grant.calendar || !props.grant.contacts) && tr(' – chýbajúce povolíš opätovným prihlásením.')}
               </MessageBarBody>
             </MessageBar>
           ) : (
-            <div className="muted small">
-              Otvorí sa stránka Google v prehliadači. Prihlás sa a povoľ prístup – program heslo Google nikdy nevidí.
+            <div className="muted small">{tr('Otvorí sa stránka Google v prehliadači. Prihlás sa a povoľ prístup – program heslo Google nikdy nevidí.')}
             </div>
           )}
           <div className="row gap">
             <Button appearance="primary" disabled={signing || !props.google?.clientId} onClick={signIn}>
-              {props.grant ? 'Prihlásiť sa znova' : 'Prihlásiť sa cez Google'}
+              {props.grant ? tr('Prihlásiť sa znova') : tr('Prihlásiť sa cez Google')}
             </Button>
             {signing && (
               <>
-                <Spinner size="tiny" label="Dokonči prihlásenie v prehliadači…" />
-                <Button size="small" onClick={() => void api?.googleCancel()}>Zrušiť</Button>
+                <Spinner size="tiny" label={tr('Dokonči prihlásenie v prehliadači…')} />
+                <Button size="small" onClick={() => void api?.googleCancel()}>{tr('Zrušiť')}</Button>
               </>
             )}
-            {props.grant && !signing && <Button appearance="subtle" onClick={signOut}>Odhlásiť z Google</Button>}
+            {props.grant && !signing && <Button appearance="subtle" onClick={signOut}>{tr('Odhlásiť z Google')}</Button>}
             <div className="grow" />
             <Button appearance="subtle" size="small" onClick={() => setShowClient((v) => !v)}>
-              {showClient ? 'Skryť nastavenie klienta Google' : 'Nastavenie klienta Google…'}
+              {showClient ? tr('Skryť nastavenie klienta Google') : 'Nastavenie klienta Google…'}
             </Button>
           </div>
           {!props.google?.clientId && (
             <MessageBar intent="warning">
-              <MessageBarBody>Najprv treba raz vložiť ID klienta Google (postup nižšie). Platí pre všetky kontá Gmail.</MessageBarBody>
+              <MessageBarBody>{tr('Najprv treba raz vložiť ID klienta Google (postup nižšie). Platí pre všetky kontá Gmail.')}</MessageBarBody>
             </MessageBar>
           )}
           {showClient && (
             <div className="gmail-client col gap">
               <ol className="small steps">
                 <li>
-                  Otvor <a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/projectcreate'); }}>Google Cloud</a> a vytvor projekt (napr. „Universum eMail“).
+                  {tr('Otvor')}{' '}<a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/projectcreate'); }}>{tr('Google Cloud')}</a>{' '}{tr('a vytvor projekt (napr. „Universum eMail“).')}
                 </li>
                 <li>
-                  V <a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/apis/library'); }}>knižnici rozhraní</a> zapni <b>Gmail API</b>, <b>CalDAV API</b> a <b>CardDAV API</b>.
+                  V <a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/apis/library'); }}>{tr('knižnici rozhraní')}</a>{' '}{tr('zapni')}{' '}<b>{tr('Gmail API')}</b>, <b>{tr('CalDAV API')}</b> a <b>{tr('CardDAV API')}</b>.
                 </li>
                 <li>
-                  <a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/auth/branding'); }}>Google Auth Platform</a>: vyplň názov a e-mail, typ používateľov <b>Externí</b> (pri Google Workspace môže byť Interní). V časti Publikum pridaj svoj Gmail medzi testovacích používateľov,
-                  alebo daj <b>Zverejniť aplikáciu</b> – inak prihlásenie vyprší po 7 dňoch.
+                  <a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/auth/branding'); }}>{tr('Google Auth Platform')}</a>{tr(': vyplň názov a e-mail, typ používateľov')}{' '}<b>{tr('Externí')}</b>{' '}{tr('(pri Google Workspace môže byť Interní). V časti Publikum pridaj svoj Gmail medzi testovacích používateľov, alebo daj')}{' '}<b>{tr('Zverejniť aplikáciu')}</b>{' '}{tr('– inak prihlásenie vyprší po 7 dňoch.')}
                 </li>
                 <li>
-                  <a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/auth/clients'); }}>Klienti</a> → Vytvoriť klienta → typ <b>Počítačová aplikácia</b> (Desktop app). Skopíruj ID klienta a tajný kľúč sem.
+                  <a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/auth/clients'); }}>{tr('Klienti')}</a>{' '}{tr('→ Vytvoriť klienta → typ')}{' '}<b>{tr('Počítačová aplikácia')}</b>{' '}{tr('(Desktop app). Skopíruj ID klienta a tajný kľúč sem.')}
                 </li>
               </ol>
-              <div className="muted small">
-                Pri prihlásení Google ukáže „Google túto aplikáciu neoveril“ – je to tvoja vlastná aplikácia, pokračuj cez Rozšírené → Prejsť do aplikácie.
+              <div className="muted small">{tr('Pri prihlásení Google ukáže „Google túto aplikáciu neoveril“ – je to tvoja vlastná aplikácia, pokračuj cez Rozšírené → Prejsť do aplikácie.')}
               </div>
               <div className="grid2">
-                <Field label="ID klienta">
-                  <Input value={cid} onChange={(_, d) => setCid(d.value.trim())} placeholder="…apps.googleusercontent.com" />
+                <Field label={tr('ID klienta')}>
+                  <Input value={cid} onChange={(_, d) => setCid(d.value.trim())} placeholder={tr('…apps.googleusercontent.com')} />
                 </Field>
-                <Field label="Tajný kľúč klienta (client secret)">
-                  <Input type="password" value={csec} onChange={(_, d) => setCsec(d.value.trim())} placeholder="GOCSPX-…" />
+                <Field label={tr('Tajný kľúč klienta (client secret)')}>
+                  <Input type="password" value={csec} onChange={(_, d) => setCsec(d.value.trim())} placeholder={tr('GOCSPX-…')} />
                 </Field>
               </div>
               <div className="row gap">
@@ -277,10 +272,9 @@ function GmailAuth(props: {
                     props.onSaveGoogle?.({ clientId: cid, clientSecret: csec || undefined });
                     setShowClient(false);
                   }}
-                >
-                  Uložiť klienta Google
+                >{tr('Uložiť klienta Google')}
                 </Button>
-                {cid && !cid.endsWith('.apps.googleusercontent.com') && <span className="muted small">ID klienta končí na .apps.googleusercontent.com</span>}
+                {cid && !cid.endsWith('.apps.googleusercontent.com') && <span className="muted small">{tr('ID klienta končí na .apps.googleusercontent.com')}</span>}
               </div>
             </div>
           )}
@@ -288,16 +282,15 @@ function GmailAuth(props: {
       ) : (
         <div className="col gap">
           <ol className="small steps">
-            <li>
-              V Google konte zapni <a href="#" onClick={(e) => { e.preventDefault(); open('https://myaccount.google.com/signinoptions/twosv'); }}>dvojstupňové overenie</a> (ak ešte nie je).
+            <li>{tr('V Google konte zapni')}{' '}<a href="#" onClick={(e) => { e.preventDefault(); open('https://myaccount.google.com/signinoptions/twosv'); }}>{tr('dvojstupňové overenie')}</a>{' '}{tr('(ak ešte nie je).')}
             </li>
             <li>
-              Otvor <a href="#" onClick={(e) => { e.preventDefault(); open('https://myaccount.google.com/apppasswords'); }}>Heslá aplikácií</a>, zadaj názov „Universum eMail“ a daj Vytvoriť.
+              {tr('Otvor')}{' '}<a href="#" onClick={(e) => { e.preventDefault(); open('https://myaccount.google.com/apppasswords'); }}>{tr('Heslá aplikácií')}</a>{tr(', zadaj názov „Universum eMail“ a daj Vytvoriť.')}
             </li>
-            <li>Skopíruj 16 písmen sem (medzery nevadia). Pri firemnom Google Workspace to musí povoliť správca.</li>
+            <li>{tr('Skopíruj 16 písmen sem (medzery nevadia). Pri firemnom Google Workspace to musí povoliť správca.')}</li>
           </ol>
-          <Field label="Heslo pre aplikácie" required={!props.edit?.hasPassword || props.edit.auth === 'oauth'} hint={props.edit?.hasPassword && props.edit.auth !== 'oauth' ? 'Nechaj prázdne, ak sa nemení.' : undefined}>
-            <Input type="password" value={props.password} onChange={(_, d) => props.setPassword(d.value.replace(/\s+/g, ''))} placeholder="abcd efgh ijkl mnop" />
+          <Field label={tr('Heslo pre aplikácie')} required={!props.edit?.hasPassword || props.edit.auth === 'oauth'} hint={props.edit?.hasPassword && props.edit.auth !== 'oauth' ? tr('Nechaj prázdne, ak sa nemení.') : undefined}>
+            <Input type="password" value={props.password} onChange={(_, d) => props.setPassword(d.value.replace(/\s+/g, ''))} placeholder={tr('abcd efgh ijkl mnop')} />
           </Field>
         </div>
       )}
@@ -377,7 +370,7 @@ export function AccountDialog(props: {
 
   async function runAutodetect() {
     if (!api || (!acc.imap.host && !acc.email.includes('@'))) return;
-    setBusy('Zisťujem nastavenia servera…');
+    setBusy(tr('Zisťujem nastavenia servera…'));
     setError(null);
     // 1) Autoconfig / databáza Thunderbirdu (ISPDB) podľa domény e-mailu
     const ac = acc.email.includes('@') ? await api.autoconfig(acc.email) : null;
@@ -393,9 +386,9 @@ export function AccountDialog(props: {
       };
       setAcc(next);
       setLog([
-        `Nastavenie nájdené: ${d.source}${d.name ? ` (${d.name})` : ''}`,
-        d.imap ? `IMAP: ${d.imap.host}:${d.imap.port} ${d.imap.security.toUpperCase()}` : 'IMAP: nenájdené',
-        d.smtp ? `SMTP: ${d.smtp.host}:${d.smtp.port} ${d.smtp.security.toUpperCase()}` : 'SMTP: nenájdené',
+        tr('Nastavenie nájdené: {0}{1}', d.source, d.name ? ` (${d.name})` : ''),
+        d.imap ? `IMAP: ${d.imap.host}:${d.imap.port} ${d.imap.security.toUpperCase()}` : tr('IMAP: nenájdené'),
+        d.smtp ? `SMTP: ${d.smtp.host}:${d.smtp.port} ${d.smtp.security.toUpperCase()}` : tr('SMTP: nenájdené'),
       ]);
       setBusy(null);
       await runTest(next);
@@ -403,7 +396,7 @@ export function AccountDialog(props: {
     }
     if (!acc.imap.host) {
       setBusy(null);
-      setError('Nastavenie sa nenašlo. Doplň server IMAP (napr. mail.firma.sk) a skús znova.');
+      setError(tr('Nastavenie sa nenašlo. Doplň server IMAP (napr. mail.firma.sk) a skús znova.'));
       return;
     }
     // 2) skúšanie portov a šifrovania na zadanom serveri
@@ -427,16 +420,16 @@ export function AccountDialog(props: {
   async function save() {
     if (!api) return;
     if (!acc.email.includes('@') || !acc.imap.host || !acc.smtp.host) {
-      setError(gmail ? 'Vyplň adresu Gmailu.' : 'Vyplň e-mail a servery IMAP a SMTP.');
+      setError(gmail ? tr('Vyplň adresu Gmailu.') : tr('Vyplň e-mail a servery IMAP a SMTP.'));
       return;
     }
     if (gmail && acc.auth === 'oauth') {
       if (!grant) {
-        setError('Prihlás sa cez Google (tlačidlo „Prihlásiť sa cez Google“).');
+        setError(tr('Prihlás sa cez Google (tlačidlo „Prihlásiť sa cez Google“).'));
         return;
       }
     } else if ((!props.edit || (gmail && props.edit.auth === 'oauth')) && !password) {
-      setError(gmail ? 'Zadaj heslo pre aplikácie.' : 'Zadaj heslo.');
+      setError(gmail ? tr('Zadaj heslo pre aplikácie.') : 'Zadaj heslo.');
       return;
     }
     // prechod z prihlásenia cez Google na heslo: token zrušiť
@@ -444,7 +437,7 @@ export function AccountDialog(props: {
       await api.googleSignOut(acc.id);
       setGrant(null);
     }
-    setBusy('Ukladám…');
+    setBusy(tr('Ukladám…'));
     const r = await api.saveAccount({ ...acc, name: acc.name || acc.email }, password || undefined);
     setBusy(null);
     if (r.ok) props.onSaved(r.data);
@@ -453,7 +446,7 @@ export function AccountDialog(props: {
 
   async function remove() {
     if (!api || !props.edit) return;
-    if (!window.confirm(`Odstrániť konto ${props.edit.name}? Správy na serveri zostanú.`)) return;
+    if (!window.confirm(tr('Odstrániť konto {0}? Správy na serveri zostanú.', props.edit.name))) return;
     const r = await api.deleteAccount(props.edit.id);
     if (r.ok) props.onDeleted(props.edit.id);
     else setError(r.error);
@@ -463,19 +456,19 @@ export function AccountDialog(props: {
     <Dialog open={props.open} onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface className="account-dialog" style={{ maxWidth: 1000, width: "94vw" }}>
         <DialogBody>
-          <DialogTitle>{props.edit ? `Nastavenia konta ${props.edit.name}` : gmail ? 'Pridať konto Gmail' : 'Pridať konto IMAP'}</DialogTitle>
+          <DialogTitle>{props.edit ? `Nastavenia konta ${props.edit.name}` : gmail ? tr('Pridať konto Gmail') : tr('Pridať konto IMAP')}</DialogTitle>
           <DialogContent className="dialog-content">
             {!api && (
-              <MessageBar intent="error"><MessageBarBody>Aplikácia nebeží v Electrone (chýba most do hlavného procesu).</MessageBarBody></MessageBar>
+              <MessageBar intent="error"><MessageBarBody>{tr('Aplikácia nebeží v Electrone (chýba most do hlavného procesu).')}</MessageBarBody></MessageBar>
             )}
             <div className="grid2">
-              <Field label="E-mail" required>
+              <Field label={tr('E-mail')} required>
                 <Input value={acc.email} onChange={(_, d) => onEmail(d.value.trim())} placeholder={gmail ? 'meno@gmail.com' : 'meno@firma.sk'} />
               </Field>
-              <Field label="Zobrazované meno">
+              <Field label={tr('Zobrazované meno')}>
                 <Input value={acc.name} onChange={(_, d) => set({ name: d.value })} />
               </Field>
-              <Field label="Ikonka v páse kont">
+              <Field label={tr('Ikonka v páse kont')}>
                 <AccountIconPicker
                   value={acc}
                   color={acc.color}
@@ -483,13 +476,13 @@ export function AccountDialog(props: {
                   onChange={(v) => set(v)}
                 />
               </Field>
-              <Field label="Štítok v zbalenom páse kont" hint={`Max. 8 znakov, napr. FIRMA, PROJEKT. Prázdne = ${gmail ? 'GMAIL' : 'ZIMBRA alebo IMAP'}.`}>
+              <Field label={tr('Štítok v zbalenom páse kont')} hint={tr('Max. 8 znakov, napr. FIRMA, PROJEKT. Prázdne = {0}.', gmail ? 'GMAIL' : tr('ZIMBRA alebo IMAP'))}>
                 <Input value={acc.short ?? ''} maxLength={8} placeholder={gmail ? 'GMAIL' : 'ZIMBRA'} onChange={(_, d) => set({ short: d.value.toUpperCase() || undefined })} />
               </Field>
-              {!gmail && <><Field label="Používateľské meno">
+              {!gmail && <><Field label={tr('Používateľské meno')}>
                 <Input value={acc.username} onChange={(_, d) => set({ username: d.value.trim() })} />
               </Field>
-              <Field label="Heslo" required={!props.edit} hint={props.edit?.hasPassword ? 'Nechaj prázdne, ak sa nemení.' : undefined}>
+              <Field label={tr('Heslo')} required={!props.edit} hint={props.edit?.hasPassword ? tr('Nechaj prázdne, ak sa nemení.') : undefined}>
                 <Input type="password" value={password} onChange={(_, d) => setPassword(d.value)} />
               </Field></>}
             </div>
@@ -508,15 +501,15 @@ export function AccountDialog(props: {
               />
             )}
             <div className="row gap colors">
-              <span className="muted">Farba konta</span>
+              <span className="muted">{tr('Farba konta')}</span>
               {ACCOUNT_COLORS.map((c) => (
                 <button key={c} className={`swatch ${acc.color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ color: c })} aria-label={c} />
               ))}
-              <label className={`swatch custom ${ACCOUNT_COLORS.includes(acc.color) ? '' : 'on'}`} title="Vlastná farba" style={{ background: ACCOUNT_COLORS.includes(acc.color) ? undefined : acc.color }}>
-                <input type="color" value={acc.color} onChange={(e) => set({ color: e.target.value })} aria-label="Vlastná farba konta" />
+              <label className={`swatch custom ${ACCOUNT_COLORS.includes(acc.color) ? '' : 'on'}`} title={tr('Vlastná farba')} style={{ background: ACCOUNT_COLORS.includes(acc.color) ? undefined : acc.color }}>
+                <input type="color" value={acc.color} onChange={(e) => set({ color: e.target.value })} aria-label={tr('Vlastná farba konta')} />
               </label>
             </div>
-            <Field label="Ďalšie adresy (aliasy) pre pole Od" hint="Jedna na riadok, napr. Podpora <podpora@firma.sk>. Server musí odosielanie z nich povoliť.">
+            <Field label={tr('Ďalšie adresy (aliasy) pre pole Od')} hint={tr('Jedna na riadok, napr. Podpora <podpora@firma.sk>. Server musí odosielanie z nich povoliť.')}>
               <Textarea
                 resize="vertical"
                 value={aliases}
@@ -537,14 +530,14 @@ export function AccountDialog(props: {
             </Field>
             {!gmail && (
               <>
-                <Field label="Adresa kalendára a kontaktov (CalDAV/CardDAV)" hint="Nechajte prázdne – zistí sa automaticky. Zimbra: https://server/dav/meno@firma.sk/">
-                  <Input value={acc.davUrl ?? ''} onChange={(_, d) => set({ davUrl: d.value.trim() || undefined })} placeholder="automaticky" />
+                <Field label={tr('Adresa kalendára a kontaktov (CalDAV/CardDAV)')} hint={tr('Nechajte prázdne – zistí sa automaticky. Zimbra: https://server/dav/meno@firma.sk/')}>
+                  <Input value={acc.davUrl ?? ''} onChange={(_, d) => set({ davUrl: d.value.trim() || undefined })} placeholder={tr('automaticky')} />
                 </Field>
                 <ServerSection proto="imap" value={acc.imap} onChange={(imap) => setAcc((a) => ({ ...a, imap }))} probe={test?.imap} onRetest={(imap) => runTest({ ...acc, imap })} />
                 <ServerSection proto="smtp" value={acc.smtp} onChange={(smtp) => setAcc((a) => ({ ...a, smtp }))} probe={test?.smtp} onRetest={(smtp) => runTest({ ...acc, smtp })} />
               </>
             )}
-            {gmail && <div className="muted small">Servery Gmailu: imap.gmail.com:993 a smtp.gmail.com:465 (SSL/TLS) – nastavené automaticky.</div>}
+            {gmail && <div className="muted small">{tr('Servery Gmailu: imap.gmail.com:993 a smtp.gmail.com:465 (SSL/TLS) – nastavené automaticky.')}</div>}
             {test?.login && (
               <MessageBar intent={test.login.ok ? 'success' : 'error'}>
                 <MessageBarBody>
@@ -558,13 +551,13 @@ export function AccountDialog(props: {
             )}
           </DialogContent>
           <DialogActions fluid className="dialog-actions">
-            {props.edit && <Button appearance="subtle" onClick={remove}>Odstrániť konto</Button>}
+            {props.edit && <Button appearance="subtle" onClick={remove}>{tr('Odstrániť konto')}</Button>}
             <div className="grow" />
             {busy && <Spinner size="tiny" label={busy} />}
-            {!gmail && <Button disabled={!!busy || (!acc.imap.host && !acc.email.includes('@'))} onClick={runAutodetect}>Zistiť automaticky</Button>}
-            <Button disabled={!!busy} onClick={() => runTest()}>Otestovať</Button>
-            <Button appearance="primary" disabled={!!busy} onClick={save}>Uložiť</Button>
-            <Button disabled={!!busy} onClick={props.onClose}>Zrušiť</Button>
+            {!gmail && <Button disabled={!!busy || (!acc.imap.host && !acc.email.includes('@'))} onClick={runAutodetect}>{tr('Zistiť automaticky')}</Button>}
+            <Button disabled={!!busy} onClick={() => runTest()}>{tr('Otestovať')}</Button>
+            <Button appearance="primary" disabled={!!busy} onClick={save}>{tr('Uložiť')}</Button>
+            <Button disabled={!!busy} onClick={props.onClose}>{tr('Zrušiť')}</Button>
           </DialogActions>
         </DialogBody>
       </DialogSurface>

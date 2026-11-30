@@ -2,6 +2,7 @@
 // Ovládanie (späť, obnoviť, adresa) cez ref; názov stránky a chyby načítania cez udalosti prvku.
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
+import { tr } from '../../core/i18n';
 export interface WebSlotHandle {
   back(): void;
   reload(): void;
@@ -66,7 +67,7 @@ export const WebSlot = forwardRef<
   if (!window.mailApi) {
     return (
       <div className={`webslot ${props.className ?? ''}`} style={props.visible === false ? { display: 'none' } : undefined}>
-        <div className="webslot-hint">Vložený web sa zobrazí v aplikácii.</div>
+        <div className="webslot-hint">{tr('Vložený web sa zobrazí v aplikácii.')}</div>
       </div>
     );
   }

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { oauthSecretKey, type AccountConfig, type AccountPublic, type AnyAccount } from '../core/account';
 
+import { tr } from '../core/i18n';
 const dir = () => app.getPath('userData');
 const accountsFile = () => path.join(dir(), 'accounts.json');
 const secretsFile = () => path.join(dir(), 'secrets.json');
@@ -41,14 +42,14 @@ export function loadAccounts(): AnyAccount[] {
 
 export function getAccount(id: string): AnyAccount {
   const a = loadAccounts().find((x) => x.id === id);
-  if (!a) throw new Error('Konto neexistuje.');
+  if (!a) throw new Error(tr('Konto neexistuje.'));
   return a;
 }
 
 /** IMAP konto (pre poštové operácie). */
 export function getImap(id: string): AccountConfig {
   const a = getAccount(id);
-  if (a.kind !== 'imap') throw new Error('Toto konto nie je IMAP.');
+  if (a.kind !== 'imap') throw new Error(tr('Toto konto nie je IMAP.'));
   return a;
 }
 

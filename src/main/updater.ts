@@ -7,6 +7,7 @@ import path from 'node:path';
 import { app, autoUpdater, BrowserWindow, net } from 'electron';
 import { log } from './diagnostics';
 
+import { tr } from '../core/i18n';
 const FEED = 'https://github.com/LUXinoXIX/mailklientos/releases/download/latest-build';
 let ready = false;
 let started = false;
@@ -42,7 +43,7 @@ async function checkInno() {
     log('aktualizácie (Inno): sťahujem', latest);
     const f = path.join(os.tmpdir(), `UniversumEmail-Setup-${latest}.exe`);
     const d = await net.fetch(`${FEED}/UniversumEmail-Setup.exe`);
-    if (!d.ok) throw new Error(`inštalátor ${d.status}`);
+    if (!d.ok) throw new Error(tr('inštalátor {0}', d.status));
     fs.writeFileSync(f, Buffer.from(await d.arrayBuffer()));
     innoFile = f;
     ready = true;

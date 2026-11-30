@@ -10,6 +10,7 @@ import {
 import { ReadingPane } from './MailPanes';
 import { RedirectDialog } from './RedirectDialog';
 
+import { tr } from '../../core/i18n';
 export interface MessageRef {
   accountId: string;
   folder: string;
@@ -127,32 +128,32 @@ export function MessageView(props: {
   const pinned = !!msg?.keywords?.includes(PIN_KEYWORD);
   return (
     <div className="msgview">
-      <Toolbar className="msgview-bar" size="small" aria-label="Akcie správy">
-        <ToolbarButton icon={<ReplyIcon />} onClick={() => reply('reply')}>Odpovedať</ToolbarButton>
-        <ToolbarButton icon={<ReplyAllIcon />} onClick={() => reply('replyAll')}>Všetkým</ToolbarButton>
+      <Toolbar className="msgview-bar" size="small" aria-label={tr('Akcie správy')}>
+        <ToolbarButton icon={<ReplyIcon />} onClick={() => reply('reply')}>{tr('Odpovedať')}</ToolbarButton>
+        <ToolbarButton icon={<ReplyAllIcon />} onClick={() => reply('replyAll')}>{tr('Všetkým')}</ToolbarButton>
         <Menu positioning="below-start">
           <MenuTrigger disableButtonEnhancement>
-            <ToolbarButton icon={<ForwardIcon />}>Poslať ďalej ▾</ToolbarButton>
+            <ToolbarButton icon={<ForwardIcon />}>{tr('Poslať ďalej ▾')}</ToolbarButton>
           </MenuTrigger>
           <MenuPopover>
             <MenuList>
-              <MenuItem icon={<ForwardIcon />} onClick={() => forwardAs('inline')}>Poslať ďalej</MenuItem>
-              <MenuItem onClick={() => forwardAs('attachment')}>Poslať ďalej ako prílohu…</MenuItem>
-              <MenuItem onClick={() => forwardAs('redirect')}>Poslať ďalej ako originál…</MenuItem>
+              <MenuItem icon={<ForwardIcon />} onClick={() => forwardAs('inline')}>{tr('Poslať ďalej')}</MenuItem>
+              <MenuItem onClick={() => forwardAs('attachment')}>{tr('Poslať ďalej ako prílohu…')}</MenuItem>
+              <MenuItem onClick={() => forwardAs('redirect')}>{tr('Poslať ďalej ako originál…')}</MenuItem>
             </MenuList>
           </MenuPopover>
         </Menu>
         {redirect && msg && <RedirectDialog msg={msg} onClose={() => setRedirect(false)} onDone={(t) => setStatus(t)} />}
         <ToolbarDivider />
-        <ToolbarButton icon={<FlagIcon />} aria-pressed={!!msg?.flagged} onClick={() => void flags({ flagged: !msg?.flagged })}>{msg?.flagged ? 'Zrušiť vlajku' : 'Vlajka'}</ToolbarButton>
-        <ToolbarButton icon={<PinIcon />} aria-pressed={pinned} onClick={() => void pin()}>{pinned ? 'Odopnúť' : 'Pripnúť'}</ToolbarButton>
-        <ToolbarButton icon={msg?.seen ? <MarkUnreadIcon /> : <MarkReadIcon />} onClick={() => void flags({ seen: !msg?.seen })}>{msg?.seen ? 'Neprečítané' : 'Prečítané'}</ToolbarButton>
-        <ToolbarButton icon={<DeleteIcon />} onClick={() => void del()}>Odstrániť</ToolbarButton>
+        <ToolbarButton icon={<FlagIcon />} aria-pressed={!!msg?.flagged} onClick={() => void flags({ flagged: !msg?.flagged })}>{msg?.flagged ? tr('Zrušiť vlajku') : 'Vlajka'}</ToolbarButton>
+        <ToolbarButton icon={<PinIcon />} aria-pressed={pinned} onClick={() => void pin()}>{pinned ? tr('Odopnúť') : tr('Pripnúť')}</ToolbarButton>
+        <ToolbarButton icon={msg?.seen ? <MarkUnreadIcon /> : <MarkReadIcon />} onClick={() => void flags({ seen: !msg?.seen })}>{msg?.seen ? tr('Neprečítané') : tr('Prečítané')}</ToolbarButton>
+        <ToolbarButton icon={<DeleteIcon />} onClick={() => void del()}>{tr('Odstrániť')}</ToolbarButton>
         <ToolbarDivider />
-        <ToolbarButton icon={<PrintIcon />} onClick={() => void api?.printMessage(ref.accountId, ref.folder, ref.uid, false)} aria-label="Tlačiť" title="Tlačiť (Ctrl+P)" />
-        <ToolbarButton icon={<PrevIcon />} disabled={idx <= 0} onClick={() => go(-1)} aria-label="Predchádzajúca (novšia) správa" title="Predchádzajúca správa (Alt+↑)" />
-        <ToolbarButton icon={<NextIcon />} disabled={idx < 0 || idx >= list.length - 1} onClick={() => go(1)} aria-label="Nasledujúca (staršia) správa" title="Nasledujúca správa (Alt+↓)" />
-        {props.onPopOut && <ToolbarButton icon={<NewWindowIcon />} onClick={() => props.onPopOut!(ref)}>Do okna</ToolbarButton>}
+        <ToolbarButton icon={<PrintIcon />} onClick={() => void api?.printMessage(ref.accountId, ref.folder, ref.uid, false)} aria-label={tr('Tlačiť')} title={tr('Tlačiť (Ctrl+P)')} />
+        <ToolbarButton icon={<PrevIcon />} disabled={idx <= 0} onClick={() => go(-1)} aria-label={tr('Predchádzajúca (novšia) správa')} title={tr('Predchádzajúca správa (Alt+↑)')} />
+        <ToolbarButton icon={<NextIcon />} disabled={idx < 0 || idx >= list.length - 1} onClick={() => go(1)} aria-label={tr('Nasledujúca (staršia) správa')} title={tr('Nasledujúca správa (Alt+↓)')} />
+        {props.onPopOut && <ToolbarButton icon={<NewWindowIcon />} onClick={() => props.onPopOut!(ref)}>{tr('Do okna')}</ToolbarButton>}
         {status && <span className="msgview-status">{status}</span>}
       </Toolbar>
       <ReadingPane

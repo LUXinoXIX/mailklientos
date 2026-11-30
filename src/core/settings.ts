@@ -1,4 +1,5 @@
 // Nastavenia pravého panela: vložené weby a spúšťače programov. Čisté typy a predvoľby.
+import { tr } from './i18n';
 
 export interface WebItem {
   id: string;
@@ -107,6 +108,8 @@ export interface AppSettings {
   accountListPinned?: boolean;
   /** náhľad kalendára / úloh vedľa čítacieho panela v pošte */
   myDay?: { calendar: boolean; tasks: boolean };
+  /** jazyk rozhrania (sk, en, de, cs, hu, pl, uk, he, ar); chýba = slovenčina */
+  language?: string;
   /** online schôdze v udalostiach (Teams cez zvolené Outlook konto, Jitsi server) */
   meetings?: import('./meeting').MeetingSettings;
   /** karta „Kalendáre (ICS)“ v spoločnom pravom paneli */
@@ -223,22 +226,22 @@ export interface SavedSearch {
 /** Kde hľadať: ako v eM Cliente / Thunderbirde. */
 export type SearchField = 'all' | 'people' | 'subject' | 'body' | 'from' | 'to';
 export const SEARCH_FIELDS: Array<{ id: SearchField; label: string }> = [
-  { id: 'all', label: 'Predmet, odosielateľ, príjemcovia a text' },
-  { id: 'people', label: 'Predmet, odosielateľ a príjemcovia' },
+  { id: 'all', label: tr('Predmet, odosielateľ, príjemcovia a text') },
+  { id: 'people', label: tr('Predmet, odosielateľ a príjemcovia') },
   { id: 'subject', label: 'Predmet' },
-  { id: 'body', label: 'Text správy' },
-  { id: 'from', label: 'Odosielateľ' },
-  { id: 'to', label: 'Príjemcovia' },
+  { id: 'body', label: tr('Text správy') },
+  { id: 'from', label: tr('Odosielateľ') },
+  { id: 'to', label: tr('Príjemcovia') },
 ];
 
 export const PIN_KEYWORD = '$Pinned';
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: '$label1', name: 'Dôležité', color: '#c50f1f' },
-  { id: '$label2', name: 'Práca', color: '#d83b01' },
-  { id: '$label3', name: 'Osobné', color: '#107c10' },
-  { id: '$label4', name: 'Úlohy', color: '#0f6cbd' },
-  { id: '$label5', name: 'Neskôr', color: '#6d28d9' },
+  { id: '$label1', name: tr('Dôležité'), color: '#c50f1f' },
+  { id: '$label2', name: tr('Práca'), color: '#d83b01' },
+  { id: '$label3', name: tr('Osobné'), color: '#107c10' },
+  { id: '$label4', name: tr('Úlohy'), color: '#0f6cbd' },
+  { id: '$label5', name: tr('Neskôr'), color: '#6d28d9' },
 ];
 
 export const categoriesOf = (s: AppSettings) => s.categories ?? DEFAULT_CATEGORIES;
@@ -277,7 +280,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   signatureDefaults: {},
   // príklad vlastnej témy, ktorý si používateľ vybral v návrhu tém
   customThemes: [
-    { id: 'custom-moja', name: 'Moja téma', dark: false, accent: '#2F6F5E', top: '#2F6F5E', rail: '#e3e6ea', pane: '#f5f6f7', read: '#ffffff', text: '#242424', radius: 6 },
+    { id: 'custom-moja', name: tr('Moja téma'), dark: false, accent: '#2F6F5E', top: '#2F6F5E', rail: '#e3e6ea', pane: '#f5f6f7', read: '#ffffff', text: '#242424', radius: 6 },
   ],
 };
 

@@ -8,6 +8,7 @@ import { log } from './diagnostics';
 import * as mail from './mail';
 import { loadSettings } from './settings';
 
+import { tr } from '../core/i18n';
 const file = () => path.join(app.getPath('userData'), 'vacation-replied.json');
 const load = (): Record<string, string> => {
   try {
@@ -44,7 +45,7 @@ export async function maybeAutoReply(acc: AccountConfig, m: IncomingHeaders) {
   try {
     await mail.sendMail(acc, {
       to: m.fromAddress,
-      subject: `${v.subject || 'Automatická odpoveď'}: ${m.subject}`,
+      subject: `${v.subject || tr('Automatická odpoveď')}: ${m.subject}`,
       text: v.text || '',
       html: v.html || undefined,
       replyMessageId: m.messageId,

@@ -7,6 +7,7 @@ import * as cal from './calendar';
 import * as dav from './dav';
 import { log } from './diagnostics';
 
+import { tr } from '../core/i18n';
 async function todoList(acc: AccountConfig) {
   const cols = await cal.collections(acc);
   return cols.find((c) => c.kind === 'calendar' && c.todos && !c.readOnly) ?? null;
@@ -52,7 +53,7 @@ export async function syncTasks(local: Task[]): Promise<{ tasks: Task[]; account
       }
       // 2) nové úlohy zo servera
       for (const srv of byUid.values())
-        next.push({ id: crypto.randomUUID().slice(0, 8), title: srv.summary || '(bez názvu)', due: srv.due, done: srv.done, note: srv.description, created: new Date().toISOString(), remote: { accountId: acc.id, uid: srv.uid, href: srv.href, etag: srv.etag } });
+        next.push({ id: crypto.randomUUID().slice(0, 8), title: srv.summary || tr('(bez názvu)'), due: srv.due, done: srv.done, note: srv.description, created: new Date().toISOString(), remote: { accountId: acc.id, uid: srv.uid, href: srv.href, etag: srv.etag } });
       tasks = next;
     } catch (e) {
       log(`úlohy: synchronizácia ${acc.name} zlyhala`, String((e as Error).message));

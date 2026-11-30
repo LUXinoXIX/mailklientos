@@ -6,7 +6,8 @@ import * as store from './accounts';
 import { log } from './diagnostics';
 import * as mail from './mail';
 
-export const SNOOZE_FOLDER = 'Odložené';
+import { tr } from '../core/i18n';
+export const SNOOZE_FOLDER = tr('Odložené');
 
 interface Snoozed {
   accountId: string;
@@ -26,7 +27,7 @@ const load = (): Snoozed[] => {
 const save = (l: Snoozed[]) => fs.writeFileSync(file(), JSON.stringify(l, null, 2), 'utf8');
 
 export async function snooze(accountId: string, folder: string, uid: number, messageId: string, subject: string, until: string) {
-  if (!messageId) throw new mail.UserError('Správa nemá Message-ID, nedá sa odložiť.');
+  if (!messageId) throw new mail.UserError(tr('Správa nemá Message-ID, nedá sa odložiť.'));
   const acc = store.getImap(accountId);
   const dest = await mail.ensureFolder(acc, SNOOZE_FOLDER);
   await mail.moveMessages(acc, folder, [uid], dest);

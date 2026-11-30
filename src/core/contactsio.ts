@@ -2,20 +2,21 @@
 // Bez Electronu – používa sa v rozhraní (náhľad, mapovanie stĺpcov) a v testoch.
 import { buildVCard, parseVCards, type Contact } from './ical';
 
+import { tr } from './i18n';
 export type CsvFormat = 'outlook' | 'google' | 'generic';
 export type Field = 'skip' | 'fullName' | 'firstName' | 'middleName' | 'lastName' | 'email' | 'phone' | 'org' | 'title' | 'note';
 
 export const FIELD_LABELS: Record<Field, string> = {
-  skip: '— nepoužiť —',
-  fullName: 'Celé meno',
+  skip: tr('— nepoužiť —'),
+  fullName: tr('Celé meno'),
   firstName: 'Meno',
-  middleName: 'Stredné meno',
+  middleName: tr('Stredné meno'),
   lastName: 'Priezvisko',
   email: 'E-mail',
-  phone: 'Telefón',
+  phone: tr('Telefón'),
   org: 'Firma',
   title: 'Funkcia',
-  note: 'Poznámka',
+  note: tr('Poznámka'),
 };
 
 // ---------------------------------------------------------------------------

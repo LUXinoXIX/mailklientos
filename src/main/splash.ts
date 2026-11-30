@@ -1,6 +1,7 @@
 // Štartovací banner „Universum eMail“ (súhvezdie v tvare obálky), kým sa nenačíta hlavné okno.
 import { app, BrowserWindow } from 'electron';
 
+import { tr } from '../core/i18n';
 const html = (version: string) => `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;height:100%;background:#05081a;overflow:hidden;-webkit-user-select:none;cursor:default}
 svg{display:block;width:100%;height:100%}
@@ -32,10 +33,10 @@ text{font-family:'Segoe UI Variable Display','Segoe UI',-apple-system,BlinkMacSy
 <circle cx="540" cy="200" r="5" fill="#fde68a"/>
 <text x="54" y="170" font-size="54" font-weight="600" fill="#fff" letter-spacing="-0.8">Universum</text>
 <text x="57" y="200" font-size="17" font-weight="500" fill="#7dd3fc" letter-spacing="7">EMAIL</text>
-<text x="56" y="346" font-size="12" fill="#a9b4d0">Pripájam kontá…</text>
+<text x="56" y="346" font-size="12" fill="#a9b4d0">${tr('Pripájam kontá…')}</text>
 <rect x="56" y="359" width="180" height="2" rx="1" fill="#1a2244"/>
 <g clip-path="url(#track)"><rect class="bar" x="56" y="359" width="70" height="2" rx="1" fill="#f5c76b"/></g>
-<text x="692" y="386" text-anchor="end" font-size="11" fill="#8d98b8" letter-spacing=".4">verzia ${version}</text>
+<text x="692" y="386" text-anchor="end" font-size="11" fill="#8d98b8" letter-spacing=".4">${tr('verzia {0}', version)}</text>
 </svg></body></html>`;
 
 /** Zobrazí banner; vráti funkciu, ktorá ho zavrie (najskôr po minDuration ms). */

@@ -5,18 +5,19 @@ import { useEffect, useState } from 'react';
 import icon from '../app-icon.svg';
 import supportQr from '../support-qr.png';
 
+import { tr } from '../../core/i18n';
 const SUPPORT_URL = 'https://buymeacoffee.com/viaimagia.com';
 
 const TECH: Array<[string, string]> = [
-  ['Electron', 'okno aplikácie (Chromium + Node.js)'],
-  ['React, Fluent UI', 'rozhranie vo vzhľade Microsoft 365'],
-  ['TipTap', 'editor správ, podpisov a šablón'],
-  ['imapflow, nodemailer, mailparser', 'IMAP, SMTP a čítanie správ'],
-  ['SQLite (vstavané v Node.js)', 'lokálna cache a fulltext'],
-  ['OpenPGP.js, node-forge', 'šifrovanie a podpis PGP a S/MIME'],
-  ['@xmldom/xmldom', 'CalDAV a CardDAV (kalendár, kontakty)'],
-  ['DOMPurify', 'bezpečné zobrazenie HTML správ'],
-  ['Zimbra SOAP', 'adresár firmy, filtre, neprítomnosť na serveri'],
+  ['Electron', tr('okno aplikácie (Chromium + Node.js)')],
+  ['React, Fluent UI', tr('rozhranie vo vzhľade Microsoft 365')],
+  ['TipTap', tr('editor správ, podpisov a šablón')],
+  ['imapflow, nodemailer, mailparser', tr('IMAP, SMTP a čítanie správ')],
+  [tr('SQLite (vstavané v Node.js)'), tr('lokálna cache a fulltext')],
+  ['OpenPGP.js, node-forge', tr('šifrovanie a podpis PGP a S/MIME')],
+  ['@xmldom/xmldom', tr('CalDAV a CardDAV (kalendár, kontakty)')],
+  ['DOMPurify', tr('bezpečné zobrazenie HTML správ')],
+  ['Zimbra SOAP', tr('adresár firmy, filtre, neprítomnosť na serveri')],
 ];
 
 export function AboutDialog(props: { onClose: () => void }) {
@@ -32,38 +33,38 @@ export function AboutDialog(props: { onClose: () => void }) {
             <div className="about-head">
               <img src={icon} width={84} height={84} alt="" />
               <div>
-                <div className="about-name">Universum eMail</div>
+                <div className="about-name">{tr('Universum eMail')}</div>
                 <div className="about-ver">
-                  verzia {info?.version ?? '–'}
+                  {tr('verzia')}{' '}{info?.version ?? '–'}
                   {info && ` · Electron ${info.electron} · Chromium ${info.chrome.split('.')[0]} · ${info.platform}`}
                 </div>
               </div>
             </div>
-            <div className="about-sec">Autori</div>
-            <div>VIAIMAGIA.COM – zadanie, návrh a testovanie</div>
-            <div>Claude (Anthropic) – návrh architektúry a vývoj</div>
+            <div className="about-sec">{tr('Autori')}</div>
+            <div>{tr('VIAIMAGIA.COM – zadanie, návrh a testovanie')}</div>
+            <div>{tr('Claude (Anthropic) – návrh architektúry a vývoj')}</div>
             <div className="about-support">
-              <img src={supportQr} width={104} height={104} alt="QR kód na podporu vývoja – buymeacoffee.com/viaimagia.com" />
+              <img src={supportQr} width={104} height={104} alt={tr('QR kód na podporu vývoja – buymeacoffee.com/viaimagia.com')} />
               <div>
-                <div className="about-support-t">Páči sa vám program? Podporte vývoj kávou ☕</div>
-                <div className="muted small">Naskenujte QR kód telefónom alebo otvorte odkaz:</div>
+                <div className="about-support-t">{tr('Páči sa vám program? Podporte vývoj kávou ☕')}</div>
+                <div className="muted small">{tr('Naskenujte QR kód telefónom alebo otvorte odkaz:')}</div>
                 <button className="link about-support-l" onClick={() => void window.mailApi?.webOpenOutside(SUPPORT_URL)}>
                   buymeacoffee.com/viaimagia.com
                 </button>
               </div>
             </div>
-            <div className="about-sec">Použité technológie (open source)</div>
+            <div className="about-sec">{tr('Použité technológie (open source)')}</div>
             <div className="about-tech">
               {TECH.map(([n, d]) => (
                 <div key={n}><b>{n}</b> <span className="muted">– {d}</span></div>
               ))}
             </div>
-            <div className="about-sec">Zdrojový kód</div>
-            <div className="muted small">github.com/LUXinoXIX/mailklientos · knižnice tretích strán podliehajú svojim licenciám (MIT, Apache 2.0, LGPL, BSD).</div>
+            <div className="about-sec">{tr('Zdrojový kód')}</div>
+            <div className="muted small">{tr('github.com/LUXinoXIX/mailklientos · knižnice tretích strán podliehajú svojim licenciám (MIT, Apache 2.0, LGPL, BSD).')}</div>
           </DialogContent>
           <DialogActions>
-            <Button appearance="primary" style={{ whiteSpace: 'nowrap' }} onClick={() => void window.mailApi?.updateCheck()}>Skontrolovať aktualizácie</Button>
-            <Button onClick={props.onClose}>Zavrieť</Button>
+            <Button appearance="primary" style={{ whiteSpace: 'nowrap' }} onClick={() => void window.mailApi?.updateCheck()}>{tr('Skontrolovať aktualizácie')}</Button>
+            <Button onClick={props.onClose}>{tr('Zavrieť')}</Button>
           </DialogActions>
         </DialogBody>
       </DialogSurface>
@@ -72,20 +73,20 @@ export function AboutDialog(props: { onClose: () => void }) {
 }
 
 const SHORTCUTS: Array<[string, string]> = [
-  ['Ctrl+N', 'Nová správa'],
-  ['Ctrl+R', 'Odpovedať'],
-  ['Ctrl+Shift+R', 'Odpovedať všetkým'],
-  ['Ctrl+F', 'Preposlať'],
-  ['Ctrl+Enter', 'Odoslať (pri písaní)'],
-  ['Ctrl+Q / Ctrl+U', 'Označiť ako prečítané / neprečítané'],
+  ['Ctrl+N', tr('Nová správa')],
+  ['Ctrl+R', tr('Odpovedať')],
+  ['Ctrl+Shift+R', tr('Odpovedať všetkým')],
+  ['Ctrl+F', tr('Preposlať')],
+  ['Ctrl+Enter', tr('Odoslať (pri písaní)')],
+  ['Ctrl+Q / Ctrl+U', tr('Označiť ako prečítané / neprečítané')],
   ['Insert', 'Vlajka'],
-  ['Delete', 'Odstrániť'],
-  ['Ctrl+P', 'Tlačiť'],
-  ['Ctrl+E', 'Hľadať'],
-  ['F9', 'Odoslať a prijať'],
-  ['Enter / dvojklik', 'Otvoriť správu v okne (Shift = na karte)'],
-  ['Alt+↑ / Alt+↓', 'Predchádzajúca / nasledujúca správa (v okne správy)'],
-  ['Ctrl+1 … 4', 'Pošta, Kalendár, Kontakty, Úlohy'],
+  ['Delete', tr('Odstrániť')],
+  ['Ctrl+P', tr('Tlačiť')],
+  ['Ctrl+E', tr('Hľadať')],
+  ['F9', tr('Odoslať a prijať')],
+  ['Enter / dvojklik', tr('Otvoriť správu v okne (Shift = na karte)')],
+  ['Alt+↑ / Alt+↓', tr('Predchádzajúca / nasledujúca správa (v okne správy)')],
+  ['Ctrl+1 … 4', tr('Pošta, Kalendár, Kontakty, Úlohy')],
 ];
 
 export function ShortcutsDialog(props: { onClose: () => void }) {
@@ -94,7 +95,7 @@ export function ShortcutsDialog(props: { onClose: () => void }) {
       <DialogSurface style={{ maxWidth: 480 }}>
         <DialogBody>
           <DialogContent>
-            <div className="about-name" style={{ fontSize: 18, marginBottom: 10 }}>Klávesové skratky</div>
+            <div className="about-name" style={{ fontSize: 18, marginBottom: 10 }}>{tr('Klávesové skratky')}</div>
             <table className="keys">
               <tbody>
                 {SHORTCUTS.map(([k, d]) => (
@@ -103,7 +104,7 @@ export function ShortcutsDialog(props: { onClose: () => void }) {
               </tbody>
             </table>
           </DialogContent>
-          <DialogActions><Button onClick={props.onClose}>Zavrieť</Button></DialogActions>
+          <DialogActions><Button onClick={props.onClose}>{tr('Zavrieť')}</Button></DialogActions>
         </DialogBody>
       </DialogSurface>
     </Dialog>

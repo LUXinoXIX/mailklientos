@@ -11,6 +11,7 @@ import { signatureToHtml, type AppSettings, type Signature } from '../../core/se
 import { accountColor } from '../theme';
 import { SignatureEditor } from './SignatureEditor';
 
+import { tr } from '../../core/i18n';
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 /** HTML z Outlooku/Wordu: bez skriptov, podmienených komentárov a hlavičky; obrázky ostávajú (data: URL). */
@@ -33,13 +34,13 @@ export function SignaturesDialog(props: {
 
   const patch = (p: Partial<Signature>) => setSigs((list) => list.map((s) => (s.id === sel ? { ...s, ...p } : s)));
   const add = () => {
-    const s: Signature = { id: newId(), name: 'Nový podpis', text: '', html: '' };
+    const s: Signature = { id: newId(), name: tr('Nový podpis'), text: '', html: '' };
     setSigs((list) => [...list, s]);
     setSel(s.id);
   };
   const duplicate = () => {
     if (!cur) return;
-    const s: Signature = { ...cur, id: newId(), name: `${cur.name} (kópia)` };
+    const s: Signature = { ...cur, id: newId(), name: tr('{0} (kópia)', cur.name) };
     setSigs((list) => [...list, s]);
     setSel(s.id);
   };
@@ -47,7 +48,7 @@ export function SignaturesDialog(props: {
   async function importOutlook() {
     const r = await window.mailApi?.outlookSignatures();
     if (!r?.ok || !r.data.length) {
-      setInfo('Na tomto počítači sa nenašli podpisy klasického Outlooku. Podpis z Outlooku na webe označte, skopírujte (Ctrl+C) a vložte do nového podpisu (Ctrl+V) – formát aj logo sa prenesú.');
+      setInfo(tr('Na tomto počítači sa nenašli podpisy klasického Outlooku. Podpis z Outlooku na webe označte, skopírujte (Ctrl+C) a vložte do nového podpisu (Ctrl+V) – formát aj logo sa prenesú.'));
       return;
     }
     const added = r.data
@@ -55,7 +56,7 @@ export function SignaturesDialog(props: {
       .map((x) => ({ id: newId(), name: x.name, text: x.text, html: x.html ? cleanImported(x.html) : undefined }));
     setSigs((list) => [...list, ...added]);
     if (added[0]) setSel(added[0].id);
-    setInfo(added.length ? `Importované podpisy z Outlooku: ${added.length}.` : 'Všetky podpisy z Outlooku už v zozname sú.');
+    setInfo(added.length ? tr('Importované podpisy z Outlooku: {0}.', added.length) : tr('Všetky podpisy z Outlooku už v zozname sú.'));
   }
 
   function remove() {
@@ -75,20 +76,20 @@ export function SignaturesDialog(props: {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface className="sig-dialog" style={{ maxWidth: 1180, width: '94vw' }}>
         <DialogBody style={{ display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
-          <DialogTitle>Podpisy</DialogTitle>
+          <DialogTitle>{tr('Podpisy')}</DialogTitle>
           <DialogContent className="sig-grid">
             <aside className="sig-list">
               <div className="sig-list-items">
                 {sigs.map((s) => (
                   <button key={s.id} className={`folder ${s.id === sel ? 'active' : ''}`} onClick={() => setSel(s.id)}>
-                    <span className="grow">{s.name || '(bez názvu)'}</span>
+                    <span className="grow">{s.name || tr('(bez názvu)')}</span>
                   </button>
                 ))}
-                {!sigs.length && <div className="muted small pad">Zatiaľ žiadny podpis.</div>}
+                {!sigs.length && <div className="muted small pad">{tr('Zatiaľ žiadny podpis.')}</div>}
               </div>
               <div className="sig-list-actions">
-                <Button size="small" appearance="primary" onClick={add}>+ Nový podpis</Button>
-                <Button size="small" onClick={() => void importOutlook()}>Import z Outlooku</Button>
+                <Button size="small" appearance="primary" onClick={add}>{tr('+ Nový podpis')}</Button>
+                <Button size="small" onClick={() => void importOutlook()}>{tr('Import z Outlooku')}</Button>
               </div>
             </aside>
 
@@ -101,24 +102,24 @@ export function SignaturesDialog(props: {
               {cur ? (
                 <>
                   <div className="sig-name-row">
-                    <label className="sig-label" htmlFor="sig-name">Názov</label>
+                    <label className="sig-label" htmlFor="sig-name">{tr('Názov')}</label>
                     <Input id="sig-name" className="grow" value={cur.name} onChange={(_, d) => patch({ name: d.value })} />
-                    <Button size="small" appearance="subtle" onClick={duplicate}>Duplikovať</Button>
-                    <Button size="small" appearance="subtle" onClick={remove}>Odstrániť</Button>
+                    <Button size="small" appearance="subtle" onClick={duplicate}>{tr('Duplikovať')}</Button>
+                    <Button size="small" appearance="subtle" onClick={remove}>{tr('Odstrániť')}</Button>
                   </div>
                   <SignatureEditor id={cur.id} html={signatureToHtml(cur)} onChange={(html, text) => patch({ html, text })} />
-                  <div className="muted small">Tip: logo vložíte tlačidlom „Obrázok“, pretiahnutím alebo Ctrl+V; veľkosť zmeníte ťahaním za roh. Podpis z Outlooku na webe skopírujte a vložte.</div>
+                  <div className="muted small">{tr('Tip: logo vložíte tlačidlom „Obrázok“, pretiahnutím alebo Ctrl+V; veľkosť zmeníte ťahaním za roh. Podpis z Outlooku na webe skopírujte a vložte.')}</div>
                 </>
               ) : (
-                <div className="empty">Vytvorte podpis tlačidlom „+ Nový podpis“ alebo ho importujte z Outlooku.</div>
+                <div className="empty">{tr('Vytvorte podpis tlačidlom „+ Nový podpis“ alebo ho importujte z Outlooku.')}</div>
               )}
 
               <div className="sig-defaults">
-                <div className="sig-defaults-title">Predvolené podpisy podľa konta</div>
+                <div className="sig-defaults-title">{tr('Predvolené podpisy podľa konta')}</div>
                 {props.accounts.length ? (
                   <table className="sig-def-table">
                     <thead>
-                      <tr><th>Konto</th><th>Nové správy</th><th>Odpovede a preposlania</th></tr>
+                      <tr><th>{tr('Konto')}</th><th>{tr('Nové správy')}</th><th>{tr('Odpovede a preposlania')}</th></tr>
                     </thead>
                     <tbody>
                       {props.accounts.map((a) => (
@@ -127,7 +128,7 @@ export function SignaturesDialog(props: {
                           {(['newMsg', 'reply'] as const).map((k) => (
                             <td key={k}>
                               <Select size="small" value={defs[a.id]?.[k] ?? ''} onChange={(_, d) => setDef(a.id, k, d.value)}>
-                                <option value="">(žiadny)</option>
+                                <option value="">{tr('(žiadny)')}</option>
                                 {sigs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                               </Select>
                             </td>
@@ -137,14 +138,14 @@ export function SignaturesDialog(props: {
                     </tbody>
                   </table>
                 ) : (
-                  <div className="muted small">Pridajte IMAP konto. Kontá Microsoft 365 majú podpisy priamo v Outlooku na webe.</div>
+                  <div className="muted small">{tr('Pridajte IMAP konto. Kontá Microsoft 365 majú podpisy priamo v Outlooku na webe.')}</div>
                 )}
               </div>
             </section>
           </DialogContent>
           <DialogActions style={{ justifyContent: 'flex-end', alignSelf: 'flex-end' }}>
-            <Button appearance="primary" onClick={() => props.onSave({ ...props.settings, signatures: sigs, signatureDefaults: defs })}>Uložiť</Button>
-            <Button onClick={props.onClose}>Zrušiť</Button>
+            <Button appearance="primary" onClick={() => props.onSave({ ...props.settings, signatures: sigs, signatureDefaults: defs })}>{tr('Uložiť')}</Button>
+            <Button onClick={props.onClose}>{tr('Zrušiť')}</Button>
           </DialogActions>
         </DialogBody>
       </DialogSurface>

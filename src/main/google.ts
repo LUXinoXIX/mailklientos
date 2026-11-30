@@ -14,6 +14,7 @@ import { log } from './diagnostics';
 import { UserError } from './mail';
 import { loadSettings } from './settings';
 
+import { tr } from '../core/i18n';
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
@@ -43,8 +44,8 @@ function client() {
   const g = loadSettings().google;
   if (!g?.clientId?.trim())
     throw new UserError(
-      'Chýba ID klienta Google.',
-      'V nastaveniach konta Gmail → „Prihlásenie cez Google – nastavenie klienta“ vlož ID klienta (a tajný kľúč) z Google Cloud.',
+      tr('Chýba ID klienta Google.'),
+      tr('V nastaveniach konta Gmail → „Prihlásenie cez Google – nastavenie klienta“ vlož ID klienta (a tajný kľúč) z Google Cloud.'),
     );
   return { id: g.clientId.trim(), secret: g.clientSecret?.trim() || undefined };
 }
@@ -121,7 +122,7 @@ export async function signIn(accountId: string, loginHint?: string): Promise<Goo
   const redirect = `http://127.0.0.1:${port}`;
 
   const code = await new Promise<string>((resolve, reject) => {
-    const timer = setTimeout(() => finish(new UserError('Prihlásenie cez Google nebolo dokončené do 5 minút.')), 5 * 60_000);
+    const timer = setTimeout(() => finish(new UserError(tr('Prihlásenie cez Google nebolo dokončené do 5 minút.'))), 5 * 60_000);
     const finish = (err: Error | null, value?: string) => {
       clearTimeout(timer);
       pending = null;
@@ -129,7 +130,7 @@ export async function signIn(accountId: string, loginHint?: string): Promise<Goo
       if (err) reject(err);
       else resolve(value!);
     };
-    pending = { cancel: () => finish(new UserError('Prihlásenie bolo zrušené.')) };
+    pending = { cancel: () => finish(new UserError(tr('Prihlásenie bolo zrušené.'))) };
     server.on('request', (req, res) => {
       const u = new URL(req.url ?? '/', redirect);
       if (u.pathname !== '/') {
@@ -141,11 +142,11 @@ export async function signIn(accountId: string, loginHint?: string): Promise<Goo
       const okState = u.searchParams.get('state') === state;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       if (got && okState) {
-        res.end(page('Prihlásenie dokončené', 'Môžeš zavrieť túto kartu a vrátiť sa do programu Universum eMail.'));
+        res.end(page(tr('Prihlásenie dokončené'), tr('Môžeš zavrieť túto kartu a vrátiť sa do programu Universum eMail.')));
         finish(null, got);
       } else {
-        res.end(page('Prihlásenie sa nepodarilo', err === 'access_denied' ? 'Prístup nebol povolený.' : `Chyba: ${err ?? 'neplatná odpoveď'}`));
-        finish(new UserError(err === 'access_denied' ? 'Prístup ku kontu Google nebol povolený.' : `Google vrátil chybu: ${err ?? 'neplatná odpoveď'}.`));
+        res.end(page(tr('Prihlásenie sa nepodarilo'), err === 'access_denied' ? tr('Prístup nebol povolený.') : `Chyba: ${err ?? tr('neplatná odpoveď')}`));
+        finish(new UserError(err === 'access_denied' ? tr('Prístup ku kontu Google nebol povolený.') : tr('Google vrátil chybu: {0}.', err ?? tr('neplatná odpoveď'))));
       }
     });
     const url = new URL(AUTH_URL);
@@ -177,14 +178,14 @@ export async function signIn(accountId: string, loginHint?: string): Promise<Goo
     log('google: výmena kódu zlyhala', r.status, r.text.slice(0, 300));
     const desc = String(r.json.error_description ?? r.json.error ?? r.status);
     throw new UserError(
-      `Google odmietol prihlásenie (${desc}).`,
-      /secret/i.test(desc) ? 'Doplň tajný kľúč klienta (client secret) v nastavení klienta Google.' : undefined,
+      tr('Google odmietol prihlásenie ({0}).', desc),
+      /secret/i.test(desc) ? tr('Doplň tajný kľúč klienta (client secret) v nastavení klienta Google.') : undefined,
     );
   }
   const claims = idTokenClaims(r.json.id_token);
   const s: Stored = { refresh: r.json.refresh_token, scope: String(r.json.scope ?? ''), email: claims.email };
   if (!s.scope.includes(SCOPE_MAIL))
-    throw new UserError('Pri prihlásení nebol povolený prístup k pošte Gmail.', 'Prihlás sa znova a nechaj zaškrtnuté „Čítanie, písanie, odosielanie a odstraňovanie e-mailov“.');
+    throw new UserError(tr('Pri prihlásení nebol povolený prístup k pošte Gmail.'), tr('Prihlás sa znova a nechaj zaškrtnuté „Čítanie, písanie, odosielanie a odstraňovanie e-mailov“.'));
   setSecret(oauthSecretKey(accountId), JSON.stringify(s));
   tokens.set(accountId, { token: String(r.json.access_token), exp: Date.now() + Number(r.json.expires_in ?? 3600) * 1000 });
   log(`google: prihlásené ${s.email ?? ''} (${s.scope})`);
@@ -207,22 +208,22 @@ export async function accessToken(acc: AccountConfig): Promise<string> {
   const p = (async () => {
     const s = stored(acc.id);
     if (!s)
-      throw new UserError('Konto nie je prihlásené cez Google.', 'Otvor nastavenia konta a daj „Prihlásiť sa cez Google“.');
+      throw new UserError(tr('Konto nie je prihlásené cez Google.'), tr('Otvor nastavenia konta a daj „Prihlásiť sa cez Google“.'));
     const c = client();
     let r;
     try {
       r = await postForm(TOKEN_URL, { client_id: c.id, client_secret: c.secret, refresh_token: s.refresh, grant_type: 'refresh_token' });
     } catch (e) {
-      throw new UserError(`Nedá sa spojiť so serverom Google (${(e as Error).message}).`);
+      throw new UserError(tr('Nedá sa spojiť so serverom Google ({0}).', (e as Error).message));
     }
     if (!r.ok || typeof r.json.access_token !== 'string') {
       log('google: obnova tokenu zlyhala', r.status, r.text.slice(0, 300));
       if (r.json.error === 'invalid_grant')
         throw new UserError(
-          'Prihlásenie Google vypršalo alebo bolo zrušené.',
-          'Otvor nastavenia konta a daj „Prihlásiť sa cez Google“ znova. Ak sa to opakuje každý týždeň, klient Google je v režime Testovanie – prepni ho v Google Cloud na „V produkcii“.',
+          tr('Prihlásenie Google vypršalo alebo bolo zrušené.'),
+          tr('Otvor nastavenia konta a daj „Prihlásiť sa cez Google“ znova. Ak sa to opakuje každý týždeň, klient Google je v režime Testovanie – prepni ho v Google Cloud na „V produkcii“.'),
         );
-      throw new UserError(`Google nevydal prístupový token (${String(r.json.error_description ?? r.json.error ?? r.status)}).`);
+      throw new UserError(tr('Google nevydal prístupový token ({0}).', String(r.json.error_description ?? r.json.error ?? r.status)));
     }
     const token = r.json.access_token;
     tokens.set(acc.id, { token, exp: Date.now() + Number(r.json.expires_in ?? 3600) * 1000 });

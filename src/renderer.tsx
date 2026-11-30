@@ -1,3 +1,4 @@
+import './renderer/langinit';
 import { createRoot } from 'react-dom/client';
 import { App } from './renderer/App';
 import { LockGate } from './renderer/components/LockScreen';

@@ -12,6 +12,7 @@ import { log } from './diagnostics';
 import * as mail from './mail';
 import { addFollowUp } from './extras';
 
+import { tr } from '../core/i18n';
 const file = () => path.join(app.getPath('userData'), 'outbox.json');
 const load = (): OutboxItem[] => {
   try {
@@ -67,7 +68,7 @@ async function tick() {
       // vrátiť do fronty o 5 minút, používateľa upozorniť
       save([...load(), { ...it, sendAt: new Date(Date.now() + 5 * 60_000).toISOString(), kind: 'later', retry: true }]);
       emit({ type: 'outbox-failed', id: it.id, subject: it.subject, error: msg });
-      if (Notification.isSupported()) new Notification({ title: 'Správu sa nepodarilo odoslať', body: hideNotificationContent() ? 'Skúsim znova o 5 minút.' : `${it.subject}\n${msg}\nSkúsim znova o 5 minút.` }).show();
+      if (Notification.isSupported()) new Notification({ title: tr('Správu sa nepodarilo odoslať'), body: hideNotificationContent() ? tr('Skúsim znova o 5 minút.') : tr('{0}\n{1}\nSkúsim znova o 5 minút.', it.subject, msg) }).show();
     } finally {
       sending.delete(it.id);
       emit({ type: 'outbox-changed' });

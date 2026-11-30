@@ -9,6 +9,7 @@ import type { DavCollection } from '../core/api';
 import { expand, parseEvents, type CalEvent } from '../core/ical';
 import { UserError } from './mail';
 
+import { tr } from '../core/i18n';
 interface LocalCal {
   id: string;
   accountId: string;
@@ -57,13 +58,13 @@ export function collections(accountId: string): DavCollection[] {
 export function ensureDefault(accountId: string) {
   const d = load();
   if (d.calendars.some((c) => c.accountId === accountId && c.kind === 'local')) return;
-  d.calendars.push({ id: `local:${crypto.randomUUID()}`, accountId, name: 'Môj kalendár', color: '#2F6F5E', kind: 'local' });
+  d.calendars.push({ id: `local:${crypto.randomUUID()}`, accountId, name: tr('Môj kalendár'), color: '#2F6F5E', kind: 'local' });
   persist();
 }
 
 export function addLocal(accountId: string, name: string, color?: string): DavCollection {
   const d = load();
-  const c: LocalCal = { id: `local:${crypto.randomUUID()}`, accountId, name: name.trim() || 'Kalendár', color: color || '#1d4ed8', kind: 'local' };
+  const c: LocalCal = { id: `local:${crypto.randomUUID()}`, accountId, name: name.trim() || tr('Kalendár'), color: color || '#1d4ed8', kind: 'local' };
   d.calendars.push(c);
   persist();
   return collections(accountId).find((x) => x.id === c.id)!;
@@ -71,7 +72,7 @@ export function addLocal(accountId: string, name: string, color?: string): DavCo
 
 export async function subscribe(accountId: string, url: string, name?: string, color?: string): Promise<DavCollection> {
   const u = url.trim().replace(/^webcals?:\/\//i, 'https://');
-  if (!/^https?:\/\/\S+$/i.test(u)) throw new UserError('Zadaj adresu kalendára (https://… alebo webcal://…).');
+  if (!/^https?:\/\/\S+$/i.test(u)) throw new UserError(tr('Zadaj adresu kalendára (https://… alebo webcal://…).'));
   const d = load();
   const c: LocalCal = { id: `sub:${crypto.randomUUID()}`, accountId, name: name?.trim() || new URL(u).hostname, color: color || '#b45309', kind: 'sub', url: u };
   d.calendars.push(c);
@@ -82,7 +83,7 @@ export async function subscribe(accountId: string, url: string, name?: string, c
 
 export function rename(id: string, name: string, color?: string) {
   const c = load().calendars.find((x) => x.id === id);
-  if (!c) throw new UserError('Kalendár sa nenašiel.');
+  if (!c) throw new UserError(tr('Kalendár sa nenašiel.'));
   if (name.trim()) c.name = name.trim().replace(/ \(odber\)$/, '');
   if (color) c.color = color;
   persist();
@@ -100,15 +101,15 @@ export function removeCal(id: string) {
 async function refresh(c: LocalCal) {
   try {
     const r = await net.fetch(c.url!, { headers: { Accept: 'text/calendar, */*' } });
-    if (!r.ok) throw new Error(`server vrátil ${r.status}`);
+    if (!r.ok) throw new Error(tr('server vrátil {0}', r.status));
     const text = await r.text();
-    if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error('na adrese nie je kalendár (iCalendar)');
+    if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error(tr('na adrese nie je kalendár (iCalendar)'));
     load().events[c.id] = parseEvents(text);
     c.refreshedAt = new Date().toISOString();
     c.error = undefined;
   } catch (e) {
     c.error = (e as Error).message;
-    if (!load().events[c.id]) throw new UserError(`Odber kalendára sa nepodaril: ${c.error}`);
+    if (!load().events[c.id]) throw new UserError(tr('Odber kalendára sa nepodaril: {0}', c.error));
   }
 }
 
@@ -142,8 +143,8 @@ const calOfHref = (href: string) => href.split('#')[0]!;
 export function save(calendarId: string, e: CalEvent): CalEvent {
   const d = load();
   const c = d.calendars.find((x) => x.id === calendarId);
-  if (!c) throw new UserError('Kalendár sa nenašiel.');
-  if (c.kind === 'sub') throw new UserError('Kalendár z odberu je len na čítanie.');
+  if (!c) throw new UserError(tr('Kalendár sa nenašiel.'));
+  if (c.kind === 'sub') throw new UserError(tr('Kalendár z odberu je len na čítanie.'));
   // presun do iného lokálneho kalendára: odstrániť z pôvodného
   if (e.href && calOfHref(e.href) !== calendarId) removeEvent(e.href);
   const list = (d.events[calendarId] ??= []);
@@ -170,7 +171,7 @@ export function removeEvent(href: string) {
 export function importToLocal(calendarId: string, list: Stored[]) {
   const d = load();
   const c = d.calendars.find((x) => x.id === calendarId);
-  if (!c || c.kind !== 'local') throw new UserError('Importovať sa dá do vlastného (nie odoberaného) kalendára.');
+  if (!c || c.kind !== 'local') throw new UserError(tr('Importovať sa dá do vlastného (nie odoberaného) kalendára.'));
   const cur = d.events[calendarId] ?? [];
   const keys = new Set(list.map((e) => `${e.uid}|${e.recurrenceId ?? ''}`));
   d.events[calendarId] = [...cur.filter((e) => !keys.has(`${e.uid}|${e.recurrenceId ?? ''}`)), ...list.map((e) => ({ ...e, href: undefined, etag: undefined, calendarId: undefined }))];
@@ -179,12 +180,12 @@ export function importToLocal(calendarId: string, list: Stored[]) {
 }
 
 export async function pickIcs(win: BrowserWindow | null): Promise<string | null> {
-  const opts = { title: 'Import kalendára', properties: ['openFile'] as Array<'openFile'>, filters: [{ name: 'Kalendár (iCalendar)', extensions: ['ics', 'ical', 'ifb', 'icalendar'] }] };
+  const opts = { title: tr('Import kalendára'), properties: ['openFile'] as Array<'openFile'>, filters: [{ name: tr('Kalendár (iCalendar)'), extensions: ['ics', 'ical', 'ifb', 'icalendar'] }] };
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
   const f = r.canceled ? undefined : r.filePaths[0];
   if (!f) return null;
   const text = fs.readFileSync(f, 'utf8');
-  if (!/BEGIN:VCALENDAR/i.test(text)) throw new UserError('Súbor nie je kalendár (iCalendar .ics).');
+  if (!/BEGIN:VCALENDAR/i.test(text)) throw new UserError(tr('Súbor nie je kalendár (iCalendar .ics).'));
   return text;
 }
 
@@ -205,14 +206,14 @@ export function subInfo(id: string) {
 const feedCache = new Map<string, { at: number; list: Stored[] }>();
 export async function upcoming(url: string, count: number, maxAgeMin = 5): Promise<CalEvent[]> {
   const u = url.trim().replace(/^webcals?:\/\//i, 'https://');
-  if (!/^https?:\/\/\S+$/i.test(u)) throw new UserError('Neplatná adresa kalendára.');
+  if (!/^https?:\/\/\S+$/i.test(u)) throw new UserError(tr('Neplatná adresa kalendára.'));
   let c = feedCache.get(u);
   // načítať znova, ak je uložená kópia staršia ako zvolený interval obnovovania (min. 1 minúta)
   if (!c || Date.now() - c.at > Math.max(1, maxAgeMin) * 60_000 - 5_000) {
     const r = await net.fetch(u, { headers: { Accept: 'text/calendar, */*' } });
-    if (!r.ok) throw new UserError(`Kalendár na adrese vrátil chybu ${r.status}.`);
+    if (!r.ok) throw new UserError(tr('Kalendár na adrese vrátil chybu {0}.', r.status));
     const text = await r.text();
-    if (!/BEGIN:VCALENDAR/i.test(text)) throw new UserError('Na adrese nie je kalendár (iCalendar).');
+    if (!/BEGIN:VCALENDAR/i.test(text)) throw new UserError(tr('Na adrese nie je kalendár (iCalendar).'));
     c = { at: Date.now(), list: parseEvents(text) };
     feedCache.set(u, c);
   }
@@ -227,13 +228,13 @@ export async function upcoming(url: string, count: number, maxAgeMin = 5): Promi
 const rssCache = new Map<string, { at: number; text: string; url: string }>();
 export async function fetchFeedText(url: string): Promise<{ text: string; url: string }> {
   const u = url.trim().replace(/^feed:\/\//i, 'https://');
-  if (!/^https?:\/\/\S+$/i.test(u)) throw new UserError('Neplatná adresa (https://…).');
+  if (!/^https?:\/\/\S+$/i.test(u)) throw new UserError(tr('Neplatná adresa (https://…).'));
   const c = rssCache.get(u);
   if (c && Date.now() - c.at < 15 * 60_000) return { text: c.text, url: c.url };
   const r = await net.fetch(u, { headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5' } });
-  if (!r.ok) throw new UserError(`Stránka vrátila chybu ${r.status}.`);
+  if (!r.ok) throw new UserError(tr('Stránka vrátila chybu {0}.', r.status));
   const buf = Buffer.from(await r.arrayBuffer());
-  if (buf.length > 3 * 1024 * 1024) throw new UserError('Kanál je príliš veľký.');
+  if (buf.length > 3 * 1024 * 1024) throw new UserError(tr('Kanál je príliš veľký.'));
   // kódovanie z hlavičky XML (napr. windows-1250), inak UTF-8
   const head = buf.subarray(0, 300).toString('latin1');
   const enc = /encoding=["']([\w-]+)["']/i.exec(head)?.[1] ?? /charset=([\w-]+)/i.exec(r.headers.get('content-type') ?? '')?.[1] ?? 'utf-8';

@@ -17,6 +17,7 @@ import * as cache from './cache';
 import * as secure from './securemail';
 import { parseEvents, parseMethod } from '../core/ical';
 
+import { tr } from '../core/i18n';
 /** Dátum správy ako ISO text; neplatný dátum (poškodená hlavička Date) nesmie zhodiť načítanie celého priečinka
     („Invalid time value“) – skúsi sa ďalší zdroj (čas doručenia na server), inak null. */
 export function safeIso(...ds: unknown[]): string | null {
@@ -42,18 +43,18 @@ export function toUserError(e: unknown, cfg?: ServerConfig): UserError {
   const text = `${err?.responseText ?? ''} ${err?.response ?? ''} ${err?.message ?? ''}`;
   if (cfg && /gmail|googlemail/i.test(cfg.host) && (err?.authenticationFailed || /AUTHENTICATIONFAILED|invalid credentials|EAUTH|535|534/i.test(`${text} ${err?.code ?? ''}`)))
     return new UserError(
-      'Google odmietol prihlásenie.',
+      tr('Google odmietol prihlásenie.'),
       /application-specific|app password|InvalidSecondFactor/i.test(text)
-        ? 'Gmail vyžaduje heslo pre aplikácie (16 znakov z Google konta → Zabezpečenie → Heslá aplikácií), nie bežné heslo.'
-        : 'Pri hesle pre aplikácie skontroluj, či je správne (bez medzier nevadí). Pri prihlásení cez Google sa prihlás znova v nastaveniach konta.',
+        ? tr('Gmail vyžaduje heslo pre aplikácie (16 znakov z Google konta → Zabezpečenie → Heslá aplikácií), nie bežné heslo.')
+        : tr('Pri hesle pre aplikácie skontroluj, či je správne (bez medzier nevadí). Pri prihlásení cez Google sa prihlás znova v nastaveniach konta.'),
     );
   if (err?.authenticationFailed || /AUTHENTICATIONFAILED|authentication failed|invalid credentials|EAUTH|535/i.test(`${text} ${err?.code ?? ''}`))
-    return new UserError('Prihlásenie zlyhalo: nesprávne meno alebo heslo.', 'Pri Zimbre býva meno celý e-mail alebo len časť pred @.');
+    return new UserError(tr('Prihlásenie zlyhalo: nesprávne meno alebo heslo.'), tr('Pri Zimbre býva meno celý e-mail alebo len časť pred @.'));
   if (/LOGINDISABLED|PRIVACYREQUIRED/i.test(text))
-    return new UserError('Server nepovoľuje prihlásenie bez šifrovania.', 'Nastav šifrovanie STARTTLS alebo SSL/TLS.');
+    return new UserError(tr('Server nepovoľuje prihlásenie bez šifrovania.'), tr('Nastav šifrovanie STARTTLS alebo SSL/TLS.'));
   const code: string | undefined = err?.code;
   if (code && explainVerify(code) && !explainVerify(code).startsWith('Chyba certifikátu'))
-    return new UserError(explainVerify(code), 'V nastaveniach konta daj „Otestovať“ a ak serveru dôveruješ, ulož výnimku pre certifikát.', true);
+    return new UserError(explainVerify(code), tr('V nastaveniach konta daj „Otestovať“ a ak serveru dôveruješ, ulož výnimku pre certifikát.'), true);
   const x = explainError(e, cfg?.security ?? 'ssl');
   return new UserError(x.message, x.hint);
 }
@@ -67,7 +68,7 @@ async function ensureTrusted(cfg: ServerConfig, proto: Protocol) {
 
 function passwordFor(acc: AccountConfig, override?: string) {
   const pw = override || getPassword(acc.id);
-  if (!pw) throw new UserError('Pre konto chýba heslo.', 'Otvor nastavenia konta a zadaj heslo.');
+  if (!pw) throw new UserError(tr('Pre konto chýba heslo.'), tr('Otvor nastavenia konta a zadaj heslo.'));
   return pw;
 }
 
@@ -259,13 +260,13 @@ const SPECIAL_ORDER = ['\\Inbox', '\\Drafts', '\\Sent', '\\Archive', '\\Junk', '
 
 /** Gmail: slovenské názvy systémových priečinkov (štítkov). */
 const GMAIL_NAMES: Record<string, string> = {
-  '\\All': 'Všetky správy',
-  '\\Important': 'Dôležité',
-  '\\Flagged': 'S hviezdičkou',
-  '\\Sent': 'Odoslané',
+  '\\All': tr('Všetky správy'),
+  '\\Important': tr('Dôležité'),
+  '\\Flagged': tr('S hviezdičkou'),
+  '\\Sent': tr('Odoslané'),
   '\\Drafts': 'Koncepty',
   '\\Junk': 'Spam',
-  '\\Trash': 'Kôš',
+  '\\Trash': tr('Kôš'),
 };
 const GMAIL_ORDER = ['\\Inbox', '\\Flagged', '\\Important', '\\Drafts', '\\Sent', '\\All', '\\Junk', '\\Trash'];
 
@@ -275,7 +276,7 @@ export async function listFolders(acc: AccountConfig): Promise<FolderInfo[]> {
     const list: Array<{ path: string; name: string; specialUse?: string; delimiter?: string }> = await c.list();
     const out = list.map((m) => ({
       path: m.path,
-      name: m.path.toUpperCase() === 'INBOX' ? 'Doručená pošta' : m.name,
+      name: m.path.toUpperCase() === 'INBOX' ? tr('Doručená pošta') : m.name,
       specialUse: m.path.toUpperCase() === 'INBOX' ? '\\Inbox' : m.specialUse ?? null,
       depth: m.delimiter ? m.path.split(m.delimiter).length - 1 : 0,
     }));
@@ -303,7 +304,7 @@ async function listGmailFolders(acc: AccountConfig): Promise<FolderInfo[]> {
       const use = m.path.toUpperCase() === 'INBOX' ? '\\Inbox' : m.specialUse ?? flagUse ?? null;
       out.push({
         path: m.path,
-        name: m.path.toUpperCase() === 'INBOX' ? 'Doručená pošta' : (use && GMAIL_NAMES[use]) || m.name,
+        name: m.path.toUpperCase() === 'INBOX' ? tr('Doručená pošta') : (use && GMAIL_NAMES[use]) || m.name,
         specialUse: use,
         depth: sys ? 0 : m.delimiter ? m.path.split(m.delimiter).length - 1 : 0,
       });
@@ -413,7 +414,7 @@ export async function listMessages(acc: AccountConfig, folder: string, limit = 5
           accountId: acc.id,
           folder,
           uid: m.uid,
-          subject: m.envelope?.subject || '(bez predmetu)',
+          subject: m.envelope?.subject || tr('(bez predmetu)'),
           fromName: f.name,
           fromAddress: f.address,
           toNames: toDisplay(m.envelope?.to),
@@ -488,7 +489,7 @@ export async function searchServer(acc: AccountConfig, folder: string, q: string
         const f = addr(m.envelope?.from?.[0]);
         const flags: Set<string> = m.flags ?? new Set();
         out.push({
-          accountId: acc.id, folder, uid: m.uid, subject: m.envelope?.subject || '(bez predmetu)',
+          accountId: acc.id, folder, uid: m.uid, subject: m.envelope?.subject || tr('(bez predmetu)'),
           fromName: f.name, fromAddress: f.address, toNames: toDisplay(m.envelope?.to), date: safeIso(m.envelope?.date, m.internalDate),
           seen: flags.has('\\Seen'), flagged: flags.has('\\Flagged'), answered: flags.has('\\Answered'),
           messageId: m.envelope?.messageId || undefined, inReplyTo: m.envelope?.inReplyTo || undefined,
@@ -545,16 +546,16 @@ function authOf(p: any): MessageFull['auth'] {
   const from = p.from?.value?.[0];
   const fromDomain = domainOf(from?.address);
   const warnings: string[] = [];
-  if (dmarc === 'fail') warnings.push('Server overil, že správa neprišla od skutočného vlastníka domény odosielateľa (DMARC).');
-  else if (spf === 'fail' && dkim !== 'pass') warnings.push('Server odosielateľa nie je oprávnený posielať poštu za túto doménu (SPF).');
-  if (dkim === 'fail' && dmarc !== 'pass') warnings.push('Podpis správy (DKIM) nesedí – správa mohla byť cestou zmenená.');
+  if (dmarc === 'fail') warnings.push(tr('Server overil, že správa neprišla od skutočného vlastníka domény odosielateľa (DMARC).'));
+  else if (spf === 'fail' && dkim !== 'pass') warnings.push(tr('Server odosielateľa nie je oprávnený posielať poštu za túto doménu (SPF).'));
+  if (dkim === 'fail' && dmarc !== 'pass') warnings.push(tr('Podpis správy (DKIM) nesedí – správa mohla byť cestou zmenená.'));
   const name = String(from?.name ?? '');
   const inName = /[\w.+-]+@[\w-]+\.[\w.-]+/.exec(name)?.[0];
   if (inName && inName.toLowerCase() !== String(from?.address ?? '').toLowerCase())
-    warnings.push(`Meno odosielateľa obsahuje inú adresu (${inName}) než skutočný odosielateľ (${from?.address}).`);
+    warnings.push(tr('Meno odosielateľa obsahuje inú adresu ({0}) než skutočný odosielateľ ({1}).', inName, from?.address));
   const replyTo = p.replyTo?.value?.[0]?.address as string | undefined;
   if (replyTo && fromDomain && baseDomain(domainOf(replyTo)) !== baseDomain(fromDomain))
-    warnings.push(`Odpoveď pôjde na inú doménu (${replyTo}) než od koho správa prišla.`);
+    warnings.push(tr('Odpoveď pôjde na inú doménu ({0}) než od koho správa prišla.', replyTo));
   // odkazy, ktorých text ukazuje inú doménu než skutočný cieľ
   if (typeof p.html === 'string') {
     const re = /<a\b[^>]*href=["']?(https?:\/\/[^"' >]+)[^>]*>([\s\S]*?)<\/a>/gi;
@@ -571,7 +572,7 @@ function authOf(p: any): MessageFull['auth'] {
         continue;
       }
       if (sd && /\.[a-z]{2,}$/.test(sd) && baseDomain(sd) !== baseDomain(real)) {
-        warnings.push(`Odkaz „${shown.slice(0, 60)}“ v skutočnosti vedie na ${real}.`);
+        warnings.push(tr('Odkaz „{0}“ v skutočnosti vedie na {1}.', shown.slice(0, 60), real));
         break;
       }
     }
@@ -612,7 +613,7 @@ async function parseFull(acc: AccountConfig, folder: string, uid: number, source
     accountId: acc.id,
     folder,
     uid,
-    subject: p.subject || '(bez predmetu)',
+    subject: p.subject || tr('(bez predmetu)'),
     fromName: f?.name || f?.address || '',
     fromAddress: f?.address || '',
     date: safeIso(p.date),
@@ -635,7 +636,7 @@ async function parseFull(acc: AccountConfig, folder: string, uid: number, source
       .filter(({ a }: any) => !/^text\/calendar/i.test(a.contentType ?? ''))
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .map(({ a, index }: any) => ({
-        filename: a.filename || 'príloha',
+        filename: a.filename || tr('príloha'),
         size: a.size ?? 0,
         contentType: a.contentType,
         index,
@@ -656,7 +657,7 @@ export async function getMessage(acc: AccountConfig, folder: string, uid: number
     const lock = await c.getMailboxLock(folder);
     try {
       const msg = await c.fetchOne(String(uid), { source: true, flags: true }, { uid: true });
-      if (!msg?.source) throw new UserError('Správa sa nenašla (mohla byť presunutá alebo zmazaná).');
+      if (!msg?.source) throw new UserError(tr('Správa sa nenašla (mohla byť presunutá alebo zmazaná).'));
       await c.messageFlagsAdd(String(uid), ['\\Seen'], { uid: true }).catch((): void => undefined);
       const full = await parseFull(acc, folder, uid, msg.source, !!msg.flags?.has('\\Flagged'));
       cache.updateFlags(acc.id, folder, [uid], { seen: true });
@@ -833,7 +834,7 @@ export async function testAccount(acc: AccountConfig, password?: string): Promis
   if (imap.ok) {
     try {
       await withImap(acc, async () => true, password);
-      res.login = { ok: true, message: 'Prihlásenie do IMAP prebehlo úspešne.' };
+      res.login = { ok: true, message: tr('Prihlásenie do IMAP prebehlo úspešne.') };
     } catch (e) {
       const u = toUserError(e, acc.imap);
       res.login = { ok: false, message: u.message, hint: u.hint };
@@ -1047,10 +1048,10 @@ export async function getAttachment(acc: AccountConfig, folder: string, uid: num
     const lock = await c.getMailboxLock(folder);
     try {
       const msg = await c.fetchOne(String(uid), { source: true }, { uid: true });
-      if (!msg?.source) throw new UserError('Správa sa nenašla.');
+      if (!msg?.source) throw new UserError(tr('Správa sa nenašla.'));
       const p = await simpleParser(msg.source);
       const a = p.attachments?.[index];
-      if (!a) throw new UserError('Príloha sa nenašla.');
+      if (!a) throw new UserError(tr('Príloha sa nenašla.'));
       return { filename: (a.filename as string) || `priloha-${index + 1}`, content: a.content as Buffer };
     } finally {
       lock.release();
@@ -1172,12 +1173,12 @@ export async function replyInfo(acc: AccountConfig, messageId: string): Promise<
     navrch sa pridajú hlavičky Resent-From/To/Date/Message-ID (RFC 5322). Odosielateľ (From) ostáva pôvodný. */
 export async function redirectMessage(acc: AccountConfig, folder: string, uid: number, to: string): Promise<void> {
   const rcpts = to.split(/[,;]/).map((x) => (/<([^>]+)>/.exec(x)?.[1] ?? x).trim()).filter((x) => /@/.test(x));
-  if (!rcpts.length) throw new UserError('Zadajte aspoň jednu adresu príjemcu.');
+  if (!rcpts.length) throw new UserError(tr('Zadajte aspoň jednu adresu príjemcu.'));
   const source: Buffer = await withImap(acc, async (c) => {
     const lock = await c.getMailboxLock(folder);
     try {
       const m = await c.fetchOne(String(uid), { source: true }, { uid: true });
-      if (!m?.source) throw new UserError('Správu sa nepodarilo načítať.');
+      if (!m?.source) throw new UserError(tr('Správu sa nepodarilo načítať.'));
       return m.source as Buffer;
     } finally {
       lock.release();

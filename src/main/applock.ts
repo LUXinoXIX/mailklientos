@@ -11,6 +11,7 @@ import * as store from './accounts';
 import { log } from './diagnostics';
 import { UserError, withImap } from './mail';
 
+import { tr } from '../core/i18n';
 interface Secret {
   salt: string;
   hash: string;
@@ -66,8 +67,8 @@ function newRecoveryCode() {
 const normCode = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 function validate(kind: 'pin' | 'password', secret: string) {
-  if (kind === 'pin' && !/^\d{4,12}$/.test(secret)) throw new UserError('PIN musí mať 4 až 12 číslic.');
-  if (kind === 'password' && secret.length < 6) throw new UserError('Heslo musí mať aspoň 6 znakov.');
+  if (kind === 'pin' && !/^\d{4,12}$/.test(secret)) throw new UserError(tr('PIN musí mať 4 až 12 číslic.'));
+  if (kind === 'password' && secret.length < 6) throw new UserError(tr('Heslo musí mať aspoň 6 znakov.'));
 }
 
 const touchIdAvailable = () => process.platform === 'darwin' && systemPreferences.canPromptTouchID();
@@ -118,21 +119,21 @@ function unlocked() {
 export function unlock(secret: string): void {
   const c = load();
   if (!c.enabled) return unlocked();
-  if (Date.now() < blockedUntil) throw new UserError(`Príliš veľa pokusov. Skús znova o ${Math.ceil((blockedUntil - Date.now()) / 1000)} s.`);
+  if (Date.now() < blockedUntil) throw new UserError(tr('Príliš veľa pokusov. Skús znova o {0} s.', Math.ceil((blockedUntil - Date.now()) / 1000)));
   if (matches(c.secret, secret)) return unlocked();
   fails++;
   // po 5 zlých pokusoch čakanie 30 s, ďalej sa predlžuje (max. 5 min)
   if (fails >= 5) blockedUntil = Date.now() + Math.min(300, 30 * 2 ** (fails - 5)) * 1000;
-  throw new UserError(c.kind === 'pin' ? 'Nesprávny PIN.' : 'Nesprávne heslo.');
+  throw new UserError(c.kind === 'pin' ? tr('Nesprávny PIN.') : tr('Nesprávne heslo.'));
 }
 
 export async function unlockTouchId(): Promise<void> {
   const c = load();
-  if (!c.touchId || !touchIdAvailable()) throw new UserError('Touch ID nie je zapnuté.');
+  if (!c.touchId || !touchIdAvailable()) throw new UserError(tr('Touch ID nie je zapnuté.'));
   try {
-    await systemPreferences.promptTouchID('odomknúť Universum eMail');
+    await systemPreferences.promptTouchID(tr('odomknúť Universum eMail'));
   } catch {
-    throw new UserError('Touch ID neoverilo odtlačok.');
+    throw new UserError(tr('Touch ID neoverilo odtlačok.'));
   }
   unlocked();
 }
@@ -140,7 +141,7 @@ export async function unlockTouchId(): Promise<void> {
 /** Zapnutie alebo zmena PIN-u/hesla. Pri zmene treba súčasné. Vráti nový záchranný kód. */
 export function setSecret(kind: 'pin' | 'password', secret: string, current?: string): string {
   const c = load();
-  if (c.enabled && !matches(c.secret, current ?? '')) throw new UserError('Súčasný PIN alebo heslo nesedí.');
+  if (c.enabled && !matches(c.secret, current ?? '')) throw new UserError(tr('Súčasný PIN alebo heslo nesedí.'));
   validate(kind, secret);
   const code = newRecoveryCode();
   cfg = { ...c, enabled: true, kind, secret: makeSecret(secret), recovery: makeSecret(normCode(code)) };
@@ -152,7 +153,7 @@ export function setSecret(kind: 'pin' | 'password', secret: string, current?: st
 
 export function disable(current: string) {
   const c = load();
-  if (c.enabled && !matches(c.secret, current)) throw new UserError('Súčasný PIN alebo heslo nesedí.');
+  if (c.enabled && !matches(c.secret, current)) throw new UserError(tr('Súčasný PIN alebo heslo nesedí.'));
   cfg = { ...c, enabled: false, secret: undefined, recovery: undefined };
   save();
   unlocked();
@@ -181,26 +182,26 @@ function issueResetToken() {
 
 /** Overí heslo k e-mailovému kontu prihlásením na IMAP server. */
 export async function recoverWithAccount(accountId: string, password: string): Promise<string> {
-  if (Date.now() < blockedUntil) throw new UserError(`Príliš veľa pokusov. Skús znova o ${Math.ceil((blockedUntil - Date.now()) / 1000)} s.`);
+  if (Date.now() < blockedUntil) throw new UserError(tr('Príliš veľa pokusov. Skús znova o {0} s.', Math.ceil((blockedUntil - Date.now()) / 1000)));
   const acc = store.loadAccounts().find((a) => a.id === accountId);
-  if (!acc || acc.kind !== 'imap') throw new UserError('Konto sa nenašlo.');
+  if (!acc || acc.kind !== 'imap') throw new UserError(tr('Konto sa nenašlo.'));
   try {
     await withImap(acc, async () => true, password);
   } catch (e) {
     fails++;
     if (fails >= 5) blockedUntil = Date.now() + Math.min(300, 30 * 2 ** (fails - 5)) * 1000;
     log('zámok: obnova cez konto zlyhala', String(e));
-    throw new UserError('Server heslo neprijal (alebo nie je dostupný).');
+    throw new UserError(tr('Server heslo neprijal (alebo nie je dostupný).'));
   }
   return issueResetToken();
 }
 
 export function recoverWithCode(code: string): string {
-  if (Date.now() < blockedUntil) throw new UserError(`Príliš veľa pokusov. Skús znova o ${Math.ceil((blockedUntil - Date.now()) / 1000)} s.`);
+  if (Date.now() < blockedUntil) throw new UserError(tr('Príliš veľa pokusov. Skús znova o {0} s.', Math.ceil((blockedUntil - Date.now()) / 1000)));
   if (!matches(load().recovery, normCode(code))) {
     fails++;
     if (fails >= 5) blockedUntil = Date.now() + Math.min(300, 30 * 2 ** (fails - 5)) * 1000;
-    throw new UserError('Záchranný kód nesedí.');
+    throw new UserError(tr('Záchranný kód nesedí.'));
   }
   return issueResetToken();
 }
@@ -208,7 +209,7 @@ export function recoverWithCode(code: string): string {
 /** Po úspešnej obnove nastaví nový PIN/heslo (bez súčasného). Vráti nový záchranný kód. */
 export function resetWith(token: string, kind: 'pin' | 'password', secret: string): string {
   const until = resetTokens.get(token);
-  if (!until || until < Date.now()) throw new UserError('Obnova vypršala – začni znova.');
+  if (!until || until < Date.now()) throw new UserError(tr('Obnova vypršala – začni znova.'));
   validate(kind, secret);
   resetTokens.delete(token);
   const code = newRecoveryCode();

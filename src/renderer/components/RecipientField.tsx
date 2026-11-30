@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CloseSmallIcon } from '../icons';
 
+import { tr } from '../../core/i18n';
 export interface Contact {
   name: string;
   email: string;
@@ -82,7 +83,7 @@ export function RecipientField(props: {
             {c.name || c.email}
             <button
               className="icon-x"
-              aria-label={`Odobrať ${c.name || c.email}`}
+              aria-label={tr('Odobrať {0}', c.name || c.email)}
               onClick={(e) => {
                 e.stopPropagation();
                 props.onChange(props.value.filter((_, j) => j !== i));

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LockStatus } from '../../core/api';
 
+import { tr } from '../../core/i18n';
 type Step = 'unlock' | 'recover' | 'reset' | 'code';
 
 export function LockGate() {
@@ -77,7 +78,7 @@ function LockScreen(props: { st: LockStatus; onChange: () => void }) {
       },
     );
   const reset = () => {
-    if (new1 !== new2) return setError(kind === 'pin' ? 'PIN-y sa nezhodujú.' : 'Heslá sa nezhodujú.');
+    if (new1 !== new2) return setError(kind === 'pin' ? tr('PIN-y sa nezhodujú.') : tr('Heslá sa nezhodujú.'));
     void run(
       () => api.lockReset(token, kind, new1),
       (c) => {
@@ -90,7 +91,7 @@ function LockScreen(props: { st: LockStatus; onChange: () => void }) {
   const pinProps = (k: 'pin' | 'password') => (k === 'pin' ? { inputMode: 'numeric' as const, pattern: '[0-9]*', maxLength: 12 } : {});
 
   return (
-    <div className="lock-screen" role="dialog" aria-modal="true" aria-label="Program je zamknutý">
+    <div className="lock-screen" role="dialog" aria-modal="true" aria-label={tr('Program je zamknutý')}>
       <form
         className="lock-box"
         onSubmit={(e) => {
@@ -110,7 +111,7 @@ function LockScreen(props: { st: LockStatus; onChange: () => void }) {
         </div>
         {step === 'unlock' && (
           <>
-            <h1>Universum eMail je zamknutý</h1>
+            <h1>{tr('Universum eMail je zamknutý')}</h1>
             <input
               ref={input}
               type="password"
@@ -122,86 +123,80 @@ function LockScreen(props: { st: LockStatus; onChange: () => void }) {
               {...pinProps(st.kind)}
             />
             <div className="lock-row">
-              <button type="submit" className="lock-primary" disabled={busy || !secret}>
-                Odomknúť
+              <button type="submit" className="lock-primary" disabled={busy || !secret}>{tr('Odomknúť')}
               </button>
               {st.touchId && (
-                <button type="button" onClick={() => void run(() => api.lockTouchId(), () => props.onChange())}>
-                  Touch ID
+                <button type="button" onClick={() => void run(() => api.lockTouchId(), () => props.onChange())}>{tr('Touch ID')}
                 </button>
               )}
             </div>
-            <button type="button" className="lock-link" onClick={() => setStep('recover')}>
-              Zabudnutý {st.kind === 'pin' ? 'PIN' : 'heslo'}?
+            <button type="button" className="lock-link" onClick={() => setStep('recover')}>{tr('Zabudnutý')}{' '}{st.kind === 'pin' ? 'PIN' : 'heslo'}?
             </button>
           </>
         )}
         {step === 'recover' && (
           <>
-            <h1>Obnovenie prístupu</h1>
-            <p className="lock-note">Nič sa nezmaže – po overení si nastavíš nový PIN alebo heslo.</p>
+            <h1>{tr('Obnovenie prístupu')}</h1>
+            <p className="lock-note">{tr('Nič sa nezmaže – po overení si nastavíš nový PIN alebo heslo.')}</p>
             <div className="lock-tabs" role="radiogroup">
               {st.recoveryAccounts.length > 0 && (
                 <label>
-                  <input type="radio" checked={method === 'account'} onChange={() => setMethod('account')} /> Heslom k e-mailovému kontu
+                  <input type="radio" checked={method === 'account'} onChange={() => setMethod('account')} />{' '}{tr('Heslom k e-mailovému kontu')}
                 </label>
               )}
               {st.hasRecoveryCode && (
                 <label>
-                  <input type="radio" checked={method === 'code'} onChange={() => setMethod('code')} /> Záchranným kódom
+                  <input type="radio" checked={method === 'code'} onChange={() => setMethod('code')} />{' '}{tr('Záchranným kódom')}
                 </label>
               )}
             </div>
             {method === 'account' && st.recoveryAccounts.length > 0 ? (
               <>
-                <select value={accId} onChange={(e) => setAccId(e.target.value)} aria-label="Konto">
+                <select value={accId} onChange={(e) => setAccId(e.target.value)} aria-label={tr('Konto')}>
                   {st.recoveryAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name} – {a.email}
                     </option>
                   ))}
                 </select>
-                <input ref={input} type="password" autoComplete="off" placeholder="Heslo k tomuto kontu" value={accPw} onChange={(e) => setAccPw(e.target.value)} aria-label="Heslo ku kontu" />
-                <p className="lock-note">Overí sa prihlásením na poštový server (treba pripojenie).</p>
+                <input ref={input} type="password" autoComplete="off" placeholder={tr('Heslo k tomuto kontu')} value={accPw} onChange={(e) => setAccPw(e.target.value)} aria-label={tr('Heslo ku kontu')} />
+                <p className="lock-note">{tr('Overí sa prihlásením na poštový server (treba pripojenie).')}</p>
               </>
             ) : (
-              <input ref={input} type="text" autoComplete="off" spellCheck={false} placeholder="XXXX-XXXX-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Záchranný kód" />
+              <input ref={input} type="text" autoComplete="off" spellCheck={false} placeholder="XXXX-XXXX-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label={tr('Záchranný kód')} />
             )}
             <div className="lock-row">
               <button type="submit" className="lock-primary" disabled={busy || (method === 'account' ? !accPw : !code)}>
-                {busy ? 'Overujem…' : 'Overiť'}
+                {busy ? 'Overujem…' : tr('Overiť')}
               </button>
-              <button type="button" onClick={() => setStep('unlock')}>
-                Späť
+              <button type="button" onClick={() => setStep('unlock')}>{tr('Späť')}
               </button>
             </div>
           </>
         )}
         {step === 'reset' && (
           <>
-            <h1>Nový PIN alebo heslo</h1>
+            <h1>{tr('Nový PIN alebo heslo')}</h1>
             <div className="lock-tabs" role="radiogroup">
               <label>
-                <input type="radio" checked={kind === 'pin'} onChange={() => setKind('pin')} /> PIN (4–12 číslic)
+                <input type="radio" checked={kind === 'pin'} onChange={() => setKind('pin')} />{' '}{tr('PIN (4–12 číslic)')}
               </label>
               <label>
-                <input type="radio" checked={kind === 'password'} onChange={() => setKind('password')} /> Heslo (aspoň 6 znakov)
+                <input type="radio" checked={kind === 'password'} onChange={() => setKind('password')} />{' '}{tr('Heslo (aspoň 6 znakov)')}
               </label>
             </div>
-            <input ref={input} type="password" autoComplete="new-password" placeholder={kind === 'pin' ? 'Nový PIN' : 'Nové heslo'} value={new1} onChange={(e) => setNew1(kind === 'pin' ? e.target.value.replace(/\D/g, '') : e.target.value)} {...pinProps(kind)} />
-            <input type="password" autoComplete="new-password" placeholder="Zopakuj" value={new2} onChange={(e) => setNew2(kind === 'pin' ? e.target.value.replace(/\D/g, '') : e.target.value)} {...pinProps(kind)} />
-            <button type="submit" className="lock-primary" disabled={busy || !new1 || !new2}>
-              Uložiť a odomknúť
+            <input ref={input} type="password" autoComplete="new-password" placeholder={kind === 'pin' ? tr('Nový PIN') : tr('Nové heslo')} value={new1} onChange={(e) => setNew1(kind === 'pin' ? e.target.value.replace(/\D/g, '') : e.target.value)} {...pinProps(kind)} />
+            <input type="password" autoComplete="new-password" placeholder={tr('Zopakuj')} value={new2} onChange={(e) => setNew2(kind === 'pin' ? e.target.value.replace(/\D/g, '') : e.target.value)} {...pinProps(kind)} />
+            <button type="submit" className="lock-primary" disabled={busy || !new1 || !new2}>{tr('Uložiť a odomknúť')}
             </button>
           </>
         )}
         {step === 'code' && (
           <>
-            <h1>Nový záchranný kód</h1>
-            <p className="lock-note">Starý kód už neplatí. Zapíš si tento:</p>
+            <h1>{tr('Nový záchranný kód')}</h1>
+            <p className="lock-note">{tr('Starý kód už neplatí. Zapíš si tento:')}</p>
             <div className="lock-code">{newCode}</div>
-            <button type="submit" className="lock-primary">
-              Mám zapísané
+            <button type="submit" className="lock-primary">{tr('Mám zapísané')}
             </button>
           </>
         )}
@@ -210,7 +205,7 @@ function LockScreen(props: { st: LockStatus; onChange: () => void }) {
             {error}
           </div>
         )}
-        {step === 'unlock' && st.blockedFor > 0 && !error && <div className="lock-error">Príliš veľa pokusov – počkaj {st.blockedFor} s.</div>}
+        {step === 'unlock' && st.blockedFor > 0 && !error && <div className="lock-error">{tr('Príliš veľa pokusov – počkaj')}{' '}{st.blockedFor} s.</div>}
       </form>
     </div>
   );

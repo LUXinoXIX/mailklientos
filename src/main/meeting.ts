@@ -5,12 +5,13 @@ import { getMainWindow } from './mainwin';
 import { UserError } from './mail';
 import { prepareSession } from './webviews';
 
+import { tr } from '../core/i18n';
 let teamsWin: BrowserWindow | null = null;
 
 /** Otvorí Teams na webe s prihlásením zvoleného Outlook konta (rovnaká relácia ako vložený Outlook). */
 export function openTeamsForLink(accountId: string) {
   const acc = loadAccounts().find((a) => a.id === accountId && a.kind === 'm365' && !('host' in a && a.host === 'web'));
-  if (!acc) throw new UserError('Konto Outlook pre Teams sa nenašlo. Nastav ho v udalosti → Online schôdza.');
+  if (!acc) throw new UserError(tr('Konto Outlook pre Teams sa nenašlo. Nastav ho v udalosti → Online schôdza.'));
   const personal = 'host' in acc && acc.host === 'live';
   const url = personal ? 'https://teams.live.com/v2/' : 'https://teams.microsoft.com/v2/';
   if (teamsWin && !teamsWin.isDestroyed()) {
@@ -23,7 +24,7 @@ export function openTeamsForLink(accountId: string) {
     width: 1150,
     height: 780,
     parent,
-    title: `Teams – ${acc.name || acc.email} · vytvor odkaz na schôdzu`,
+    title: tr('Teams – {0} · vytvor odkaz na schôdzu', acc.name || acc.email),
     autoHideMenuBar: true,
     webPreferences: { session: ses, sandbox: true, contextIsolation: true },
   });
@@ -48,9 +49,9 @@ export async function readClipboardText() {
 
 /** Jitsi schôdza vo vlastnom okne programu (mikrofón, kamera a zdieľanie obrazovky povolené). */
 export function openJitsi(url: string) {
-  if (!/^https:\/\//i.test(url)) throw new UserError('Neplatný odkaz na schôdzu.');
+  if (!/^https:\/\//i.test(url)) throw new UserError(tr('Neplatný odkaz na schôdzu.'));
   const ses = prepareSession('persist:meet');
-  const w = new BrowserWindow({ width: 1200, height: 800, title: 'Jitsi Meet', autoHideMenuBar: true, webPreferences: { session: ses, sandbox: true, contextIsolation: true } });
+  const w = new BrowserWindow({ width: 1200, height: 800, title: tr('Jitsi Meet'), autoHideMenuBar: true, webPreferences: { session: ses, sandbox: true, contextIsolation: true } });
   w.webContents.setWindowOpenHandler(({ url: u }) => {
     // prihlásenie moderátora na meet.jit.si (Google / GitHub / Facebook) v malom okne
     if (/^https:\/\/(accounts\.google\.com|github\.com|www\.facebook\.com|meet\.jit\.si|8x8\.vc)\//i.test(u)) return { action: 'allow' };

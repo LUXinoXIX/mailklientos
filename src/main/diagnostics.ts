@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { app, BrowserWindow, shell } from 'electron';
 
+import { tr } from '../core/i18n';
 interface Prefs {
   /** true = vykresľovať bez GPU (softvérovo). */
   disableGpu?: boolean;
@@ -137,7 +138,7 @@ export function gpuForced() {
 /** Vynúti grafickú kartu (ignoruje zoznam blokovaných ovládačov) a reštartuje. */
 export function setGpuForced(on: boolean) {
   savePrefs({ ...loadPrefs(), forceGpu: on, disableGpu: on ? false : loadPrefs().disableGpu });
-  log(`nastavenie: vynútená grafická karta ${on ? 'zapnutá' : 'vypnutá'}, reštart`);
+  log(`nastavenie: vynútená grafická karta ${on ? tr('zapnutá') : tr('vypnutá')}, reštart`);
   app.relaunch();
   app.exit(0);
 }
@@ -145,7 +146,7 @@ export function setGpuForced(on: boolean) {
 /** Zapne/vypne hardvérovú akceleráciu a reštartuje aplikáciu. */
 export function setGpuDisabled(off: boolean) {
   savePrefs({ ...loadPrefs(), disableGpu: off });
-  log(`nastavenie: hardvérová akcelerácia ${off ? 'vypnutá' : 'zapnutá'}, reštart`);
+  log(`nastavenie: hardvérová akcelerácia ${off ? tr('vypnutá') : tr('zapnutá')}, reštart`);
   app.relaunch();
   app.exit(0);
 }

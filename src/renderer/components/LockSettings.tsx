@@ -3,11 +3,12 @@ import { Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, Dia
 import { useEffect, useState } from 'react';
 import type { LockStatus } from '../../core/api';
 
+import { tr } from '../../core/i18n';
 const IDLE = [
   [0, 'Nikdy'],
-  [5, '5 minút'],
-  [15, '15 minút'],
-  [30, '30 minút'],
+  [5, tr('5 minút')],
+  [15, tr('15 minút')],
+  [30, tr('30 minút')],
   [60, '1 hodina'],
 ] as const;
 
@@ -29,7 +30,7 @@ export function LockSettings(props: { onClose: () => void }) {
   const digits = (v: string) => (kind === 'pin' ? v.replace(/\D/g, '') : v);
   const opt = (o: Parameters<typeof api.lockOptions>[0]) => void api.lockOptions(o).then(refresh);
   const save = async () => {
-    if (n1 !== n2) return setError(kind === 'pin' ? 'PIN-y sa nezhodujú.' : 'Heslá sa nezhodujú.');
+    if (n1 !== n2) return setError(kind === 'pin' ? tr('PIN-y sa nezhodujú.') : tr('Heslá sa nezhodujú.'));
     setBusy(true);
     const r = await api.lockSet(kind, n1, st.enabled ? cur : undefined);
     setBusy(false);
@@ -56,7 +57,7 @@ export function LockSettings(props: { onClose: () => void }) {
     setMode(m);
   };
   const curField = st.enabled && (
-    <Field label={st.kind === 'pin' ? 'Súčasný PIN' : 'Súčasné heslo'}>
+    <Field label={st.kind === 'pin' ? tr('Súčasný PIN') : tr('Súčasné heslo')}>
       <Input type="password" value={cur} onChange={(_, d) => setCur(d.value)} autoFocus />
     </Field>
   );
@@ -65,20 +66,20 @@ export function LockSettings(props: { onClose: () => void }) {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 520 }}>
         <DialogBody>
-          <DialogTitle>Zámok programu</DialogTitle>
+          <DialogTitle>{tr('Zámok programu')}</DialogTitle>
           <DialogContent className="dialog-content">
             {mode === 'view' && (
               <>
                 <Checkbox
-                  label={st.enabled ? `Chrániť spustenie ${st.kind === 'pin' ? 'PIN-om' : 'heslom'} (zapnuté)` : 'Chrániť spustenie PIN-om alebo heslom'}
+                  label={st.enabled ? tr('Chrániť spustenie {0} (zapnuté)', st.kind === 'pin' ? 'PIN-om' : 'heslom') : tr('Chrániť spustenie PIN-om alebo heslom')}
                   checked={st.enabled}
                   onChange={(_, d) => start(d.checked ? 'set' : 'disable')}
                 />
                 {st.enabled && (
                   <>
-                    <Field label="Zamknúť po nečinnosti">
+                    <Field label={tr('Zamknúť po nečinnosti')}>
                       <Dropdown
-                        value={IDLE.find(([m]) => m === st.idleMin)?.[1] ?? `${st.idleMin} min`}
+                        value={IDLE.find(([m]) => m === st.idleMin)?.[1] ?? tr('{0} min', st.idleMin)}
                         selectedOptions={[String(st.idleMin)]}
                         onOptionSelect={(_, d) => opt({ idleMin: Number(d.optionValue) })}
                       >
@@ -89,18 +90,17 @@ export function LockSettings(props: { onClose: () => void }) {
                         ))}
                       </Dropdown>
                     </Field>
-                    <Checkbox label="Zamknúť pri zamknutí obrazovky a uspaní počítača" checked={st.onScreenLock} onChange={(_, d) => opt({ onScreenLock: !!d.checked })} />
-                    {st.touchIdAvailable && <Checkbox label="Odomykať aj Touch ID" checked={st.touchId} onChange={(_, d) => opt({ touchId: !!d.checked })} />}
-                    <Checkbox label="Pri zamknutí skryť obsah upozornení (len „Nová pošta“)" checked={st.hideNotif} onChange={(_, d) => opt({ hideNotif: !!d.checked })} />
+                    <Checkbox label={tr('Zamknúť pri zamknutí obrazovky a uspaní počítača')} checked={st.onScreenLock} onChange={(_, d) => opt({ onScreenLock: !!d.checked })} />
+                    {st.touchIdAvailable && <Checkbox label={tr('Odomykať aj Touch ID')} checked={st.touchId} onChange={(_, d) => opt({ touchId: !!d.checked })} />}
+                    <Checkbox label={tr('Pri zamknutí skryť obsah upozornení (len „Nová pošta“)')} checked={st.hideNotif} onChange={(_, d) => opt({ hideNotif: !!d.checked })} />
                     <div>
-                      <Button onClick={() => start('set')}>Zmeniť PIN / heslo…</Button>
+                      <Button onClick={() => start('set')}>{tr('Zmeniť PIN / heslo…')}</Button>
                     </div>
-                    <span className="muted small">Zamknúť hneď: Ctrl+L alebo ozubené koliesko → Zamknúť teraz{navigator.platform.startsWith('Win') ? ', aj pravým klikom na ikonu pri hodinách' : ''}.</span>
+                    <span className="muted small">{tr('Zamknúť hneď: Ctrl+L alebo ozubené koliesko → Zamknúť teraz')}{navigator.platform.startsWith('Win') ? tr(', aj pravým klikom na ikonu pri hodinách') : ''}.</span>
                   </>
                 )}
                 <MessageBar intent="info">
-                  <MessageBarBody>
-                    Pri zabudnutom PIN-e alebo hesle sa dnu dostaneš heslom k niektorému e-mailovému kontu alebo záchranným kódom – nič sa nezmaže. Zámok chráni okno programu; pošta sa na pozadí sťahuje ďalej.
+                  <MessageBarBody>{tr('Pri zabudnutom PIN-e alebo hesle sa dnu dostaneš heslom k niektorému e-mailovému kontu alebo záchranným kódom – nič sa nezmaže. Zámok chráni okno programu; pošta sa na pozadí sťahuje ďalej.')}
                   </MessageBarBody>
                 </MessageBar>
               </>
@@ -109,31 +109,31 @@ export function LockSettings(props: { onClose: () => void }) {
               <>
                 {curField}
                 <RadioGroup value={kind} onChange={(_, d) => (setKind(d.value as 'pin' | 'password'), setN1(''), setN2(''))} layout="horizontal">
-                  <Radio value="pin" label="PIN (4–12 číslic)" />
-                  <Radio value="password" label="Heslo (aspoň 6 znakov)" />
+                  <Radio value="pin" label={tr('PIN (4–12 číslic)')} />
+                  <Radio value="password" label={tr('Heslo (aspoň 6 znakov)')} />
                 </RadioGroup>
-                <Field label={kind === 'pin' ? 'Nový PIN' : 'Nové heslo'}>
+                <Field label={kind === 'pin' ? tr('Nový PIN') : tr('Nové heslo')}>
                   <Input type="password" value={n1} onChange={(_, d) => setN1(digits(d.value))} input={{ inputMode: kind === 'pin' ? 'numeric' : undefined }} autoFocus={!st.enabled} />
                 </Field>
-                <Field label="Zopakuj">
+                <Field label={tr('Zopakuj')}>
                   <Input type="password" value={n2} onChange={(_, d) => setN2(digits(d.value))} input={{ inputMode: kind === 'pin' ? 'numeric' : undefined }} />
                 </Field>
               </>
             )}
             {mode === 'disable' && (
               <>
-                <span>Vypnúť zámok programu?</span>
+                <span>{tr('Vypnúť zámok programu?')}</span>
                 {curField}
               </>
             )}
             {mode === 'code' && (
               <>
                 <span>
-                  <b>Záchranný kód</b> – zapíš si ho alebo vytlač a odlož. Použiješ ho, ak zabudneš PIN/heslo a nebudeš vedieť heslo k žiadnemu e-mailovému kontu. Program ho už znova neukáže (pri každej zmene PIN-u/hesla dostaneš nový).
+                  <b>{tr('Záchranný kód')}</b>{' '}{tr('– zapíš si ho alebo vytlač a odlož. Použiješ ho, ak zabudneš PIN/heslo a nebudeš vedieť heslo k žiadnemu e-mailovému kontu. Program ho už znova neukáže (pri každej zmene PIN-u/hesla dostaneš nový).')}
                 </span>
                 <div className="lock-code-light">{code}</div>
                 <div>
-                  <Button onClick={() => void navigator.clipboard.writeText(code)}>Kopírovať</Button>
+                  <Button onClick={() => void navigator.clipboard.writeText(code)}>{tr('Kopírovať')}</Button>
                 </div>
               </>
             )}
@@ -144,26 +144,23 @@ export function LockSettings(props: { onClose: () => void }) {
             )}
           </DialogContent>
           <DialogActions>
-            {mode === 'view' && <Button onClick={props.onClose}>Zavrieť</Button>}
+            {mode === 'view' && <Button onClick={props.onClose}>{tr('Zavrieť')}</Button>}
             {mode === 'set' && (
               <>
-                <Button onClick={() => setMode('view')}>Zrušiť</Button>
-                <Button appearance="primary" disabled={busy || !n1 || !n2 || (st.enabled && !cur)} onClick={() => void save()}>
-                  Uložiť
+                <Button onClick={() => setMode('view')}>{tr('Zrušiť')}</Button>
+                <Button appearance="primary" disabled={busy || !n1 || !n2 || (st.enabled && !cur)} onClick={() => void save()}>{tr('Uložiť')}
                 </Button>
               </>
             )}
             {mode === 'disable' && (
               <>
-                <Button onClick={() => setMode('view')}>Zrušiť</Button>
-                <Button appearance="primary" disabled={busy || !cur} onClick={() => void disable()}>
-                  Vypnúť zámok
+                <Button onClick={() => setMode('view')}>{tr('Zrušiť')}</Button>
+                <Button appearance="primary" disabled={busy || !cur} onClick={() => void disable()}>{tr('Vypnúť zámok')}
                 </Button>
               </>
             )}
             {mode === 'code' && (
-              <Button appearance="primary" onClick={() => setMode('view')}>
-                Mám zapísané
+              <Button appearance="primary" onClick={() => setMode('view')}>{tr('Mám zapísané')}
               </Button>
             )}
           </DialogActions>

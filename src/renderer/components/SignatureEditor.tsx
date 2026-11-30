@@ -10,6 +10,7 @@ import { Placeholder } from '@tiptap/extensions';
 import { useEffect, useRef } from 'react';
 import { FormatBar, readAsDataUrl } from './Composer';
 
+import { tr } from '../../core/i18n';
 /** Logo do podpisu: zmenšiť veľké obrázky (max. 600 px na šírku), aby podpis nemal megabajty. */
 async function shrinkImage(f: File): Promise<{ src: string; width?: number }> {
   const src = await readAsDataUrl(f);
@@ -53,7 +54,7 @@ export function SignatureEditor(props: { id: string; html: string; onChange: (ht
         TextAlign.configure({ types: ['heading', 'paragraph'] }),
         Image.configure({ inline: true, allowBase64: true, resize: { enabled: true, alwaysPreserveAspectRatio: true, minWidth: 16, minHeight: 16 } }),
         TableKit.configure({ table: { resizable: false } }),
-        Placeholder.configure({ placeholder: 'Napíšte podpis: meno, funkcia, firma, telefón… logo vložíte tlačidlom Obrázok alebo pretiahnutím.' }),
+        Placeholder.configure({ placeholder: tr('Napíšte podpis: meno, funkcia, firma, telefón… logo vložíte tlačidlom Obrázok alebo pretiahnutím.') }),
       ],
       content: props.html,
       shouldRerenderOnTransaction: true,

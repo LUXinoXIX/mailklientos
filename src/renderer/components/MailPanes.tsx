@@ -11,6 +11,7 @@ import { PIN_KEYWORD, type Category, type SavedSearch } from '../../core/setting
 import { PreviewSmallIcon, SaveSmallIcon, AttachTinyIcon, AttachBadgeIcon, ReplyTinyIcon, ForwardTinyIcon, ArchiveIcon, DeleteIcon, FlagIcon, MarkReadIcon, MarkUnreadIcon, MoreIcon, PdfIcon, PinIcon, PrintIcon, DeleteSmallIcon, FlagSmallIcon, PinOutlineSmallIcon, ReadSmallIcon, SortIcon, UnreadSmallIcon, NewWindowSmallIcon, LockSmallIcon, VerifiedIcon, WarnIcon, PinSmallIcon, SearchSmallIcon, AttachIcon, FlagFilledIcon, FolderIcon, ForwardIcon, InboxIcon, ReplyAllIcon, ReplyIcon, SentIcon, TrashIcon } from '../icons';
 import { accountColor } from '../theme';
 
+import { tr, locale } from '../../core/i18n';
 export type Selection = { accountId: string | 'all'; folder: string };
 
 const initials = (name: string) =>
@@ -58,25 +59,25 @@ export function FolderPane(props: {
     <>
       {sched.length > 0 && (
         <>
-          <div className="folder-section">Naplánované na odoslanie</div>
+          <div className="folder-section">{tr('Naplánované na odoslanie')}</div>
           {sched.map((x) => (
             <div key={x.id} className="saved-search">
-              <button className="folder" onClick={() => props.onScheduled?.(x, true)} title={`Upraviť – odošle sa ${new Date(x.sendAt).toLocaleString('sk-SK')}`}>
-                <span className="grow">{x.subject || '(bez predmetu)'}</span>
-                <span className="muted small">{new Date(x.sendAt).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+              <button className="folder" onClick={() => props.onScheduled?.(x, true)} title={tr('Upraviť – odošle sa {0}', new Date(x.sendAt).toLocaleString(locale()))}>
+                <span className="grow">{x.subject || tr('(bez predmetu)')}</span>
+                <span className="muted small">{new Date(x.sendAt).toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
               </button>
-              <button className="saved-search-x" aria-label="Zrušiť odoslanie" title="Zrušiť odoslanie" onClick={() => props.onScheduled?.(x, false)}>×</button>
+              <button className="saved-search-x" aria-label={tr('Zrušiť odoslanie')} title={tr('Zrušiť odoslanie')} onClick={() => props.onScheduled?.(x, false)}>×</button>
             </div>
           ))}
         </>
       )}
-      {searches.length > 0 && <div className="folder-section">Uložené hľadania</div>}
+      {searches.length > 0 && <div className="folder-section">{tr('Uložené hľadania')}</div>}
       {searches.map((x) => (
         <div key={x.id} className="saved-search">
           <button className={`folder ${props.activeSearch === x.query ? 'active' : ''}`} onClick={() => props.onSavedSearch?.(x)} title={x.query}>
             <SearchSmallIcon /> <span className="grow">{x.name}</span>
           </button>
-          <button className="saved-search-x" aria-label={`Odstrániť hľadanie ${x.name}`} title="Odstrániť" onClick={() => props.onRemoveSearch?.(x)}>×</button>
+          <button className="saved-search-x" aria-label={tr('Odstrániť hľadanie {0}', x.name)} title={tr('Odstrániť')} onClick={() => props.onRemoveSearch?.(x)}>×</button>
         </div>
       ))}
     </>
@@ -108,10 +109,10 @@ export function FolderPane(props: {
       <aside className="accounts">
         <div className="pane-head">
           <span className="dot" style={{ background: 'var(--colorBrandBackground)' }} />
-          <span className="pane-head-text"><b>Všetky kontá</b><span className="muted small">{props.accounts.length} IMAP kontá</span></span>
+          <span className="pane-head-text"><b>{tr('Všetky kontá')}</b><span className="muted small">{props.accounts.length}{' '}{tr('IMAP kontá')}</span></span>
         </div>
         <button className={`folder ${props.selection.accountId === 'all' ? 'active' : ''}`} onClick={() => props.onSelect({ accountId: 'all', folder: 'INBOX' })}>
-          <InboxIcon /> <span className="grow">Všetky doručené</span>
+          <InboxIcon /> <span className="grow">{tr('Všetky doručené')}</span>
         </button>
         {props.accounts.map((x) => (
           <button key={x.id} className={`folder ${props.selection.accountId === x.id ? 'active' : ''}`} onClick={() => props.onSelect({ accountId: x.id, folder: 'INBOX' })}>
@@ -138,7 +139,7 @@ export function FolderPane(props: {
           <button
             key={fo.path}
             className={`folder ${props.selection.accountId === a.id && props.selection.folder === fo.path ? 'active' : ''} ${over === `${a.id}|${fo.path}` ? 'drop-over' : ''}`}
-            style={{ paddingLeft: 14 + fo.depth * 14 }}
+            style={{ paddingInlineStart: 14 + fo.depth * 14 }}
             {...dropProps(a.id, fo.path)}
             onClick={() => props.onSelect({ accountId: a.id, folder: fo.path })}
             onContextMenu={(e) => {
@@ -157,8 +158,7 @@ export function FolderPane(props: {
         const p = props.quota.used / props.quota.limit;
         const gb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`);
         return (
-          <div className={`quota ${p > 0.9 ? 'warn' : ''}`} title="Obsadenosť schránky na serveri">
-            Schránka: {gb(props.quota.used)} z {gb(props.quota.limit)} ({Math.round(p * 100)} %){p > 0.9 ? ' – takmer plná, odstráňte staré správy alebo prílohy' : ''}
+          <div className={`quota ${p > 0.9 ? 'warn' : ''}`} title={tr('Obsadenosť schránky na serveri')}>{tr('Schránka: {0} z {1}', gb(props.quota.used), gb(props.quota.limit))} ({Math.round(p * 100)} %){p > 0.9 ? tr(' – takmer plná, odstráňte staré správy alebo prílohy') : ''}
             <div className="quota-bar"><span style={{ width: `${Math.min(100, p * 100)}%` }} /></div>
           </div>
         );
@@ -171,8 +171,8 @@ function fmtDate(iso: string | null) {
   if (!iso) return '';
   const d = new Date(iso);
   const now = new Date();
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
-  return d.toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : '2-digit' });
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : '2-digit' });
 }
 
 const normSubject = (s: string) => s.replace(/^((re|fw|fwd|pd|odp|aw|wg)\s*(\[\d+\])?\s*:\s*)+/i, '').trim().toLowerCase();
@@ -223,12 +223,12 @@ export interface DragMessages {
 
 export type SortBy = 'date' | 'from' | 'subject' | 'flag' | 'unread' | 'category';
 const SORTS: Array<{ id: SortBy; label: string }> = [
-  { id: 'date', label: 'Dátum' },
-  { id: 'from', label: 'Od' },
-  { id: 'subject', label: 'Predmet' },
-  { id: 'category', label: 'Kategória' },
-  { id: 'flag', label: 'Vlajka (dôležité)' },
-  { id: 'unread', label: 'Neprečítané' },
+  { id: 'date', label: tr('Dátum') },
+  { id: 'from', label: tr('Od') },
+  { id: 'subject', label: tr('Predmet') },
+  { id: 'category', label: tr('Kategória') },
+  { id: 'flag', label: tr('Vlajka (dôležité)') },
+  { id: 'unread', label: tr('Neprečítané') },
 ];
 
 export function MessageList(props: {
@@ -294,7 +294,7 @@ export function MessageList(props: {
       const names = m.toNames ?? [];
       if (names.length) return { label: names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', '), avatar: names[0]! };
       if (m.toNames === undefined) return { label: m.fromName || m.fromAddress, avatar: m.fromName || m.fromAddress };
-      return { label: '(bez príjemcu)', avatar: '?' };
+      return { label: tr('(bez príjemcu)'), avatar: '?' };
     }
     return { label: m.fromName || m.fromAddress, avatar: m.fromName || m.fromAddress };
   };
@@ -320,11 +320,11 @@ export function MessageList(props: {
     const cmp = (a: MessageSummary, b: MessageSummary): number => {
       const byDate = (b.date ?? '').localeCompare(a.date ?? '');
       switch (by) {
-        case 'from': return who(a).label.localeCompare(who(b).label, 'sk') * dir || byDate;
-        case 'subject': return a.subject.replace(/^((re|fw|fwd|pd|odp):\s*)+/i, '').localeCompare(b.subject.replace(/^((re|fw|fwd|pd|odp):\s*)+/i, ''), 'sk') * dir || byDate;
+        case 'from': return who(a).label.localeCompare(who(b).label, locale()) * dir || byDate;
+        case 'subject': return a.subject.replace(/^((re|fw|fwd|pd|odp):\s*)+/i, '').localeCompare(b.subject.replace(/^((re|fw|fwd|pd|odp):\s*)+/i, ''), locale()) * dir || byDate;
         case 'flag': return (Number(b.flagged) - Number(a.flagged)) * dir || byDate;
         case 'unread': return (Number(!b.seen) - Number(!a.seen)) * dir || byDate;
-        case 'category': return catName(a).localeCompare(catName(b), 'sk') * dir || byDate;
+        case 'category': return catName(a).localeCompare(catName(b), locale()) * dir || byDate;
         default: return byDate * dir;
       }
     };
@@ -432,7 +432,7 @@ export function MessageList(props: {
                 <span
                   className="thread-toggle"
                   role="button"
-                  aria-label={open === opts.gk ? 'Zbaliť konverzáciu' : 'Rozbaliť konverzáciu'}
+                  aria-label={open === opts.gk ? tr('Zbaliť konverzáciu') : tr('Rozbaliť konverzáciu')}
                   onClick={(e) => {
                     e.stopPropagation();
                     setOpen((o) => (o === opts.gk ? null : opts.gk!));
@@ -451,22 +451,22 @@ export function MessageList(props: {
             <span className="msg-icons">
               {props.onQuick && !opts.child ? (
                 <>
-                  <span role="button" tabIndex={-1} className="qa hover" title={m.seen ? 'Označiť ako neprečítané' : 'Označiť ako prečítané'} aria-label={m.seen ? 'Označiť ako neprečítané' : 'Označiť ako prečítané'} onClick={(e) => (e.stopPropagation(), props.onQuick!(m, 'seen'))}>
+                  <span role="button" tabIndex={-1} className="qa hover" title={m.seen ? tr('Označiť ako neprečítané') : tr('Označiť ako prečítané')} aria-label={m.seen ? tr('Označiť ako neprečítané') : tr('Označiť ako prečítané')} onClick={(e) => (e.stopPropagation(), props.onQuick!(m, 'seen'))}>
                     {m.seen ? <UnreadSmallIcon /> : <ReadSmallIcon />}
                   </span>
-                  <span role="button" tabIndex={-1} className="qa hover" title="Odstrániť" aria-label="Odstrániť" onClick={(e) => (e.stopPropagation(), props.onQuick!(m, 'delete'))}>
+                  <span role="button" tabIndex={-1} className="qa hover" title={tr('Odstrániť')} aria-label={tr('Odstrániť')} onClick={(e) => (e.stopPropagation(), props.onQuick!(m, 'delete'))}>
                     <DeleteSmallIcon />
                   </span>
-                  <span role="button" tabIndex={-1} className={`qa ${isPinned(m) ? 'on pin' : 'hover'}`} title={isPinned(m) ? 'Odopnúť' : 'Pripnúť navrch'} aria-label={isPinned(m) ? 'Odopnúť' : 'Pripnúť navrch'} aria-pressed={isPinned(m)} onClick={(e) => (e.stopPropagation(), props.onQuick!(m, 'pin'))}>
+                  <span role="button" tabIndex={-1} className={`qa ${isPinned(m) ? 'on pin' : 'hover'}`} title={isPinned(m) ? tr('Odopnúť') : tr('Pripnúť navrch')} aria-label={isPinned(m) ? tr('Odopnúť') : tr('Pripnúť navrch')} aria-pressed={isPinned(m)} onClick={(e) => (e.stopPropagation(), props.onQuick!(m, 'pin'))}>
                     {isPinned(m) ? <PinSmallIcon /> : <PinOutlineSmallIcon />}
                   </span>
-                  <span role="button" tabIndex={-1} className={`qa ${m.flagged ? 'on flag' : 'hover'}`} title={m.flagged ? 'Zrušiť vlajku' : 'Označiť vlajkou'} aria-label={m.flagged ? 'Zrušiť vlajku' : 'Označiť vlajkou'} aria-pressed={m.flagged} onClick={(e) => (e.stopPropagation(), props.onQuick!(m, 'flag'))}>
+                  <span role="button" tabIndex={-1} className={`qa ${m.flagged ? 'on flag' : 'hover'}`} title={m.flagged ? tr('Zrušiť vlajku') : tr('Označiť vlajkou')} aria-label={m.flagged ? tr('Zrušiť vlajku') : tr('Označiť vlajkou')} aria-pressed={m.flagged} onClick={(e) => (e.stopPropagation(), props.onQuick!(m, 'flag'))}>
                     {m.flagged ? <FlagFilledIcon /> : <FlagSmallIcon />}
                   </span>
                 </>
               ) : (
                 <>
-                  {isPinned(m) && <PinSmallIcon className="pin" aria-label="Pripnuté" />}
+                  {isPinned(m) && <PinSmallIcon className="pin" aria-label={tr('Pripnuté')} />}
                   {m.flagged && <FlagFilledIcon className="flag" />}
                 </>
               )}
@@ -487,13 +487,13 @@ export function MessageList(props: {
         <span className="msg-attcol">
           {/* odpovedané / preposlané nad značkou prílohy */}
           {(m.answered || m.keywords?.includes('$Forwarded')) && (
-            <span className="msg-replied" role="img" aria-label={[m.answered && 'Odpovedané', m.keywords?.includes('$Forwarded') && 'Preposlané'].filter(Boolean).join(', ')}>
-              {m.answered && <ReplyTinyIcon className="rep" title="Odpovedané" />}
-              {m.keywords?.includes('$Forwarded') && <ForwardTinyIcon className="fwd" title="Preposlané" />}
+            <span className="msg-replied" role="img" aria-label={[m.answered && tr('Odpovedané'), m.keywords?.includes('$Forwarded') && tr('Preposlané')].filter(Boolean).join(', ')}>
+              {m.answered && <ReplyTinyIcon className="rep" title={tr('Odpovedané')} />}
+              {m.keywords?.includes('$Forwarded') && <ForwardTinyIcon className="fwd" title={tr('Preposlané')} />}
             </span>
           )}
           {m.hasAttachments && (
-            <span className="msg-att-badge" role="img" aria-label="Má prílohu" title="Správa má prílohu">
+            <span className="msg-att-badge" role="img" aria-label={tr('Má prílohu')} title={tr('Správa má prílohu')}>
               <AttachBadgeIcon />
             </span>
           )}
@@ -508,9 +508,9 @@ export function MessageList(props: {
         {props.headerExtra}
         <div className="list-tabsrow">
         <TabList size="small" selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as 'all' | 'unread' | 'flagged')}>
-          <Tab value="all">Všetky</Tab>
-          <Tab value="unread">Neprečítané</Tab>
-          <Tab value="flagged" title="Správy s vlajkou">Označené</Tab>
+          <Tab value="all">{tr('Všetky')}</Tab>
+          <Tab value="unread">{tr('Neprečítané')}</Tab>
+          <Tab value="flagged" title={tr('Správy s vlajkou')}>{tr('Označené')}</Tab>
         </TabList>
         {props.onSort && (
           <Menu
@@ -522,23 +522,23 @@ export function MessageList(props: {
             }}
           >
             <MenuTrigger disableButtonEnhancement>
-              <button className="sort-btn" title="Zoradiť">
-                <SortIcon /> Podľa: {SORTS.find((x) => x.id === (props.sort?.by ?? 'date'))?.label} {props.sort?.dir === 'asc' ? '↑' : '↓'}
+              <button className="sort-btn" title={tr('Zoradiť')}>
+                <SortIcon />{' '}{tr('Podľa:')}{' '}{SORTS.find((x) => x.id === (props.sort?.by ?? 'date'))?.label} {props.sort?.dir === 'asc' ? '↑' : '↓'}
               </button>
             </MenuTrigger>
             <MenuPopover>
               <MenuList>
                 <MenuGroup>
-                  <MenuGroupHeader>Zoradiť podľa</MenuGroupHeader>
+                  <MenuGroupHeader>{tr('Zoradiť podľa')}</MenuGroupHeader>
                   {SORTS.map((x) => (
                     <MenuItemRadio key={x.id} name="by" value={x.id}>{x.label}</MenuItemRadio>
                   ))}
                 </MenuGroup>
                 <MenuDivider />
                 <MenuGroup>
-                  <MenuGroupHeader>Spôsob zoradenia</MenuGroupHeader>
-                  <MenuItemRadio name="dir" value="asc">{(props.sort?.by ?? 'date') === 'date' ? 'Najstaršie na začiatku' : 'Vzostupne (A → Z)'}</MenuItemRadio>
-                  <MenuItemRadio name="dir" value="desc">{(props.sort?.by ?? 'date') === 'date' ? 'Najnovšie na začiatku' : 'Zostupne (Z → A)'}</MenuItemRadio>
+                  <MenuGroupHeader>{tr('Spôsob zoradenia')}</MenuGroupHeader>
+                  <MenuItemRadio name="dir" value="asc">{(props.sort?.by ?? 'date') === 'date' ? tr('Najstaršie na začiatku') : tr('Vzostupne (A → Z)')}</MenuItemRadio>
+                  <MenuItemRadio name="dir" value="desc">{(props.sort?.by ?? 'date') === 'date' ? tr('Najnovšie na začiatku') : tr('Zostupne (Z → A)')}</MenuItemRadio>
                 </MenuGroup>
               </MenuList>
             </MenuPopover>
@@ -585,19 +585,19 @@ export function MessageList(props: {
           if (props.onLoadMore && !props.loadingMore && el.scrollHeight - el.scrollTop - el.clientHeight < 120) props.onLoadMore();
         }}
       >
-        {props.loading && <div className="progress" role="progressbar" aria-label="Načítavam" />}
+        {props.loading && <div className="progress" role="progressbar" aria-label={tr('Načítavam')} />}
         {props.error && <div className="pane-error pad">⚠ {props.error}</div>}
-        {props.loading && base.length === 0 && <div className="empty">Načítavam…</div>}
-        {tab === 'flagged' && srvFlagged?.loading && <div className="muted small pad">Hľadám ďalšie správy s vlajkou na serveri…</div>}
-        {!props.loading && !props.error && base.length === 0 && !(tab === 'flagged' && srvFlagged?.loading) && <div className="empty">{tab === 'flagged' ? 'Žiadne správy s vlajkou' : tab === 'unread' ? 'Žiadne neprečítané správy' : 'Žiadne správy'}</div>}
+        {props.loading && base.length === 0 && <div className="empty">{tr('Načítavam…')}</div>}
+        {tab === 'flagged' && srvFlagged?.loading && <div className="muted small pad">{tr('Hľadám ďalšie správy s vlajkou na serveri…')}</div>}
+        {!props.loading && !props.error && base.length === 0 && !(tab === 'flagged' && srvFlagged?.loading) && <div className="empty">{tab === 'flagged' ? tr('Žiadne správy s vlajkou') : tab === 'unread' ? tr('Žiadne neprečítané správy') : tr('Žiadne správy')}</div>}
         {groups.map((g, i) => {
           const head = g[0]!;
           const gk = `${head.accountId}/${head.folder}/${head.uid}`;
           const pinned = g.some(isPinned);
           // nadpisy sekcií: Pripnuté hore, potom ostatné
           const section =
-            pinned && i === 0 ? <div key="sec-pin" className="list-section">📌 Pripnuté</div>
-            : !pinned && i > 0 && groups[i - 1]!.some(isPinned) ? <div key="sec-rest" className="list-section">Ostatné</div>
+            pinned && i === 0 ? <div key="sec-pin" className="list-section">{tr('📌 Pripnuté')}</div>
+            : !pinned && i > 0 && groups[i - 1]!.some(isPinned) ? <div key="sec-rest" className="list-section">{tr('Ostatné')}</div>
             : null;
           const body =
             g.length === 1 ? row(head) : (
@@ -611,7 +611,7 @@ export function MessageList(props: {
         {props.onLoadMore && base.length > 0 && (
           <div className="load-more">
             <Button size="small" appearance="subtle" disabled={props.loadingMore} onClick={props.onLoadMore}>
-              {props.loadingMore ? 'Načítavam staršie správy…' : 'Načítať staršie správy'}
+              {props.loadingMore ? tr('Načítavam staršie správy…') : tr('Načítať staršie správy')}
             </Button>
           </div>
         )}
@@ -631,10 +631,10 @@ function InviteCard(props: { invite: NonNullable<MessageFull['invite']>; keyword
   const saved: 'ACCEPTED' | 'TENTATIVE' | 'DECLINED' | null = kw.includes('$InviteAccepted') ? 'ACCEPTED' : kw.includes('$InviteTentative') ? 'TENTATIVE' : kw.includes('$InviteDeclined') ? 'DECLINED' : null;
   const chosen = result?.ok ? (result.p as 'ACCEPTED' | 'TENTATIVE' | 'DECLINED') : saved;
   const when = e.allDay
-    ? new Date(e.start).toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-    : `${new Date(e.start).toLocaleString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} – ${new Date(e.end).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })}`;
+    ? new Date(e.start).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    : `${new Date(e.start).toLocaleString(locale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} – ${new Date(e.end).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`;
   const head =
-    method === 'CANCEL' ? 'Udalosť bola zrušená' : method === 'REPLY' ? 'Odpoveď na pozvánku' : method === 'REQUEST' ? 'Pozvánka na udalosť' : 'Udalosť';
+    method === 'CANCEL' ? tr('Udalosť bola zrušená') : method === 'REPLY' ? tr('Odpoveď na pozvánku') : method === 'REQUEST' ? tr('Pozvánka na udalosť') : tr('Udalosť');
   const reply = method === 'REPLY' ? e.attendees?.[0] : undefined;
   const meet = findMeeting(e);
   return (
@@ -645,16 +645,15 @@ function InviteCard(props: { invite: NonNullable<MessageFull['invite']>; keyword
       {e.location && <div className="muted">{e.location}</div>}
       {meet && method !== 'CANCEL' && (
         <div style={{ margin: '6px 0' }}>
-          <Button size="small" appearance="primary" onClick={() => (meet.kind === 'jitsi' ? void window.mailApi?.meetJitsi(meet.url) : void window.mailApi?.openExternal(meet.url))} title={meet.url}>
-            Pripojiť sa – {MEETING_LABEL[meet.kind]}
+          <Button size="small" appearance="primary" onClick={() => (meet.kind === 'jitsi' ? void window.mailApi?.meetJitsi(meet.url) : void window.mailApi?.openExternal(meet.url))} title={meet.url}>{tr('Pripojiť sa –')}{' '}{MEETING_LABEL[meet.kind]}
           </Button>
         </div>
       )}
-      {e.organizer && <div className="muted small">Organizátor: {e.organizer.name || e.organizer.email}</div>}
+      {e.organizer && <div className="muted small">{tr('Organizátor:')}{' '}{e.organizer.name || e.organizer.email}</div>}
       {reply && (
         <div className="small">
           {reply.name || reply.email}:{' '}
-          <b>{reply.partstat === 'ACCEPTED' ? 'prijal(a)' : reply.partstat === 'DECLINED' ? 'odmietol(a)' : reply.partstat === 'TENTATIVE' ? 'predbežne prijal(a)' : reply.partstat}</b>
+          <b>{reply.partstat === 'ACCEPTED' ? tr('prijal(a)') : reply.partstat === 'DECLINED' ? tr('odmietol(a)') : reply.partstat === 'TENTATIVE' ? tr('predbežne prijal(a)') : reply.partstat}</b>
         </div>
       )}
       {method === 'REQUEST' && props.onRespond && (
@@ -673,14 +672,14 @@ function InviteCard(props: { invite: NonNullable<MessageFull['invite']>; keyword
                 if (r) setResult({ ...r, p });
               }}
             >
-              {busy === p ? 'Odosielam…' : p === 'ACCEPTED' ? 'Prijať' : p === 'TENTATIVE' ? 'Predbežne' : 'Odmietnuť'}
+              {busy === p ? 'Odosielam…' : p === 'ACCEPTED' ? tr('Prijať') : p === 'TENTATIVE' ? tr('Predbežne') : tr('Odmietnuť')}
             </Button>
           ))}
         </div>
       )}
       {!result && saved && (
         <div className={`invite-result ${saved === 'DECLINED' ? 'warn' : 'ok'}`} role="status">
-          {saved === 'ACCEPTED' ? '✓ Túto pozvánku ste prijali.' : saved === 'TENTATIVE' ? '✓ Túto pozvánku ste predbežne prijali.' : 'Túto pozvánku ste odmietli.'} Odpoveď môžete zmeniť tlačidlami vyššie.
+          {saved === 'ACCEPTED' ? tr('✓ Túto pozvánku ste prijali.') : saved === 'TENTATIVE' ? tr('✓ Túto pozvánku ste predbežne prijali.') : tr('Túto pozvánku ste odmietli.')}{' '}{tr('Odpoveď môžete zmeniť tlačidlami vyššie.')}
         </div>
       )}
       {result && (
@@ -706,7 +705,7 @@ function HtmlBody({ html, showImages }: { html: string; showImages: boolean }) {
       ? `<!doctype html>${clean.replace(/<head[^>]*>/i, (m) => m + head)}`
       : `<!doctype html><html><head>${head}</head><body>${clean}</body></html>`;
   }, [html, showImages]);
-  return <iframe className="mail-frame" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} title="Obsah správy" />;
+  return <iframe className="mail-frame" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} title={tr('Obsah správy')} />;
 }
 
 export function ReadingPane(props: {
@@ -747,46 +746,46 @@ export function ReadingPane(props: {
   const m = props.message;
   const api = window.mailApi;
   // Pri načítaní ostáva viditeľná predchádzajúca správa (žiadne biele bliknutie), hore len pásik priebehu.
-  if (props.loading && !props.message) return <section className="reading"><div className="progress" role="progressbar" aria-label="Otváram správu" /><div className="empty">Otváram správu…</div></section>;
+  if (props.loading && !props.message) return <section className="reading"><div className="progress" role="progressbar" aria-label={tr('Otváram správu')} /><div className="empty">{tr('Otváram správu…')}</div></section>;
   if (props.error) return <section className="reading"><div className="pane-error pad">⚠ {props.error}</div></section>;
-  if (!m) return <section className="reading"><div className="empty">Vyber správu na čítanie</div></section>;
+  if (!m) return <section className="reading"><div className="empty">{tr('Vyber správu na čítanie')}</div></section>;
   const demo = m.accountId === 'demo';
   return (
     <section className="reading">
-      {props.loading && <div className="progress" role="progressbar" aria-label="Otváram správu" />}
-      <div className="read-actions" role="toolbar" aria-label="Akcie so správou">
-        <Button size="small" icon={<ReplyIcon />} onClick={props.onReply}>Odpovedať</Button>
-        <Button size="small" icon={<ReplyAllIcon />} onClick={props.onReplyAll} aria-label="Odpovedať všetkým" title="Odpovedať všetkým" />
+      {props.loading && <div className="progress" role="progressbar" aria-label={tr('Otváram správu')} />}
+      <div className="read-actions" role="toolbar" aria-label={tr('Akcie so správou')}>
+        <Button size="small" icon={<ReplyIcon />} onClick={props.onReply}>{tr('Odpovedať')}</Button>
+        <Button size="small" icon={<ReplyAllIcon />} onClick={props.onReplyAll} aria-label={tr('Odpovedať všetkým')} title={tr('Odpovedať všetkým')} />
         <Menu positioning="below-start">
           <MenuTrigger disableButtonEnhancement>
-            <Button size="small" icon={<ForwardIcon />} aria-label="Poslať ďalej" title="Poslať ďalej (možnosti)">▾</Button>
+            <Button size="small" icon={<ForwardIcon />} aria-label={tr('Poslať ďalej')} title={tr('Poslať ďalej (možnosti)')}>▾</Button>
           </MenuTrigger>
           <MenuPopover>
             <MenuList>
-              <MenuItem icon={<ForwardIcon />} onClick={() => props.onForward('inline')}>Poslať ďalej</MenuItem>
-              <MenuItem onClick={() => props.onForward('attachment')}>Poslať ďalej ako prílohu…</MenuItem>
-              <MenuItem onClick={() => props.onForward('redirect')}>Poslať ďalej ako originál…</MenuItem>
+              <MenuItem icon={<ForwardIcon />} onClick={() => props.onForward('inline')}>{tr('Poslať ďalej')}</MenuItem>
+              <MenuItem onClick={() => props.onForward('attachment')}>{tr('Poslať ďalej ako prílohu…')}</MenuItem>
+              <MenuItem onClick={() => props.onForward('redirect')}>{tr('Poslať ďalej ako originál…')}</MenuItem>
             </MenuList>
           </MenuPopover>
         </Menu>
         <span className="ra-sep" />
-        {props.onDelete && <Button size="small" appearance="subtle" icon={<DeleteIcon />} onClick={props.onDelete} title="Odstrániť (Delete)" aria-label="Odstrániť" />}
-        {props.onArchive && <Button size="small" appearance="subtle" icon={<ArchiveIcon />} onClick={props.onArchive} title="Archivovať" aria-label="Archivovať" />}
+        {props.onDelete && <Button size="small" appearance="subtle" icon={<DeleteIcon />} onClick={props.onDelete} title={tr('Odstrániť (Delete)')} aria-label={tr('Odstrániť')} />}
+        {props.onArchive && <Button size="small" appearance="subtle" icon={<ArchiveIcon />} onClick={props.onArchive} title={tr('Archivovať')} aria-label={tr('Archivovať')} />}
         {props.onToggleSeen && (
-          <Button size="small" appearance="subtle" icon={m.seen ? <MarkUnreadIcon /> : <MarkReadIcon />} onClick={props.onToggleSeen} title={m.seen ? 'Označiť ako neprečítané (Ctrl+U)' : 'Označiť ako prečítané (Ctrl+Q)'} aria-label={m.seen ? 'Označiť ako neprečítané' : 'Označiť ako prečítané'} />
+          <Button size="small" appearance="subtle" icon={m.seen ? <MarkUnreadIcon /> : <MarkReadIcon />} onClick={props.onToggleSeen} title={m.seen ? tr('Označiť ako neprečítané (Ctrl+U)') : tr('Označiť ako prečítané (Ctrl+Q)')} aria-label={m.seen ? tr('Označiť ako neprečítané') : tr('Označiť ako prečítané')} />
         )}
         {props.onToggleFlag && (
-          <Button size="small" appearance="subtle" className={m.flagged ? 'ra-on flag' : ''} icon={m.flagged ? <FlagFilledIcon /> : <FlagIcon />} onClick={props.onToggleFlag} title={m.flagged ? 'Zrušiť vlajku' : 'Označiť vlajkou (Insert)'} aria-label={m.flagged ? 'Zrušiť vlajku' : 'Označiť vlajkou'} aria-pressed={m.flagged} />
+          <Button size="small" appearance="subtle" className={m.flagged ? 'ra-on flag' : ''} icon={m.flagged ? <FlagFilledIcon /> : <FlagIcon />} onClick={props.onToggleFlag} title={m.flagged ? tr('Zrušiť vlajku') : tr('Označiť vlajkou (Insert)')} aria-label={m.flagged ? tr('Zrušiť vlajku') : tr('Označiť vlajkou')} aria-pressed={m.flagged} />
         )}
         {props.onTogglePin && (
-          <Button size="small" appearance="subtle" className={!!m.keywords?.includes(PIN_KEYWORD) ? 'ra-on pin' : ''} icon={<PinIcon />} onClick={props.onTogglePin} title={!!m.keywords?.includes(PIN_KEYWORD) ? 'Odopnúť' : 'Pripnúť navrch'} aria-label={!!m.keywords?.includes(PIN_KEYWORD) ? 'Odopnúť' : 'Pripnúť navrch'} aria-pressed={!!m.keywords?.includes(PIN_KEYWORD)} />
+          <Button size="small" appearance="subtle" className={!!m.keywords?.includes(PIN_KEYWORD) ? 'ra-on pin' : ''} icon={<PinIcon />} onClick={props.onTogglePin} title={!!m.keywords?.includes(PIN_KEYWORD) ? tr('Odopnúť') : tr('Pripnúť navrch')} aria-label={!!m.keywords?.includes(PIN_KEYWORD) ? tr('Odopnúť') : tr('Pripnúť navrch')} aria-pressed={!!m.keywords?.includes(PIN_KEYWORD)} />
         )}
         <span className="ra-sep" />
-        {props.onPrint && <Button size="small" appearance="subtle" icon={<PrintIcon />} onClick={() => props.onPrint!(false)} title="Tlačiť (Ctrl+P)" aria-label="Tlačiť" />}
-        {props.onPrint && <Button size="small" appearance="subtle" icon={<PdfIcon />} onClick={() => props.onPrint!(true)} title="Uložiť ako PDF" aria-label="Uložiť ako PDF" />}
-        {props.onPopOut && <Button size="small" appearance="subtle" icon={<NewWindowSmallIcon />} onClick={props.onPopOut} title="Otvoriť v samostatnom okne" aria-label="Otvoriť v samostatnom okne" />}
-        {props.onMore && <Button size="small" appearance="subtle" icon={<MoreIcon />} onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); props.onMore!(r.left, r.bottom); }} title="Ďalšie akcie" aria-label="Ďalšie akcie" />}
-        {!props.onMore && props.onBlockSender && <Button size="small" appearance="subtle" onClick={props.onBlockSender} title="Pridať odosielateľa medzi blokovaných v Zimbre">Blokovať</Button>}
+        {props.onPrint && <Button size="small" appearance="subtle" icon={<PrintIcon />} onClick={() => props.onPrint!(false)} title={tr('Tlačiť (Ctrl+P)')} aria-label={tr('Tlačiť')} />}
+        {props.onPrint && <Button size="small" appearance="subtle" icon={<PdfIcon />} onClick={() => props.onPrint!(true)} title={tr('Uložiť ako PDF')} aria-label={tr('Uložiť ako PDF')} />}
+        {props.onPopOut && <Button size="small" appearance="subtle" icon={<NewWindowSmallIcon />} onClick={props.onPopOut} title={tr('Otvoriť v samostatnom okne')} aria-label={tr('Otvoriť v samostatnom okne')} />}
+        {props.onMore && <Button size="small" appearance="subtle" icon={<MoreIcon />} onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); props.onMore!(r.left, r.bottom); }} title={tr('Ďalšie akcie')} aria-label={tr('Ďalšie akcie')} />}
+        {!props.onMore && props.onBlockSender && <Button size="small" appearance="subtle" onClick={props.onBlockSender} title={tr('Pridať odosielateľa medzi blokovaných v Zimbre')}>{tr('Blokovať')}</Button>}
       </div>
       <h2 className="read-subject">{m.subject}</h2>
       <div className="read-head">
@@ -795,15 +794,15 @@ export function ReadingPane(props: {
           <div>
             <b>{m.fromName}</b> <span className="muted">&lt;{m.fromAddress}&gt;</span>
             {m.auth?.verified && !m.auth.warnings.length && (
-              <span className="verified" title={`Server overil odosielateľa (SPF: ${m.auth.spf ?? '–'}, DKIM: ${m.auth.dkim ?? '–'}, DMARC: ${m.auth.dmarc ?? '–'})`}>
-                <VerifiedIcon /> overený
+              <span className="verified" title={tr('Server overil odosielateľa (SPF: {0}, DKIM: {1}, DMARC: {2})', m.auth.spf ?? '–', m.auth.dkim ?? '–', m.auth.dmarc ?? '–')}>
+                <VerifiedIcon />{' '}{tr('overený')}
               </span>
             )}
           </div>
-          <Recipients label="Komu" value={m.to} />
+          <Recipients label={tr('Komu')} value={m.to} />
           {(m.answered || m.keywords?.includes('$Forwarded')) && <RepliedBar m={m} />}
-          {m.cc && <Recipients label="Kópia" value={m.cc} />}
-          <div className="muted read-date">{m.date ? new Date(m.date).toLocaleString('sk-SK') : ''}</div>
+          {m.cc && <Recipients label={tr('Kópia')} value={m.cc} />}
+          <div className="muted read-date">{m.date ? new Date(m.date).toLocaleString(locale()) : ''}</div>
         </div>
       </div>
       {(() => {
@@ -814,7 +813,7 @@ export function ReadingPane(props: {
               <span key={c.id} className="cat-chip" style={{ background: `${c.color}22`, color: c.color, borderColor: `${c.color}55` }}>
                 {c.name}
                 {props.onRemoveCategory && (
-                  <button className="cat-x" aria-label={`Odobrať kategóriu ${c.name}`} onClick={() => props.onRemoveCategory!(c.id)}>×</button>
+                  <button className="cat-x" aria-label={tr('Odobrať kategóriu {0}', c.name)} onClick={() => props.onRemoveCategory!(c.id)}>×</button>
                 )}
               </span>
             ))}
@@ -823,21 +822,20 @@ export function ReadingPane(props: {
       })()}
       {props.gmail && !demo && <GmailLabels message={m} folders={props.gmail.folders} onChanged={props.gmail.onChanged} />}
       {props.onUnsubscribe && (
-        <div className="unsub">
-          Hromadná správa (newsletter).
-          <Button size="small" appearance="transparent" onClick={props.onUnsubscribe}>Odhlásiť odber</Button>
+        <div className="unsub">{tr('Hromadná správa (newsletter).')}
+          <Button size="small" appearance="transparent" onClick={props.onUnsubscribe}>{tr('Odhlásiť odber')}</Button>
         </div>
       )}
       {m.security && (
         <div className={`secbar ${m.security.decryptError || m.security.signatureValid === false ? 'bad' : 'good'}`}>
           {m.security.encrypted && (
-            <span><LockSmallIcon /> {m.security.decryptError ? m.security.decryptError : `Zašifrovaná správa (${m.security.encrypted === 'pgp' ? 'PGP' : 'S/MIME'})`}</span>
+            <span><LockSmallIcon /> {m.security.decryptError ? m.security.decryptError : tr('Zašifrovaná správa ({0})', m.security.encrypted === 'pgp' ? 'PGP' : 'S/MIME')}</span>
           )}
           {m.security.signed && (
             <span>
               {m.security.signatureValid
-                ? `✓ Podpísal(a) ${m.security.signer ?? 'odosielateľ'}${m.security.trusted === false ? ' – certifikát nie je od dôveryhodnej autority' : ''}`
-                : `⚠ Podpis neplatný${m.security.signatureNote ? `: ${m.security.signatureNote}` : ''}`}
+                ? tr('✓ Podpísal(a) {0}{1}', m.security.signer ?? tr('odosielateľ'), m.security.trusted === false ? tr(' – certifikát nie je od dôveryhodnej autority') : '')
+                : tr('⚠ Podpis neplatný{0}', m.security.signatureNote ? `: ${m.security.signatureNote}` : '')}
             </span>
           )}
           {m.security.signatureValid && m.security.signatureNote && <span className="muted">{m.security.signatureNote}</span>}
@@ -845,21 +843,21 @@ export function ReadingPane(props: {
       )}
       {m.auth && m.auth.warnings.length > 0 && (
         <div className="phish">
-          <div className="phish-head"><WarnIcon /> Pozor, správa môže byť podvodná</div>
+          <div className="phish-head"><WarnIcon />{' '}{tr('Pozor, správa môže byť podvodná')}</div>
           <ul>{m.auth.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
-          <div className="small">Neklikajte na odkazy a neposielajte heslá ani platobné údaje, kým si odosielateľa neoveríte inou cestou.</div>
+          <div className="small">{tr('Neklikajte na odkazy a neposielajte heslá ani platobné údaje, kým si odosielateľa neoveríte inou cestou.')}</div>
         </div>
       )}
       {m.invite && <InviteCard invite={m.invite} keywords={m.keywords} onRespond={props.onRespond} />}
       {props.thread && props.thread.length > 1 && (
         <details className="thread-box">
-          <summary>Konverzácia: {props.thread.length} správ</summary>
+          <summary>{tr('Konverzácia:')}{' '}{props.thread.length}{' '}{tr('správ')}</summary>
           {props.thread.map((t) => {
             const cur = t.uid === m.uid && t.folder === m.folder;
             return (
               <button key={`${t.folder}/${t.uid}`} className={`thread-item ${cur ? 'current' : ''}`} disabled={cur} onClick={() => props.onOpenThread?.(t)}>
                 <span className="grow">{t.fromName || t.fromAddress}</span>
-                <span className="muted small">{t.folder === 'INBOX' ? 'Doručená pošta' : t.folder}</span>
+                <span className="muted small">{t.folder === 'INBOX' ? tr('Doručená pošta') : t.folder}</span>
                 <span className="muted small">{fmtDate(t.date)}</span>
               </button>
             );
@@ -874,22 +872,22 @@ export function ReadingPane(props: {
             <span
               key={pos}
               className={`attachment ${a.inline ? 'inline-img' : ''}`}
-              title={a.inline ? 'Obrázok z textu správy (napr. logo v podpise)' : undefined}
+              title={a.inline ? tr('Obrázok z textu správy (napr. logo v podpise)') : undefined}
               onContextMenu={(e) => {
                 if (!props.onAttachmentContext || demo) return;
                 e.preventDefault();
                 props.onAttachmentContext(i, e.clientX, e.clientY);
               }}
             >
-              <span className="attachment-name" title={`${a.filename} – otvorí sa tlačidlom Náhľad`}>
-                <AttachIcon /> <span className="attachment-fn">{a.filename}</span> <span className="muted">({Math.ceil(a.size / 1024)} kB)</span>
+              <span className="attachment-name" title={tr('{0} – otvorí sa tlačidlom Náhľad', a.filename)}>
+                <AttachIcon /> <span className="attachment-fn">{a.filename}</span> <span className="muted">({Math.ceil(a.size / 1024)}{' '}{tr('kB)')}</span>
               </span>
               <Button
                 size="small"
                 appearance="transparent"
                 icon={<PreviewSmallIcon />}
                 disabled={demo}
-                title="Náhľad: obrázky priamo tu, PDF v okne náhľadu, Office v nainštalovanom programe"
+                title={tr('Náhľad: obrázky priamo tu, PDF v okne náhľadu, Office v nainštalovanom programe')}
                 onClick={() =>
                   guard(
                     a.filename,
@@ -901,15 +899,12 @@ export function ReadingPane(props: {
                     () => void api?.saveAttachment(m.accountId, m.folder, m.uid, i),
                   )
                 }
-              >
-                Náhľad
+              >{tr('Náhľad')}
               </Button>
-              <Button size="small" appearance="transparent" icon={<SaveSmallIcon />} disabled={demo} title="Uložiť na disk (nič sa nespustí)" onClick={() => void api?.saveAttachment(m.accountId, m.folder, m.uid, i)}>
-                Uložiť
+              <Button size="small" appearance="transparent" icon={<SaveSmallIcon />} disabled={demo} title={tr('Uložiť na disk (nič sa nespustí)')} onClick={() => void api?.saveAttachment(m.accountId, m.folder, m.uid, i)}>{tr('Uložiť')}
               </Button>
             </span>
         );
-        const word = inl.length === 1 ? 'obrázok' : inl.length < 5 ? 'obrázky' : 'obrázkov';
         return (
           <>
             {real.length > 1 && (
@@ -925,24 +920,21 @@ export function ReadingPane(props: {
                     if (r?.ok && r.data) setSavedAll(r.data);
                     else if (r && !r.ok) setAttErr(r.error);
                   }}
-                >
-                  Uložiť všetky ({real.length})
+                >{tr('Uložiť všetky (')}{real.length})
                 </Button>
                 {savedAll && (
-                  <span className="muted small">
-                    Uložené: {savedAll.count} do {savedAll.dir}{' '}
-                    <button className="link" onClick={() => void api?.openFolder(savedAll.dir)}>
-                      Otvoriť priečinok
+                  <span className="muted small">{tr('Uložené:')}{' '}{savedAll.count}{' '}{tr('do')}{' '}{savedAll.dir}{' '}
+                    <button className="link" onClick={() => void api?.openFolder(savedAll.dir)}>{tr('Otvoriť priečinok')}
                     </button>
                   </span>
                 )}
               </div>
             )}
-            {real.length > 0 && <div className={`attachments ${real.length > 4 ? 'many' : ''}`} aria-label="Prílohy">{real.map(chip)}</div>}
+            {real.length > 0 && <div className={`attachments ${real.length > 4 ? 'many' : ''}`} aria-label={tr('Prílohy')}>{real.map(chip)}</div>}
             {inl.length > 0 && (
               <div className={`inline-imgs ${showInline ? 'open' : ''}`}>
                 <button className="link inline-toggle" onClick={() => setShowInline(!showInline)} aria-expanded={showInline}>
-                  {showInline ? '▾' : '▸'} {inl.length} {word} z textu správy (logo v podpise a pod.) – nie sú to prílohy
+                  {showInline ? '▾' : '▸'} {tr('Obrázky z textu správy: {0} (logo v podpise a pod.) – nie sú to prílohy', inl.length)}
                 </button>
                 {showInline && <div className="inline-list">{inl.map(chip)}</div>}
               </div>
@@ -951,19 +943,18 @@ export function ReadingPane(props: {
         );
       })()}
       {m.html && !showImages && (
-        <div className="images-bar">
-          Vzdialené obrázky sú zablokované kvôli súkromiu. <Button size="small" appearance="transparent" onClick={() => setShowImages(true)}>Zobraziť obrázky</Button>
+        <div className="images-bar">{tr('Vzdialené obrázky sú zablokované kvôli súkromiu.')}{' '}<Button size="small" appearance="transparent" onClick={() => setShowImages(true)}>{tr('Zobraziť obrázky')}</Button>
         </div>
       )}
       {attGuard}
       {attErr && (
         <div className="att-err" role="alert">
-          ⛔ {attErr} <Button size="small" appearance="transparent" onClick={() => setAttErr(null)}>Zavrieť</Button>
+          ⛔ {attErr} <Button size="small" appearance="transparent" onClick={() => setAttErr(null)}>{tr('Zavrieť')}</Button>
         </div>
       )}
       {preview && (
-        <div className="att-preview" onClick={() => setPreview(null)} role="dialog" aria-label={`Náhľad ${preview.name}`}>
-          <div className="att-preview-bar">{preview.name} <span className="muted">– kliknutím zavrieť</span></div>
+        <div className="att-preview" onClick={() => setPreview(null)} role="dialog" aria-label={tr('Náhľad {0}', preview.name)}>
+          <div className="att-preview-bar">{preview.name} <span className="muted">{tr('– kliknutím zavrieť')}</span></div>
           <img src={preview.src} alt={preview.name} />
         </div>
       )}
@@ -1009,8 +1000,7 @@ function Recipients(props: { label: string; value: string }) {
     <div className={`muted read-rcpt ${open && many ? 'open' : ''}`}>
       <span className="read-rcpt-label">{props.label}:</span>{' '}
       {open && many && (
-        <button className="link read-rcpt-more" onClick={() => setOpen(false)}>
-          skryť ({list.length})
+        <button className="link read-rcpt-more" onClick={() => setOpen(false)}>{tr('skryť (')}{list.length})
         </button>
       )}
       <span className="read-rcpt-list">
@@ -1021,8 +1011,8 @@ function Recipients(props: { label: string; value: string }) {
           </span>
         ))}
         {many && !open && (
-          <button className="link read-rcpt-more" onClick={() => setOpen(true)} title="Zobraziť všetkých adresátov">
-            {` a ${rest < 5 ? 'ďalší' : 'ďalších'} ${rest}`}
+          <button className="link read-rcpt-more" onClick={() => setOpen(true)} title={tr('Zobraziť všetkých adresátov')}>
+            {tr(' a ďalší ({0})', rest)}
           </button>
         )}
       </span>
@@ -1045,7 +1035,7 @@ function RepliedBar(props: { m: MessageFull }) {
     };
   }, [m.accountId, m.messageId]);
   const when = (iso: string | null) =>
-    iso ? `${new Date(iso).toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric' })} o ${new Date(iso).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })}` : '';
+    iso ? tr('{0} o {1}', new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'numeric', year: 'numeric' }), new Date(iso).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })) : '';
   const open = (r: ReplyInfo) => void window.mailApi?.messageWindow(m.accountId, r.folder, r.uid);
   const replies = info?.filter((r) => r.kind === 'reply') ?? [];
   const fwds = info?.filter((r) => r.kind === 'forward') ?? [];
@@ -1058,12 +1048,11 @@ function RepliedBar(props: { m: MessageFull }) {
         <div className="replied-bar rep">
           <ReplyTinyIcon />
           <span className="grow">
-            {lastReply ? `Odpovedali ste ${when(lastReply.date)}` : 'Na túto správu ste odpovedali'}
-            {replies.length > 1 ? ` (odpovedí: ${replies.length})` : ''}
+            {lastReply ? tr('Odpovedali ste {0}', when(lastReply.date)) : tr('Na túto správu ste odpovedali')}
+            {replies.length > 1 ? tr(' (odpovedí: {0})', replies.length) : ''}
           </span>
           {lastReply && (
-            <button type="button" className="linklike" onClick={() => open(lastReply)}>
-              Zobraziť odpoveď
+            <button type="button" className="linklike" onClick={() => open(lastReply)}>{tr('Zobraziť odpoveď')}
             </button>
           )}
         </div>
@@ -1072,12 +1061,11 @@ function RepliedBar(props: { m: MessageFull }) {
         <div className="replied-bar fwd">
           <ForwardTinyIcon />
           <span className="grow">
-            {lastFwd ? `Preposlané ${when(lastFwd.date)}${lastFwd.to ? ` · ${lastFwd.to}` : ''}` : 'Táto správa bola preposlaná'}
+            {lastFwd ? tr('Preposlané {0}{1}', when(lastFwd.date), lastFwd.to ? ` · ${lastFwd.to}` : '') : tr('Táto správa bola preposlaná')}
             {fwds.length > 1 ? ` (${fwds.length}×)` : ''}
           </span>
           {lastFwd && (
-            <button type="button" className="linklike" onClick={() => open(lastFwd)}>
-              Zobraziť
+            <button type="button" className="linklike" onClick={() => open(lastFwd)}>{tr('Zobraziť')}
             </button>
           )}
         </div>

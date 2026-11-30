@@ -3,11 +3,12 @@ import { net } from 'electron';
 import type { WeatherData, WeatherPlace } from '../core/api';
 import { UserError } from './mail';
 
+import { tr } from '../core/i18n';
 const cache = new Map<string, { at: number; data: WeatherData }>();
 
 async function getJson(url: string): Promise<unknown> {
   const r = await net.fetch(url, { headers: { Accept: 'application/json' } });
-  if (!r.ok) throw new UserError(`Služba počasia vrátila chybu ${r.status}.`);
+  if (!r.ok) throw new UserError(tr('Služba počasia vrátila chybu {0}.', r.status));
   return r.json();
 }
 
@@ -35,7 +36,7 @@ export async function forecast(lat: number, lon: number): Promise<WeatherData> {
     current?: { temperature_2m: number; apparent_temperature: number; weather_code: number; wind_speed_10m: number; relative_humidity_2m: number; is_day: number; time: string };
     daily?: { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max?: (number | null)[] };
   };
-  if (!j.current || !j.daily) throw new UserError('Služba počasia nevrátila údaje.');
+  if (!j.current || !j.daily) throw new UserError(tr('Služba počasia nevrátila údaje.'));
   const data: WeatherData = {
     current: {
       temp: j.current.temperature_2m,
