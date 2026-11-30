@@ -13,8 +13,6 @@ export {
   Calendar16Regular as CalendarSmallIcon,
   CheckmarkCircle16Regular as TasksSmallIcon,
   Mail24Filled as AppMailIcon,
-  ChevronLeft16Regular as ChevronLeftSmallIcon,
-  ChevronRight16Regular as ChevronRightSmallIcon,
   Flag16Regular as FlagSmallIcon,
   Pin16Regular as PinOutlineSmallIcon,
   Delete16Regular as DeleteSmallIcon,
@@ -63,11 +61,6 @@ export {
   Table24Regular as ExcelIcon,
   SlideLayout24Regular as PowerPointIcon,
   Compose24Regular as ComposeIcon,
-  ArrowReply24Regular as ReplyIcon,
-  ArrowReplyAll24Regular as ReplyAllIcon,
-  ArrowForward24Regular as ForwardIcon,
-  ArrowReply16Filled as ReplyTinyIcon,
-  ArrowForward16Filled as ForwardTinyIcon,
   Delete24Regular as DeleteIcon,
   Archive24Regular as ArchiveIcon,
   FolderArrowRight24Regular as MoveIcon,
@@ -78,7 +71,6 @@ export {
   PanelRight24Regular as PanelIcon,
   Settings24Regular as SettingsIcon,
   Add24Regular as AddIcon,
-  ArrowLeft20Regular as BackIcon,
   ArrowClockwise20Regular as ReloadIcon,
   Open20Regular as OpenOutsideIcon,
   Dismiss12Regular as CloseSmallIcon,
@@ -101,3 +93,30 @@ export {
   TextAlignCenter20Regular as AlignCenterIcon,
   TextAlignRight20Regular as AlignRightIcon,
 } from '@fluentui/react-icons';
+
+// Smerové ikony sa v zrkadlovom rozložení (hebrejčina, arabčina) otočia – trieda rtl-flip, CSS [dir='rtl'] .rtl-flip
+import { createElement } from 'react';
+import type { FluentIcon } from '@fluentui/react-icons';
+import {
+  ChevronLeft16Regular,
+  ChevronRight16Regular,
+  ArrowReply24Regular,
+  ArrowReplyAll24Regular,
+  ArrowForward24Regular,
+  ArrowReply16Filled,
+  ArrowForward16Filled,
+  ArrowLeft20Regular,
+} from '@fluentui/react-icons';
+const flip = (C: FluentIcon): FluentIcon => {
+  const F = ((p: Parameters<FluentIcon>[0]) => createElement(C, { ...p, className: [p.className, 'rtl-flip'].filter(Boolean).join(' ') })) as FluentIcon;
+  F.displayName = C.displayName;
+  return F;
+};
+export const ChevronLeftSmallIcon = flip(ChevronLeft16Regular);
+export const ChevronRightSmallIcon = flip(ChevronRight16Regular);
+export const ReplyIcon = flip(ArrowReply24Regular);
+export const ReplyAllIcon = flip(ArrowReplyAll24Regular);
+export const ForwardIcon = flip(ArrowForward24Regular);
+export const ReplyTinyIcon = flip(ArrowReply16Filled);
+export const ForwardTinyIcon = flip(ArrowForward16Filled);
+export const BackIcon = flip(ArrowLeft20Regular);

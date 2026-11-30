@@ -3,6 +3,7 @@ import { Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, Dia
 import { useEffect, useState } from 'react';
 import type { BackupInfo } from '../../core/api';
 
+import { tr, locale } from '../../core/i18n';
 const OS: Record<string, string> = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' };
 
 export function SettingsTransfer(props: { mode: 'export' | 'import'; onClose: () => void; onStatus: (s: string) => void }) {
@@ -32,7 +33,7 @@ export function SettingsTransfer(props: { mode: 'export' | 'import'; onClose: ()
     setBusy(false);
     if (!r.ok) return setError(r.error);
     if (!r.data) return;
-    props.onStatus(`Nastavenia uložené: ${r.data} (bez hesiel).`);
+    props.onStatus(tr('Nastavenia uložené: {0} (bez hesiel).', r.data));
     props.onClose();
   };
   const doImport = async () => {
@@ -56,53 +57,52 @@ export function SettingsTransfer(props: { mode: 'export' | 'import'; onClose: ()
     <Dialog open onOpenChange={(_, d) => !d.open && !busy && props.onClose()}>
       <DialogSurface style={{ maxWidth: 580 }}>
         <DialogBody>
-          <DialogTitle>{props.mode === 'export' ? 'Exportovať nastavenia' : 'Importovať nastavenia'}</DialogTitle>
+          <DialogTitle>{props.mode === 'export' ? tr('Exportovať nastavenia') : tr('Importovať nastavenia')}</DialogTitle>
           <DialogContent className="dialog-content">
             {props.mode === 'export' ? (
               <>
-                <span>Uloží nastavenia do jedného súboru – na prenos na iný počítač (aj z Windows na Mac a naopak) alebo ako záloha.</span>
-                {box('settings', 'Nastavenia programu (vzhľad, Súhrn, pravý panel, podpisy, pravidlá, kategórie, šablóny…)', true, true)}
-                {box('accounts', 'Kontá (servery a prihlasovacie mená)')}
-                {box('contacts', 'Lokálne kontakty a nedávne adresy')}
-                {box('calendars', 'Lokálne kalendáre a odbery kalendárov')}
-                <MessageBar intent="info"><MessageBarBody>Heslá sa neukladajú – na novom počítači ich zadáš pri prvom pripojení. Súbor obsahuje adresy serverov, preto ho neposielaj cudzím.</MessageBarBody></MessageBar>
+                <span>{tr('Uloží nastavenia do jedného súboru – na prenos na iný počítač (aj z Windows na Mac a naopak) alebo ako záloha.')}</span>
+                {box('settings', tr('Nastavenia programu (vzhľad, Súhrn, pravý panel, podpisy, pravidlá, kategórie, šablóny…)'), true, true)}
+                {box('accounts', tr('Kontá (servery a prihlasovacie mená)'))}
+                {box('contacts', tr('Lokálne kontakty a nedávne adresy'))}
+                {box('calendars', tr('Lokálne kalendáre a odbery kalendárov'))}
+                <MessageBar intent="info"><MessageBarBody>{tr('Heslá sa neukladajú – na novom počítači ich zadáš pri prvom pripojení. Súbor obsahuje adresy serverov, preto ho neposielaj cudzím.')}</MessageBarBody></MessageBar>
               </>
             ) : !info ? (
-              <Spinner size="small" label="Vyber súbor s nastaveniami…" />
+              <Spinner size="small" label={tr('Vyber súbor s nastaveniami…')} />
             ) : (
               <>
                 <span>
-                  <b>{info.file}</b> – z {OS[info.platform] ?? info.platform}, verzia {info.app}, {new Date(info.exported).toLocaleString('sk-SK')}
+                  <b>{info.file}</b>{' '}{tr('– z')}{' '}{OS[info.platform] ?? info.platform}{tr(', verzia')}{' '}{info.app}, {new Date(info.exported).toLocaleString(locale())}
                 </span>
-                {box('settings', 'Nastavenia programu (nahradia súčasné)')}
-                {box('accounts', `Kontá: ${info.has.accounts}${info.accountsExisting ? ` (${info.accountsExisting} už tu je – preskočia sa)` : ''}`, !info.has.accounts)}
-                {box('contacts', `Lokálne kontakty: ${info.has.contacts} (doplnia sa)`, !info.has.contacts)}
-                {box('calendars', `Lokálne kalendáre: ${info.has.calendars} (doplnia sa)`, !info.has.calendars)}
+                {box('settings', tr('Nastavenia programu (nahradia súčasné)'))}
+                {box('accounts', tr('Kontá: {0}{1}', info.has.accounts, info.accountsExisting ? tr(' ({0} už tu je – preskočia sa)', info.accountsExisting) : ''), !info.has.accounts)}
+                {box('contacts', tr('Lokálne kontakty: {0} (doplnia sa)', info.has.contacts), !info.has.contacts)}
+                {box('calendars', tr('Lokálne kalendáre: {0} (doplnia sa)', info.has.calendars), !info.has.calendars)}
                 {info.launchers.length > 0 && parts.settings && (
                   <MessageBar intent={missing.length ? 'warning' : 'info'}>
-                    <MessageBarBody>
-                      Programy v pravom paneli:{' '}
-                      {okL.length ? `prevezmú sa ${okL.map((l) => l.name).join(', ')}. ` : ''}
+                    <MessageBarBody>{tr('Programy v pravom paneli:')}{' '}
+                      {okL.length ? tr('prevezmú sa {0}. ', okL.map((l) => l.name).join(', ')) : ''}
                       {missing.length
-                        ? `Na tomto počítači sa nenašli (vynechajú sa): ${missing.map((l) => l.name).join(', ')}. Pridáš ich znova cez + v pravom paneli.`
+                        ? tr('Na tomto počítači sa nenašli (vynechajú sa): {0}. Pridáš ich znova cez + v pravom paneli.', missing.map((l) => l.name).join(', '))
                         : ''}
-                      {' '}Programy, ktoré tu už máš, ostanú.
+                      {' '}{tr('Programy, ktoré tu už máš, ostanú.')}
                     </MessageBarBody>
                   </MessageBar>
                 )}
-                <span className="muted small">Po importe sa program reštartuje. K pridaným kontám zadáš heslá pri prvom pripojení.</span>
+                <span className="muted small">{tr('Po importe sa program reštartuje. K pridaným kontám zadáš heslá pri prvom pripojení.')}</span>
               </>
             )}
             {error && <MessageBar intent="error"><MessageBarBody>{error}</MessageBarBody></MessageBar>}
           </DialogContent>
           <DialogActions>
-            {props.mode === 'import' && info && <Button style={{ whiteSpace: "nowrap" }} onClick={() => void pick()} disabled={busy}>Iný súbor…</Button>}
-            <Button onClick={props.onClose} disabled={busy}>Zrušiť</Button>
+            {props.mode === 'import' && info && <Button style={{ whiteSpace: "nowrap" }} onClick={() => void pick()} disabled={busy}>{tr('Iný súbor…')}</Button>}
+            <Button onClick={props.onClose} disabled={busy}>{tr('Zrušiť')}</Button>
             {props.mode === 'export' ? (
-              <Button appearance="primary" onClick={() => void doExport()} disabled={busy}>Uložiť súbor…</Button>
+              <Button appearance="primary" onClick={() => void doExport()} disabled={busy}>{tr('Uložiť súbor…')}</Button>
             ) : (
               <Button appearance="primary" onClick={() => void doImport()} disabled={busy || !info || !Object.values(parts).some(Boolean)}>
-                {busy ? 'Importujem…' : 'Importovať'}
+                {busy ? 'Importujem…' : tr('Importovať')}
               </Button>
             )}
           </DialogActions>

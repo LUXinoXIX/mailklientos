@@ -10,6 +10,7 @@ import { RichTextField } from './RichTextField';
 import { applyMeeting, findMeeting, stripMeetingBlock, type MeetingSettings } from '../../core/meeting';
 import { MeetingPicker, type MeetOutlook } from './MeetingPicker';
 
+import { tr, locale } from '../../core/i18n';
 const pad = (n: number) => String(n).padStart(2, '0');
 export const toLocalInput = (iso: string) => {
   const d = new Date(iso);
@@ -18,12 +19,12 @@ export const toLocalInput = (iso: string) => {
 const toDateInput = (iso: string) => toLocalInput(iso).slice(0, 10);
 
 const REPEAT: Array<{ v: string; label: string }> = [
-  { v: '', label: 'Neopakuje sa' },
-  { v: 'FREQ=DAILY', label: 'Každý deň' },
-  { v: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', label: 'Každý pracovný deň' },
-  { v: 'FREQ=WEEKLY', label: 'Každý týždeň' },
-  { v: 'FREQ=MONTHLY', label: 'Každý mesiac' },
-  { v: 'FREQ=YEARLY', label: 'Každý rok' },
+  { v: '', label: tr('Neopakuje sa') },
+  { v: 'FREQ=DAILY', label: tr('Každý deň') },
+  { v: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', label: tr('Každý pracovný deň') },
+  { v: 'FREQ=WEEKLY', label: tr('Každý týždeň') },
+  { v: 'FREQ=MONTHLY', label: tr('Každý mesiac') },
+  { v: 'FREQ=YEARLY', label: tr('Každý rok') },
 ];
 
 /** Asistent plánovania: obsadenosť účastníkov a zasadačiek v deň udalosti (Zimbra). */
@@ -58,10 +59,10 @@ function Scheduler(props: { accountId: string; me: string; emails: string[]; sta
   return (
     <div className="sched">
       <div className="sched-head">
-        <b>Asistent plánovania</b>
-        <span className="muted small">{day.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'numeric' })}, 7:00–19:00</span>
+        <b>{tr('Asistent plánovania')}</b>
+        <span className="muted small">{day.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'numeric' })}, 7:00–19:00</span>
         <span className="grow" />
-        <Button size="small" disabled={!fb} onClick={() => { const t = firstFree(); if (t) props.onPick(new Date(t)); }}>Nájsť voľný čas</Button>
+        <Button size="small" disabled={!fb} onClick={() => { const t = firstFree(); if (t) props.onPick(new Date(t)); }}>{tr('Nájsť voľný čas')}</Button>
       </div>
       {err && <div className="muted small">⚠ {err}</div>}
       {!fb && !err && <Spinner size="extra-tiny" />}
@@ -71,13 +72,13 @@ function Scheduler(props: { accountId: string; me: string; emails: string[]; sta
           <span className="sched-name" title={u.email}>{u.email === props.me ? 'Ja' : u.email}</span>
           <div className="sched-bar">
             {u.slots.filter((x) => x.e > from && x.s < to).map((x, i) => (
-              <span key={i} className={`sched-slot ${x.kind}`} style={{ left: pct(Math.max(x.s, from)), width: `calc(${pct(Math.min(x.e, to))} - ${pct(Math.max(x.s, from))})` }} />
+              <span key={i} className={`sched-slot ${x.kind}`} style={{ insetInlineStart: pct(Math.max(x.s, from)), width: `calc(${pct(Math.min(x.e, to))} - ${pct(Math.max(x.s, from))})` }} />
             ))}
-            {evS >= from && evS < to && <span className="sched-event" style={{ left: pct(evS), width: `calc(${pct(Math.min(evS + len, to))} - ${pct(evS)})` }} />}
+            {evS >= from && evS < to && <span className="sched-event" style={{ insetInlineStart: pct(evS), width: `calc(${pct(Math.min(evS + len, to))} - ${pct(evS)})` }} />}
           </div>
         </div>
       ))}
-      <div className="muted small">Tmavé = obsadený, šrafované = predbežne, fialové = mimo kancelárie.</div>
+      <div className="muted small">{tr('Tmavé = obsadený, šrafované = predbežne, fialové = mimo kancelárie.')}</div>
     </div>
   );
 }
@@ -129,14 +130,14 @@ export function EventDialog(props: {
   ];
 
   async function save() {
-    if (!e.summary.trim()) return setError('Zadaj názov udalosti.');
-    if (Date.parse(e.end) < Date.parse(e.start)) return setError('Koniec je pred začiatkom.');
+    if (!e.summary.trim()) return setError(tr('Zadaj názov udalosti.'));
+    if (Date.parse(e.end) < Date.parse(e.start)) return setError(tr('Koniec je pred začiatkom.'));
     setBusy(true);
     const withMeet = applyMeeting({ ...e, onlineUrl: findMeeting(props.event, meetSettings.jitsiServer)?.url }, meetUrl, meetSettings.jitsiServer);
     // formátovaný popis: odkaz na online stretnutie pridať aj do HTML (čistý text ho už má z applyMeeting)
     if (withMeet.descriptionHtml && withMeet.onlineUrl && !withMeet.descriptionHtml.includes(withMeet.onlineUrl)) {
       const u = withMeet.onlineUrl.replace(/"/g, '%22');
-      withMeet.descriptionHtml += `<p>${withMeet.location ? `${withMeet.location} – ` : ''}pripojiť sa: <a href="${u}">${u}</a></p>`;
+      withMeet.descriptionHtml += tr('<p>{0}pripojiť sa: <a href="{1}">{2}</a></p>', withMeet.location ? `${withMeet.location} – ` : '', u, u);
     }
     const err = await props.onSave({ ...withMeet, attendees: attendees() }, calId, invite);
     setBusy(false);
@@ -147,13 +148,13 @@ export function EventDialog(props: {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 640 }}>
         <DialogBody>
-          <DialogTitle>{isNew ? 'Nová udalosť' : 'Udalosť'}</DialogTitle>
+          <DialogTitle>{isNew ? tr('Nová udalosť') : tr('Udalosť')}</DialogTitle>
           <DialogContent className="dialog-content">
-            <Field label="Názov" required>
-              <Input autoFocus value={e.summary === '(bez názvu)' ? '' : e.summary} onChange={(_, d) => setE({ ...e, summary: d.value })} placeholder="Porada, obed, termín…" />
+            <Field label={tr('Názov')} required>
+              <Input autoFocus value={e.summary === tr('(bez názvu)') ? '' : e.summary} onChange={(_, d) => setE({ ...e, summary: d.value })} placeholder={tr('Porada, obed, termín…')} />
             </Field>
             <div className="grid2">
-              <Field label="Začiatok">
+              <Field label={tr('Začiatok')}>
                 {e.allDay ? (
                   <input type="date" className="date-input" value={toDateInput(e.start)} onChange={(x) => {
                     const s = new Date(`${x.target.value}T00:00`);
@@ -168,7 +169,7 @@ export function EventDialog(props: {
                   }} />
                 )}
               </Field>
-              <Field label="Koniec">
+              <Field label={tr('Koniec')}>
                 {e.allDay ? (
                   <input type="date" className="date-input" value={toDateInput(new Date(Date.parse(e.end) - 86400000).toISOString())} onChange={(x) => {
                     const d = new Date(`${x.target.value}T00:00`);
@@ -184,7 +185,7 @@ export function EventDialog(props: {
             </div>
             <div className="row gap">
               <Checkbox
-                label="Celý deň"
+                label={tr('Celý deň')}
                 checked={e.allDay}
                 onChange={(_, d) => {
                   const s = new Date(e.start);
@@ -197,36 +198,36 @@ export function EventDialog(props: {
                   }
                 }}
               />
-              <Select size="small" value={repeatKnown ? (e.rrule ?? '') : 'custom'} onChange={(_, d) => setE({ ...e, rrule: d.value === 'custom' ? e.rrule : d.value || undefined })} aria-label="Opakovanie">
+              <Select size="small" value={repeatKnown ? (e.rrule ?? '') : 'custom'} onChange={(_, d) => setE({ ...e, rrule: d.value === 'custom' ? e.rrule : d.value || undefined })} aria-label={tr('Opakovanie')}>
                 {REPEAT.map((r) => <option key={r.v} value={r.v}>{r.label}</option>)}
-                {!repeatKnown && <option value="custom">Vlastné opakovanie</option>}
+                {!repeatKnown && <option value="custom">{tr('Vlastné opakovanie')}</option>}
               </Select>
               {writable.length > 1 && (
-                <Select size="small" value={calId} onChange={(_, d) => setCalId(d.value)} aria-label="Kalendár" disabled={!isNew}>
+                <Select size="small" value={calId} onChange={(_, d) => setCalId(d.value)} aria-label={tr('Kalendár')} disabled={!isNew}>
                   {writable.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </Select>
               )}
             </div>
-            <Field label="Miesto">
-              <Input value={e.location ?? ''} onChange={(_, d) => setE({ ...e, location: d.value || undefined })} placeholder="zasadačka, adresa alebo odkaz na Teams" />
+            <Field label={tr('Miesto')}>
+              <Input value={e.location ?? ''} onChange={(_, d) => setE({ ...e, location: d.value || undefined })} placeholder={tr('zasadačka, adresa alebo odkaz na Teams')} />
             </Field>
             <MeetingPicker
               url={meetUrl}
-              title={e.summary === '(bez názvu)' ? '' : e.summary}
+              title={e.summary === tr('(bez názvu)') ? '' : e.summary}
               isNew={isNew}
               settings={meetSettings}
               outlooks={props.meet?.outlooks ?? []}
               onUrl={setMeetUrl}
               onSettings={(s) => props.meet?.onSettings(s)}
             />
-            <Field label="Účastníci" hint="E-maily oddelené čiarkou. Pozvánka príde ako bežná pozvánka (funguje v Outlooku aj Zimbre).">
+            <Field label={tr('Účastníci')} hint={tr('E-maily oddelené čiarkou. Pozvánka príde ako bežná pozvánka (funguje v Outlooku aj Zimbre).')}>
               <Input value={people} onChange={(_, d) => setPeople(d.value)} placeholder="jana@firma.sk, Peter <peter@firma.sk>" />
             </Field>
             {(e.attendees?.length ?? 0) > 0 && (
               <div className="attendees">
                 {e.attendees!.map((a) => (
                   <span key={a.email} className={`att att-${(a.partstat ?? 'NEEDS-ACTION').toLowerCase()}`}>
-                    {a.name || a.email} · {a.partstat === 'ACCEPTED' ? 'prijal(a)' : a.partstat === 'DECLINED' ? 'odmietol(a)' : a.partstat === 'TENTATIVE' ? 'predbežne' : 'bez odpovede'}
+                    {a.name || a.email} · {a.partstat === 'ACCEPTED' ? tr('prijal(a)') : a.partstat === 'DECLINED' ? tr('odmietol(a)') : a.partstat === 'TENTATIVE' ? tr('predbežne') : tr('bez odpovede')}
                   </span>
                 ))}
               </div>
@@ -244,9 +245,9 @@ export function EventDialog(props: {
                         setRoomList([...roomList, { email: r.email, name: r.name, cutype: r.kind === 'Location' ? 'ROOM' : 'RESOURCE', partstat: 'NEEDS-ACTION', role: 'NON-PARTICIPANT' }]);
                         if (r.kind === 'Location' && !e.location) setE({ ...e, location: r.location || r.name });
                       }}
-                      aria-label="Pridať zasadačku alebo zariadenie"
+                      aria-label={tr('Pridať zasadačku alebo zariadenie')}
                     >
-                      <option value="">+ Zasadačka / zariadenie…</option>
+                      <option value="">{tr('+ Zasadačka / zariadenie…')}</option>
                       {rooms.map((r) => (
                         <option key={r.email} value={r.email}>{r.name}{r.capacity ? ` (${r.capacity} miest)` : ''}{r.kind === 'Equipment' ? ' – zariadenie' : ''}</option>
                       ))}
@@ -254,13 +255,13 @@ export function EventDialog(props: {
                     {roomList.map((r) => (
                       <span key={r.email} className="att">
                         {r.name || r.email}{' '}
-                        <button className="cat-x" aria-label="Odobrať" onClick={() => setRoomList(roomList.filter((x) => x.email !== r.email))}>×</button>
+                        <button className="cat-x" aria-label={tr('Odobrať')} onClick={() => setRoomList(roomList.filter((x) => x.email !== r.email))}>×</button>
                       </span>
                     ))}
                   </div>
                 )}
                 {!e.allDay && (attendees().length > 0) && (
-                  <Button size="small" appearance="subtle" onClick={() => setShowSched(!showSched)}>{showSched ? 'Skryť asistenta plánovania' : 'Asistent plánovania (kedy majú všetci čas)'}</Button>
+                  <Button size="small" appearance="subtle" onClick={() => setShowSched(!showSched)}>{showSched ? tr('Skryť asistenta plánovania') : tr('Asistent plánovania (kedy majú všetci čas)')}</Button>
                 )}
                 {showSched && !e.allDay && (
                   <Scheduler
@@ -277,16 +278,16 @@ export function EventDialog(props: {
                 )}
               </>
             )}
-            {people.trim() && <Checkbox label="Poslať účastníkom pozvánku e-mailom" checked={invite} onChange={(_, d) => setInvite(!!d.checked)} />}
-            <Field label="Popis">
+            {people.trim() && <Checkbox label={tr('Poslať účastníkom pozvánku e-mailom')} checked={invite} onChange={(_, d) => setInvite(!!d.checked)} />}
+            <Field label={tr('Popis')}>
               {/* formátovaný popis: ide ako X-ALT-DESC (HTML) a zároveň čistý text do DESCRIPTION – Zimbra aj Outlook ho zobrazia formátovaný */}
               <RichTextField
                 html={e.descriptionHtml ?? (e.description ? e.description.split('\n').map((l) => `<p>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('') : '')}
-                placeholder="Program stretnutia, poznámky…"
+                placeholder={tr('Program stretnutia, poznámky…')}
                 onChange={(html, text) => setE({ ...e, description: text || undefined, descriptionHtml: html || undefined })}
               />
             </Field>
-            {e.rrule && !isNew && <div className="muted small">Zmena opakovanej udalosti sa uloží pre celú sériu.</div>}
+            {e.rrule && !isNew && <div className="muted small">{tr('Zmena opakovanej udalosti sa uloží pre celú sériu.')}</div>}
             {error && <div className="pane-error">⚠ {error}</div>}
           </DialogContent>
           <DialogActions fluid className="dialog-actions">
@@ -296,11 +297,11 @@ export function EventDialog(props: {
                 const err = await props.onDelete!(props.event, true);
                 setBusy(false);
                 if (err) setError(err);
-              }}>Odstrániť</Button>
+              }}>{tr('Odstrániť')}</Button>
             )}
             <div className="grow" />
-            <Button appearance="primary" disabled={busy || !writable.length} onClick={() => void save()}>{busy ? 'Ukladám…' : 'Uložiť'}</Button>
-            <Button onClick={props.onClose}>Zrušiť</Button>
+            <Button appearance="primary" disabled={busy || !writable.length} onClick={() => void save()}>{busy ? tr('Ukladám…') : tr('Uložiť')}</Button>
+            <Button onClick={props.onClose}>{tr('Zrušiť')}</Button>
           </DialogActions>
         </DialogBody>
       </DialogSurface>

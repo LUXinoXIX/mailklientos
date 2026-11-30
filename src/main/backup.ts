@@ -11,6 +11,7 @@ import { loadAccounts } from './accounts';
 import { isUrlScheme, loadSettings, saveSettings } from './settings';
 import { UserError } from './mail';
 
+import { tr } from '../core/i18n';
 export interface BackupParts {
   accounts: boolean;
   contacts: boolean;
@@ -75,9 +76,9 @@ export async function exportBackup(win: BrowserWindow | null, parts: BackupParts
   }
   if (parts.calendars) data.calendars = readJson('calendars.json');
   const opts: Electron.SaveDialogOptions = {
-    title: 'Exportovať nastavenia',
+    title: tr('Exportovať nastavenia'),
     defaultPath: path.join(app.getPath('documents'), `Universum-nastavenia-${new Date().toISOString().slice(0, 10)}.json`),
-    filters: [{ name: 'Nastavenia Universum eMail', extensions: ['json'] }],
+    filters: [{ name: tr('Nastavenia Universum eMail'), extensions: ['json'] }],
   };
   const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
   if (r.canceled || !r.filePath) return null;
@@ -87,9 +88,9 @@ export async function exportBackup(win: BrowserWindow | null, parts: BackupParts
 
 export async function pickBackup(win: BrowserWindow | null): Promise<BackupInfo | null> {
   const opts: Electron.OpenDialogOptions = {
-    title: 'Importovať nastavenia',
+    title: tr('Importovať nastavenia'),
     properties: ['openFile'],
-    filters: [{ name: 'Nastavenia Universum eMail', extensions: ['json'] }],
+    filters: [{ name: tr('Nastavenia Universum eMail'), extensions: ['json'] }],
   };
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
   if (r.canceled || !r.filePaths[0]) return null;
@@ -97,9 +98,9 @@ export async function pickBackup(win: BrowserWindow | null): Promise<BackupInfo 
   try {
     data = JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8')) as BackupFile;
   } catch {
-    throw new UserError('Súbor sa nedá prečítať (nie je to JSON).');
+    throw new UserError(tr('Súbor sa nedá prečítať (nie je to JSON).'));
   }
-  if (data?.format !== 'universum-email-backup' || !data.settings) throw new UserError('Toto nie je súbor s nastaveniami Universum eMail.');
+  if (data?.format !== 'universum-email-backup' || !data.settings) throw new UserError(tr('Toto nie je súbor s nastaveniami Universum eMail.'));
   const token = crypto.randomUUID();
   pending.set(token, data);
   const mine = loadAccounts();
@@ -129,7 +130,7 @@ function mergeLaunchers(local: LauncherItem[] | undefined, imported: LauncherIte
 
 export function applyBackup(token: string, parts: BackupParts & { settings: boolean }): void {
   const data = pending.get(token);
-  if (!data) throw new UserError('Import vypršal – vyber súbor znova.');
+  if (!data) throw new UserError(tr('Import vypršal – vyber súbor znova.'));
   if (parts.settings) {
     const cur = loadSettings();
     const s: AppSettings = { ...structuredClone(data.settings) };

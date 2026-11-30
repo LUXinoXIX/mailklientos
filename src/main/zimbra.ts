@@ -12,6 +12,7 @@ import { getPassword } from './accounts';
 import { log } from './diagnostics';
 import { UserError } from './mail';
 
+import { tr } from '../core/i18n';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
 
@@ -50,7 +51,7 @@ function rawRequest(acc: AccountConfig, url: string, body?: string, headers: Rec
         res.on('end', () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks), headers: res.headers }));
       },
     );
-    req.on('timeout', () => req.destroy(new Error('Server Zimbra neodpovedá.')));
+    req.on('timeout', () => req.destroy(new Error(tr('Server Zimbra neodpovedá.'))));
     req.on('error', reject);
     if (body !== undefined) req.write(body);
     req.end();
@@ -69,14 +70,14 @@ async function soapRaw(acc: AccountConfig, name: string, ns: string, body: J, to
   try {
     json = JSON.parse(r.body.toString('utf8'));
   } catch {
-    throw new UserError(r.status === 404 ? 'Server nie je Zimbra (chýba rozhranie /service/soap).' : `Zimbra vrátila neplatnú odpoveď (${r.status}).`);
+    throw new UserError(r.status === 404 ? tr('Server nie je Zimbra (chýba rozhranie /service/soap).') : tr('Zimbra vrátila neplatnú odpoveď ({0}).', r.status));
   }
   const fault = json?.Body?.Fault;
   if (fault) {
     const code = fault.Detail?.Error?.Code ?? '';
     const text = fault.Reason?.Text ?? code;
     const err = new UserError(
-      /AUTH_FAILED|auth credentials/i.test(`${code} ${text}`) ? 'Zimbra odmietla prihlásenie.' : `Zimbra: ${text}`,
+      /AUTH_FAILED|auth credentials/i.test(`${code} ${text}`) ? tr('Zimbra odmietla prihlásenie.') : `Zimbra: ${text}`,
       /AUTH_FAILED/i.test(code) ? 'Skontroluj heslo konta.' : undefined,
     );
     (err as J).code = code;
@@ -86,14 +87,14 @@ async function soapRaw(acc: AccountConfig, name: string, ns: string, body: J, to
 }
 
 async function session(acc: AccountConfig): Promise<Session> {
-  if (isGmail(acc)) throw new UserError('Konto Gmail nie je Zimbra.');
+  if (isGmail(acc)) throw new UserError(tr('Konto Gmail nie je Zimbra.'));
   const s = sessions.get(acc.id);
   if (s && s.until > Date.now() + 60_000) return s;
   const pass = getPassword(acc.id);
-  if (!pass) throw new UserError('Pre konto chýba heslo.');
+  if (!pass) throw new UserError(tr('Pre konto chýba heslo.'));
   const r = await soapRaw(acc, 'Auth', 'urn:zimbraAccount', { account: { by: 'name', _content: acc.username.includes('@') ? acc.username : acc.email }, password: { _content: pass } });
   const token = r.authToken?.[0]?._content ?? r.authToken?._content ?? r.authToken;
-  if (!token) throw new UserError('Zimbra nevrátila prihlasovací token.');
+  if (!token) throw new UserError(tr('Zimbra nevrátila prihlasovací token.'));
   const life = Number(r.lifetime ?? 12 * 3600_000);
   const ses = { base: baseUrl(acc), token: String(token), until: Date.now() + Math.min(life, 12 * 3600_000) };
   sessions.set(acc.id, ses);
@@ -468,7 +469,7 @@ export async function briefcase(acc: AccountConfig, q = ''): Promise<BriefcaseDo
 export async function downloadDoc(acc: AccountConfig, d: BriefcaseDoc) {
   const s = await session(acc);
   const r = await rawRequest(acc, `${s.base}/service/home/~/?id=${encodeURIComponent(d.id)}&auth=co`, undefined, { Cookie: `ZM_AUTH_TOKEN=${s.token}` });
-  if (r.status >= 400) throw new UserError(`Súbor sa nepodarilo stiahnuť (chyba ${r.status}).`);
+  if (r.status >= 400) throw new UserError(tr('Súbor sa nepodarilo stiahnuť (chyba {0}).', r.status));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mailklient-aktovka-'));
   const file = path.join(dir, d.name.replace(/[\\/:*?"<>|]/g, '_'));
   fs.writeFileSync(file, r.body);

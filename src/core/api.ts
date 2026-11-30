@@ -203,6 +203,10 @@ export interface GoogleGrant {
 }
 
 export interface MailApi {
+  /** jazyk rozhrania tohto okna (z hlavného procesu) */
+  uiLang?: string;
+  /** zmeniť jazyk rozhrania – uloží a reštartuje program */
+  setLanguage(lang: string): Promise<Result<void>>;
   platform: string;
   // kontá
   listAccounts(): Promise<Result<{ accounts: AccountPublic[]; canStoreSecrets: boolean }>>;
@@ -381,8 +385,12 @@ export interface MailApi {
   /** Podpisy klasického Outlooku na tomto počítači (len Windows). */
   outlookSignatures(): Promise<Result<Array<{ name: string; text: string; html?: string }>>>;
   pickProgram(): Promise<Result<{ target: string; name: string } | null>>;
+  /** výber lokálnej stránky .html pre pravý panel → file:// adresa */
+  pickHtmlFile(): Promise<Result<{ url: string; name: string } | null>>;
   runLauncher(item: LauncherItem): Promise<Result<string>>;
   programIcon(target: string): Promise<Result<string | null>>;
+  /** vybrať vlastnú ikonu programu (obrázok alebo .exe/.lnk) → data URL */
+  pickLauncherIcon(): Promise<Result<string | null>>;
   /** Záloha/prenos nastavení (bez hesiel). */
   settingsExport(parts: { accounts: boolean; contacts: boolean; calendars: boolean }): Promise<Result<string | null>>;
   settingsPick(): Promise<Result<BackupInfo | null>>;

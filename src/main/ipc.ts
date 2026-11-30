@@ -2,6 +2,7 @@ import { attachmentRisk } from '../core/attrisk';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { accountPartition, type AccountConfig, type AnyAccount, type ServerConfig } from '../core/account';
 import type { DraftRef, PickedFile, Result, SendInput } from '../core/api';
@@ -37,6 +38,7 @@ import * as weather from './weather';
 import * as google from './google';
 import type { CalEvent, Contact } from '../core/ical';
 
+import { tr, isLang } from '../core/i18n';
 /** Každá odpoveď ide ako { ok, data } alebo { ok:false, error, hint } – žiadne surové výnimky do UI. */
 function handle<A extends unknown[], T>(channel: string, fn: (...args: A) => Promise<T> | T) {
   ipcMain.handle(channel, async (_e, ...args): Promise<Result<T>> => {
@@ -65,7 +67,7 @@ const winOf = () => BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWind
 /** Spustiteľné a maskované prílohy sa z programu neotvárajú (len uložiť) – poistka aj mimo rozhrania. */
 function blockDangerous(filename: string) {
   const r = attachmentRisk(filename);
-  if (r.level === 'blocked') throw new mail.UserError(`Prílohu „${filename}“ program neotvorí: ${r.reasons.join(' ')} Ak ju naozaj potrebuješ, ulož ju a nechaj skontrolovať antivírusom.`);
+  if (r.level === 'blocked') throw new mail.UserError(tr('Prílohu „{0}“ program neotvorí: {1} Ak ju naozaj potrebuješ, ulož ju a nechaj skontrolovať antivírusom.', filename, r.reasons.join(' ')));
 }
 const safeName = (n: string) => n.replace(/[\u202a-\u202e\u2066-\u2069\u200b-\u200f]/g, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 180) || 'priloha';
 
@@ -101,7 +103,7 @@ export function registerIpc() {
     };
     tidy('spojenia', () => mail.closeAllConnections(id));
     tidy('cache', () => cache.removeFolder(id));
-    tidy('kalendáre', () => localcal.forgetAccount(id));
+    tidy(tr('kalendáre'), () => localcal.forgetAccount(id));
     tidy('sledovanie', () => syncWatchers());
     if (acc?.kind === 'm365') await web.clearPartition(accountPartition(id));
     return true as const;
@@ -230,10 +232,10 @@ export function registerIpc() {
   handle('crypto:pick', async (kind: 'pgp' | 'p12' | 'cert') => {
     const w = winOf();
     const filters =
-      kind === 'pgp' ? [{ name: 'Kľúč PGP', extensions: ['asc', 'gpg', 'pgp', 'key', 'txt'] }]
-      : kind === 'p12' ? [{ name: 'Certifikát s kľúčom', extensions: ['p12', 'pfx'] }]
-      : [{ name: 'Certifikát', extensions: ['cer', 'crt', 'pem', 'der'] }];
-    const opts = { title: 'Vyberte súbor', properties: ['openFile'] as Array<'openFile'>, filters };
+      kind === 'pgp' ? [{ name: tr('Kľúč PGP'), extensions: ['asc', 'gpg', 'pgp', 'key', 'txt'] }]
+      : kind === 'p12' ? [{ name: tr('Certifikát s kľúčom'), extensions: ['p12', 'pfx'] }]
+      : [{ name: tr('Certifikát'), extensions: ['cer', 'crt', 'pem', 'der'] }];
+    const opts = { title: tr('Vyberte súbor'), properties: ['openFile'] as Array<'openFile'>, filters };
     const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
     return r.canceled ? '' : r.filePaths[0] ?? '';
   });
@@ -243,13 +245,13 @@ export function registerIpc() {
     try {
       return cstore.smimeImportP12(fs.readFileSync(file), pass);
     } catch (e) {
-      throw new mail.UserError(/password|MAC|Invalid/i.test(String((e as Error).message)) ? 'Nesprávne heslo k súboru .p12.' : (e as Error).message);
+      throw new mail.UserError(/password|MAC|Invalid/i.test(String((e as Error).message)) ? tr('Nesprávne heslo k súboru .p12.') : (e as Error).message);
     }
   });
   handle('crypto:certImportFile', (file: string) => cstore.smimeImportCert(fs.readFileSync(file)));
   handle('crypto:pgpExport', async (fp: string) => {
     const w = winOf();
-    const opts = { title: 'Uložiť verejný kľúč', defaultPath: path.join(os.homedir(), 'Documents', `verejny-kluc-${fp.slice(-8)}.asc`) };
+    const opts = { title: tr('Uložiť verejný kľúč'), defaultPath: path.join(os.homedir(), 'Documents', `verejny-kluc-${fp.slice(-8)}.asc`) };
     const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
     if (r.canceled || !r.filePath) return '';
     fs.writeFileSync(r.filePath, cstore.pgpExportPublic(fp), 'utf8');
@@ -310,7 +312,7 @@ export function registerIpc() {
     return true as const;
   });
   handle('web:openOffice', async (url: string) => {
-    if (!/^https:\/\//i.test(url)) throw new mail.UserError('Neplatná adresa dokumentu.');
+    if (!/^https:\/\//i.test(url)) throw new mail.UserError(tr('Neplatná adresa dokumentu.'));
     const app = /\.xlsx?(\b|$)|excel|:x:/i.test(url) ? 'ms-excel' : /\.pptx?(\b|$)|powerpoint|:p:/i.test(url) ? 'ms-powerpoint' : 'ms-word';
     await shell.openExternal(`${app}:ofe|u|${url}`);
     return true as const;
@@ -351,13 +353,13 @@ export function registerIpc() {
     const file = path.join(dir, safeName(a.filename));
     fs.writeFileSync(file, a.content);
     const err = await shell.openPath(file);
-    if (err) throw new mail.UserError(`Prílohu sa nepodarilo otvoriť: ${err}`);
+    if (err) throw new mail.UserError(tr('Prílohu sa nepodarilo otvoriť: {0}', err));
     return true as const;
   });
   handle('mail:attachment-save', async (id: string, folder: string, uid: number, index: number) => {
     const a = await mail.getAttachment(store.getImap(id), folder, uid, index);
     const w = winOf();
-    const opts = { title: 'Uložiť prílohu', defaultPath: path.join(os.homedir(), 'Downloads', safeName(a.filename)) };
+    const opts = { title: tr('Uložiť prílohu'), defaultPath: path.join(os.homedir(), 'Downloads', safeName(a.filename)) };
     const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
     if (r.canceled || !r.filePath) return null;
     fs.writeFileSync(r.filePath, a.content);
@@ -366,7 +368,7 @@ export function registerIpc() {
   // Uložiť všetky prílohy správy do zvoleného priečinka (rovnaké názvy → „názov (2).ext“)
   handle('mail:attachments-save-all', async (id: string, folder: string, uid: number, indexes: number[]) => {
     const w = winOf();
-    const opts: Electron.OpenDialogOptions = { title: 'Uložiť všetky prílohy do priečinka', defaultPath: path.join(os.homedir(), 'Downloads'), properties: ['openDirectory', 'createDirectory'] };
+    const opts: Electron.OpenDialogOptions = { title: tr('Uložiť všetky prílohy do priečinka'), defaultPath: path.join(os.homedir(), 'Downloads'), properties: ['openDirectory', 'createDirectory'] };
     const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
     if (r.canceled || !r.filePaths[0]) return null;
     const dir = r.filePaths[0];
@@ -387,7 +389,7 @@ export function registerIpc() {
   handle('files:openFolder', (dir: string) => shell.openPath(dir));
   handle('files:pick', async (): Promise<PickedFile[]> => {
     const w = winOf();
-    const opts: Electron.OpenDialogOptions = { title: 'Priložiť súbory', properties: ['openFile', 'multiSelections'] };
+    const opts: Electron.OpenDialogOptions = { title: tr('Priložiť súbory'), properties: ['openFile', 'multiSelections'] };
     const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
     if (r.canceled) return [];
     return r.filePaths.map((p) => ({ path: p, filename: path.basename(p), size: fs.statSync(p).size }));
@@ -404,8 +406,29 @@ export function registerIpc() {
   });
   handle('signatures:outlook', () => settings.outlookSignatures());
   handle('launcher:pick', () => settings.pickProgram(winOf()));
+  handle('app:setLanguage', async (l: string) => {
+    if (!isLang(l)) throw new mail.UserError('?');
+    settings.saveSettings({ ...settings.loadSettings(), language: l });
+    setTimeout(() => {
+      app.relaunch();
+      app.exit(0);
+    }, 150);
+  });
+  handle('web:pickHtml', async () => {
+    const opts: Electron.OpenDialogOptions = {
+      title: tr('Vyber lokálnu stránku'),
+      properties: ['openFile'],
+      filters: [{ name: tr('Stránky HTML'), extensions: ['html', 'htm', 'xhtml'] }, { name: tr('Ďalšie (PDF, SVG, text)'), extensions: ['pdf', 'svg', 'txt'] }],
+    };
+    const w = winOf();
+    const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
+    const f = r.canceled ? undefined : r.filePaths[0];
+    if (!f) return null;
+    return { url: pathToFileURL(f).toString(), name: path.basename(f).replace(/\.[^.]+$/, '') };
+  });
   handle('launcher:run', (l: LauncherItem) => settings.runLauncher(l));
   handle('launcher:icon', (target: string) => settings.programIcon(target));
+  handle('launcher:pickIcon', () => settings.pickLauncherIcon(winOf()));
   handle('lock:status', () => applock.status());
   handle('lock:now', () => applock.lockNow());
   handle('lock:unlock', (s: string) => applock.unlock(s));

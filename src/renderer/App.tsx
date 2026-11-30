@@ -44,6 +44,7 @@ import { DEMO_ID, demoAccount, demoFolders, demoMessages } from './mock';
 const ALL_MODULES = '__all__';
 import { accountColor, getTheme, themeById, themeVars, type ThemeKey } from './theme';
 
+import { tr, locale, isRtl } from '../core/i18n';
 declare global {
   interface Window {
     mailApi?: MailApi;
@@ -224,15 +225,15 @@ export function App() {
         tickTimer = window.setTimeout(() => setMailTick((t) => t + 1), 800);
       } else if (ev.type === 'outbox-sent') {
         setUndo((u) => (u?.id === ev.id ? null : u));
-        setStatus(ev.savedToSent ? `Odoslané: ${ev.subject} (uložené do Odoslaných).` : `Odoslané: ${ev.subject}.`);
+        setStatus(ev.savedToSent ? tr('Odoslané: {0} (uložené do Odoslaných).', ev.subject) : tr('Odoslané: {0}.', ev.subject));
         setOutboxTick((t) => t + 1);
       } else if (ev.type === 'outbox-failed') {
         setUndo((u) => (u?.id === ev.id ? null : u));
-        setStatus(`Správu „${ev.subject}“ sa nepodarilo odoslať: ${ev.error} Skúsim znova o 5 minút.`);
+        setStatus(tr('Správu „{0}“ sa nepodarilo odoslať: {1} Skúsim znova o 5 minút.', ev.subject, ev.error));
         setOutboxTick((t) => t + 1);
       } else if (ev.type === 'update') {
-        if (ev.state === 'ready') setUpdateReady(ev.version || 'nová verzia');
-        else if (ev.state === 'downloading') setStatus('Sťahujem novú verziu programu Universum eMail na pozadí…');
+        if (ev.state === 'ready') setUpdateReady(ev.version || tr('nová verzia'));
+        else if (ev.state === 'downloading') setStatus(tr('Sťahujem novú verziu programu Universum eMail na pozadí…'));
       } else if (ev.type === 'followup') {
         setFollowupEv(ev);
       } else if (ev.type === 'progress') {
@@ -243,7 +244,7 @@ export function App() {
         // odoslané zo samostatného okna (to sa hneď zavrie) → „Odosiela sa… Späť“ v hlavnom okne
         if (POP_COMPOSE || POP_VIEW) return;
         if (ev.item.kind === 'undo') setUndo((u) => (u?.id === ev.item.id ? u : ev.item));
-        else setStatus(`Správa „${ev.item.subject || '(bez predmetu)'}“ sa odošle ${new Date(ev.item.sendAt).toLocaleString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}.`);
+        else setStatus(tr('Správa „{0}“ sa odošle {1}.', ev.item.subject || tr('(bez predmetu)'), new Date(ev.item.sendAt).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })));
       } else if (ev.type === 'contacts-changed') {
         setRecentTick((t) => t + 1);
       } else if (ev.type === 'open-message') {
@@ -331,7 +332,7 @@ export function App() {
     saveSettings({ ...settings, summary: { ...(settings.summary ?? {}), enabled: on } });
     if (on) setActiveId(SUMMARY);
     else if (activeId === SUMMARY) setActiveId(localStorage.getItem('lastAccount') ?? '');
-    setStatus(on ? 'Súhrn je zapnutý.' : 'Súhrn je vypnutý. Zapneš ho v karte Zobrazenie alebo v ozubenom kolieske.');
+    setStatus(on ? tr('Súhrn je zapnutý.') : tr('Súhrn je vypnutý. Zapneš ho v karte Zobrazenie alebo v ozubenom kolieske.'));
   };
   const summaryOn = summaryEnabled && activeId === SUMMARY && !POP_COMPOSE && !POP_VIEW;
   useEffect(() => {
@@ -457,7 +458,7 @@ export function App() {
       const all = results.flatMap((r, i) => (r.ok ? r.data : cached[i]?.ok ? cached[i].data : [])).sort(byDate);
       setMessages(all);
       const offline = errors.length && all.length;
-      setListState({ loading: false, error: errors.length ? (offline ? `Offline – zobrazené uložené správy. ${errors.join(' · ')}` : errors.join(' · ')) : undefined });
+      setListState({ loading: false, error: errors.length ? (offline ? tr('Offline – zobrazené uložené správy. {0}', errors.join(' · ')) : errors.join(' · ')) : undefined });
     })();
     return () => {
       cancelled = true;
@@ -467,11 +468,11 @@ export function App() {
   /** Odoslať a prijať: všetky kontá, neodoslané správy znova. */
   async function sendReceive() {
     if (!api) return;
-    setStatus('Odosielam a prijímam…');
+    setStatus(tr('Odosielam a prijímam…'));
     const r = await api.sendReceive();
     setRefreshKey((x) => x + 1);
     setMailTick((t) => t + 1);
-    setStatus(r.ok ? (r.data.retried ? `Prijaté; znova odosielam ${r.data.retried} neodoslan${r.data.retried === 1 ? 'ú správu' : 'é správy'}.` : 'Pošta skontrolovaná na všetkých kontách.') : r.error);
+    setStatus(r.ok ? (r.data.retried ? tr('Prijaté; znova odosielam neodoslané správy: {0}.', r.data.retried) : tr('Pošta skontrolovaná na všetkých kontách.')) : r.error);
   }
 
   function loadMore() {
@@ -622,8 +623,7 @@ export function App() {
       if (op === 'seen' || op === 'unseen') setMailTick((t) => t + 1);
     }
     const n = msgs.length;
-    const word = n === 1 ? 'správa' : n < 5 ? 'správy' : 'správ';
-    setStatus(err || (op === 'delete' ? `Odstránené: ${n} ${word}.` : op === 'archive' ? `Archivované: ${n} ${word}.` : typeof op === 'object' && 'move' in op ? `Presunuté: ${n} ${word}.` : ''));
+    setStatus(err || (op === 'delete' ? tr('Odstránené správy: {0}.', n) : op === 'archive' ? tr('Archivované správy: {0}.', n) : typeof op === 'object' && 'move' in op ? tr('Presunuté správy: {0}.', n) : ''));
   }
 
   function messageMenu(msgs: MessageSummary[], x: number, y: number) {
@@ -645,33 +645,33 @@ export function App() {
       const r = await api.snooze(one.accountId, one.folder, one.uid, one.messageId ?? '', one.subject, until.toISOString());
       if (!r.ok) return setStatus(r.error);
       removeFromList(one);
-      setStatus(`Správa odložená do ${until.toLocaleString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}.`);
+      setStatus(tr('Správa odložená do {0}.', until.toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })));
     };
     const items: CtxItem[] = [];
     if (one) {
       items.push(
-        { label: 'Otvoriť v novom okne', onClick: () => openFull(one, (settings.openMode ?? 'window') !== 'window') },
-        { label: 'Otvoriť na karte', onClick: () => openFull(one, (settings.openMode ?? 'window') === 'window') },
+        { label: tr('Otvoriť v novom okne'), onClick: () => openFull(one, (settings.openMode ?? 'window') !== 'window') },
+        { label: tr('Otvoriť na karte'), onClick: () => openFull(one, (settings.openMode ?? 'window') === 'window') },
         { divider: true },
-        { label: 'Odpovedať', hint: 'Ctrl+R', onClick: () => void api?.replyWindow(one.accountId, one.folder, one.uid, 'reply') },
-        { label: 'Odpovedať všetkým', hint: 'Ctrl+Shift+R', onClick: () => void api?.replyWindow(one.accountId, one.folder, one.uid, 'replyAll') },
+        { label: tr('Odpovedať'), hint: tr('Ctrl+R'), onClick: () => void api?.replyWindow(one.accountId, one.folder, one.uid, 'reply') },
+        { label: tr('Odpovedať všetkým'), hint: tr('Ctrl+Shift+R'), onClick: () => void api?.replyWindow(one.accountId, one.folder, one.uid, 'replyAll') },
         {
-          label: 'Poslať ďalej',
+          label: tr('Poslať ďalej'),
           sub: [
-            { label: 'Poslať ďalej', hint: 'Ctrl+F', onClick: () => void api?.replyWindow(one.accountId, one.folder, one.uid, 'forward') },
-            { label: 'Poslať ďalej ako prílohu…', onClick: () => void api?.replyWindow(one.accountId, one.folder, one.uid, 'forwardAttach') },
-            { label: 'Poslať ďalej ako originál…', onClick: () => setRedirect(one) },
+            { label: tr('Poslať ďalej'), hint: tr('Ctrl+F'), onClick: () => void api?.replyWindow(one.accountId, one.folder, one.uid, 'forward') },
+            { label: tr('Poslať ďalej ako prílohu…'), onClick: () => void api?.replyWindow(one.accountId, one.folder, one.uid, 'forwardAttach') },
+            { label: tr('Poslať ďalej ako originál…'), onClick: () => setRedirect(one) },
           ],
         },
         { divider: true },
       );
-    } else items.push({ label: `Označených správ: ${msgs.length}`, disabled: true }, { divider: true });
+    } else items.push({ label: tr('Označených správ: {0}', msgs.length), disabled: true }, { divider: true });
     items.push(
-      { label: anyUnread ? 'Označiť ako prečítané' : 'Označiť ako neprečítané', hint: anyUnread ? 'Ctrl+Q' : 'Ctrl+U', onClick: () => void bulk(msgs, anyUnread ? 'seen' : 'unseen') },
-      { label: anyFlag ? 'Zrušiť vlajku' : 'Vlajka', hint: 'Insert', onClick: () => void bulk(msgs, anyFlag ? 'unflag' : 'flag') },
-      { label: allPinned ? 'Odopnúť' : 'Pripnúť navrch', onClick: () => void bulk(msgs, allPinned ? 'unpin' : 'pin') },
+      { label: anyUnread ? tr('Označiť ako prečítané') : tr('Označiť ako neprečítané'), hint: anyUnread ? 'Ctrl+Q' : 'Ctrl+U', onClick: () => void bulk(msgs, anyUnread ? 'seen' : 'unseen') },
+      { label: anyFlag ? tr('Zrušiť vlajku') : 'Vlajka', hint: 'Insert', onClick: () => void bulk(msgs, anyFlag ? 'unflag' : 'flag') },
+      { label: allPinned ? tr('Odopnúť') : tr('Pripnúť navrch'), onClick: () => void bulk(msgs, allPinned ? 'unpin' : 'pin') },
       {
-        label: 'Kategória',
+        label: tr('Kategória'),
         sub: categoriesOf(settings).map((c) => {
           const on = msgs.every((m) => m.keywords?.includes(c.id));
           return { label: `${on ? '✓ ' : ''}${c.name}`, onClick: () => void bulk(msgs, { cat: c.id, on: !on }) };
@@ -680,37 +680,37 @@ export function App() {
     );
     if (one) {
       items.push({
-        label: 'Odložiť',
+        label: tr('Odložiť'),
         sub: [
-          { label: 'Dnes o 17:00', onClick: () => void snoozeOne(later(17)), disabled: new Date().getHours() >= 17 },
-          { label: 'Zajtra o 8:00', onClick: () => void snoozeOne(later(8, 1)) },
-          { label: 'O týždeň', onClick: () => void snoozeOne(later(8, 7)) },
+          { label: tr('Dnes o 17:00'), onClick: () => void snoozeOne(later(17)), disabled: new Date().getHours() >= 17 },
+          { label: tr('Zajtra o 8:00'), onClick: () => void snoozeOne(later(8, 1)) },
+          { label: tr('O týždeň'), onClick: () => void snoozeOne(later(8, 7)) },
         ],
       });
     }
     items.push(
       { divider: true },
       {
-        label: 'Presunúť do',
+        label: tr('Presunúť do'),
         disabled: accs.size !== 1,
         sub: fl.filter((f) => !msgs.every((m) => m.folder === f.path)).map((f) => ({ label: `${'\u2003'.repeat(f.depth)}${f.name}`, onClick: () => void bulk(msgs, { move: f.path }) })),
       },
-      { label: 'Archivovať', onClick: () => void bulk(msgs, 'archive') },
-      { label: 'Odstrániť', hint: 'Delete', onClick: () => void bulk(msgs, 'delete') },
+      { label: tr('Archivovať'), onClick: () => void bulk(msgs, 'archive') },
+      { label: tr('Odstrániť'), hint: 'Delete', onClick: () => void bulk(msgs, 'delete') },
     );
     if (one) {
       items.push(
         { divider: true },
-        { label: 'Tlačiť…', hint: 'Ctrl+P', onClick: () => void api?.printMessage(one.accountId, one.folder, one.uid, false) },
-        { label: 'Uložiť ako PDF…', onClick: () => void api?.printMessage(one.accountId, one.folder, one.uid, true) },
-        { label: 'Uložiť ako .eml…', onClick: () => void api?.exportEml(one.accountId, one.folder, one.uid, one.subject).then((r) => setStatus(r.ok ? (r.data ? `Uložené: ${r.data}` : '') : r.error)) },
+        { label: tr('Tlačiť…'), hint: tr('Ctrl+P'), onClick: () => void api?.printMessage(one.accountId, one.folder, one.uid, false) },
+        { label: tr('Uložiť ako PDF…'), onClick: () => void api?.printMessage(one.accountId, one.folder, one.uid, true) },
+        { label: tr('Uložiť ako .eml…'), onClick: () => void api?.exportEml(one.accountId, one.folder, one.uid, one.subject).then((r) => setStatus(r.ok ? (r.data ? tr('Uložené: {0}', r.data) : '') : r.error)) },
       );
       if (zimbraOk[one.accountId]) {
         items.push({
-          label: `Blokovať ${one.fromAddress}`,
+          label: tr('Blokovať {0}', one.fromAddress),
           onClick: () => {
-            if (!window.confirm(`Blokovať odosielateľa ${one.fromAddress}? Ďalšie správy od neho Zimbra presunie do nevyžiadanej pošty.`)) return;
-            void api?.zimbraBlock(one.accountId, one.fromAddress).then((r) => setStatus(r.ok ? `Odosielateľ ${one.fromAddress} blokovaný.` : r.error));
+            if (!window.confirm(tr('Blokovať odosielateľa {0}? Ďalšie správy od neho Zimbra presunie do nevyžiadanej pošty.', one.fromAddress))) return;
+            void api?.zimbraBlock(one.accountId, one.fromAddress).then((r) => setStatus(r.ok ? tr('Odosielateľ {0} blokovaný.', one.fromAddress) : r.error));
           },
         });
       }
@@ -728,57 +728,57 @@ export function App() {
     };
     showCtx(x, y, [
       {
-        label: 'Nový podpriečinok…',
+        label: tr('Nový podpriečinok…'),
         onClick: () =>
           setAsk({
-            title: `Nový priečinok v „${f.name}“`,
+            title: tr('Nový priečinok v „{0}“', f.name),
             value: '',
-            ok: (v) => void api.folderOp(accountId, 'create', f.path, v).then((r) => done(r.ok ? `Priečinok „${v}“ vytvorený.` : r.error)),
+            ok: (v) => void api.folderOp(accountId, 'create', f.path, v).then((r) => done(r.ok ? tr('Priečinok „{0}“ vytvorený.', v) : r.error)),
           }),
       },
       {
-        label: 'Premenovať…',
+        label: tr('Premenovať…'),
         disabled: special,
         onClick: () =>
           setAsk({
-            title: `Premenovať priečinok „${f.name}“`,
+            title: tr('Premenovať priečinok „{0}“', f.name),
             value: f.name,
             ok: (v) =>
               void api.folderOp(accountId, 'rename', f.path, v).then((r) => {
-                done(r.ok ? `Priečinok premenovaný na „${v}“.` : r.error);
+                done(r.ok ? tr('Priečinok premenovaný na „{0}“.', v) : r.error);
                 if (r.ok && selection.accountId === accountId && selection.folder === f.path) setSelection({ accountId, folder: r.data });
               }),
           }),
       },
       { divider: true },
-      { label: 'Označiť všetko ako prečítané', onClick: () => void api.folderOp(accountId, 'markRead', f.path).then((r) => (r.ok ? (setMailTick((t) => t + 1), done('Všetky správy v priečinku sú prečítané.')) : setStatus(r.error))) },
+      { label: tr('Označiť všetko ako prečítané'), onClick: () => void api.folderOp(accountId, 'markRead', f.path).then((r) => (r.ok ? (setMailTick((t) => t + 1), done(tr('Všetky správy v priečinku sú prečítané.'))) : setStatus(r.error))) },
       {
-        label: 'Vyprázdniť priečinok…',
+        label: tr('Vyprázdniť priečinok…'),
         disabled: !trashLike,
         onClick: () => {
-          if (!window.confirm(`Natrvalo odstrániť všetky správy v priečinku „${f.name}“? Toto sa nedá vrátiť.`)) return;
-          void api.folderOp(accountId, 'empty', f.path).then((r) => (r.ok ? (setMailTick((t) => t + 1), done(`Priečinok „${f.name}“ vyprázdnený.`)) : setStatus(r.error)));
+          if (!window.confirm(tr('Natrvalo odstrániť všetky správy v priečinku „{0}“? Toto sa nedá vrátiť.', f.name))) return;
+          void api.folderOp(accountId, 'empty', f.path).then((r) => (r.ok ? (setMailTick((t) => t + 1), done(tr('Priečinok „{0}“ vyprázdnený.', f.name))) : setStatus(r.error)));
         },
       },
       {
-        label: 'Odstrániť priečinok…',
+        label: tr('Odstrániť priečinok…'),
         disabled: special || f.path.toUpperCase() === 'INBOX',
         onClick: () => {
-          if (!window.confirm(`Odstrániť priečinok „${f.name}“ aj so všetkými správami na serveri?`)) return;
+          if (!window.confirm(tr('Odstrániť priečinok „{0}“ aj so všetkými správami na serveri?', f.name))) return;
           void api.folderOp(accountId, 'delete', f.path).then((r) => {
-            done(r.ok ? `Priečinok „${f.name}“ odstránený.` : r.error);
+            done(r.ok ? tr('Priečinok „{0}“ odstránený.', f.name) : r.error);
             if (r.ok && selection.folder === f.path) setSelection({ accountId, folder: 'INBOX' });
           });
         },
       },
       { divider: true },
-      { label: 'Obnoviť', onClick: () => setRefreshKey((k) => k + 1) },
+      { label: tr('Obnoviť'), onClick: () => setRefreshKey((k) => k + 1) },
     ]);
   }
 
   const guardDemo = (m: MessageSummary) => {
     if (m.accountId === DEMO_ID) {
-      setStatus('V ukážkovom režime sa správy nemenia. Pridaj konto (+ v páse kont).');
+      setStatus(tr('V ukážkovom režime sa správy nemenia. Pridaj konto (+ v páse kont).'));
       return true;
     }
     return false;
@@ -790,7 +790,7 @@ export function App() {
     const r = await api.deleteMessages(m.accountId, m.folder, [m.uid]);
     if (!r.ok) return setStatus(r.error);
     removeFromList(m);
-    setStatus(r.data.movedTo ? 'Správa presunutá do Odstránených.' : 'Správa natrvalo odstránená.');
+    setStatus(r.data.movedTo ? tr('Správa presunutá do Odstránených.') : tr('Správa natrvalo odstránená.'));
   }
   async function archive() {
     if (multiSel.length > 1) return bulk(multiSel, 'archive');
@@ -799,7 +799,7 @@ export function App() {
     const r = await api.archiveMessages(m.accountId, m.folder, [m.uid]);
     if (!r.ok) return setStatus(r.error);
     removeFromList(m);
-    setStatus(`Správa archivovaná (${r.data.movedTo}).`);
+    setStatus(tr('Správa archivovaná ({0}).', r.data.movedTo));
   }
   async function move(dest: string) {
     if (multiSel.length > 1) return bulk(multiSel, { move: dest });
@@ -808,7 +808,7 @@ export function App() {
     const r = await api.moveMessages(m.accountId, m.folder, [m.uid], dest);
     if (!r.ok) return setStatus(r.error);
     removeFromList(m);
-    setStatus('Správa presunutá.');
+    setStatus(tr('Správa presunutá.'));
   }
   async function toggleSeen() {
     // viac správ: ak je niektorá neprečítaná, všetky označiť ako prečítané, inak ako neprečítané
@@ -855,7 +855,7 @@ export function App() {
     const r = await api.snooze(m.accountId, m.folder, m.uid, mf?.messageId ?? m.messageId ?? '', m.subject, until.toISOString());
     if (!r.ok) return setStatus(r.error);
     removeFromList(m);
-    setStatus(`Správa odložená do ${until.toLocaleString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} (priečinok Odložené).`);
+    setStatus(tr('Správa odložená do {0} (priečinok Odložené).', until.toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })));
   }
   async function runQuickStep(q: QuickStep) {
     const m = current;
@@ -864,7 +864,7 @@ export function App() {
     if (!r.ok) return setStatus(r.error);
     if (q.actions.some((a) => ['move', 'archive', 'delete'].includes(a.type))) removeFromList(m);
     else setMailTick((t) => t + 1);
-    setStatus(`Rýchly krok „${q.name}“ vykonaný.`);
+    setStatus(tr('Rýchly krok „{0}“ vykonaný.', q.name));
   }
   async function dropMessages(dest: string, d: { accountId: string; folder: string; uids: number[] }) {
     if (!api || d.accountId === DEMO_ID) return;
@@ -875,7 +875,7 @@ export function App() {
       setCurrent(undefined);
       setFull({ loading: false });
     }
-    setStatus(d.uids.length > 1 ? `Presunuté: ${d.uids.length} ${d.uids.length < 5 ? 'správy' : 'správ'}.` : 'Správa presunutá.');
+    setStatus(d.uids.length > 1 ? tr('Presunuté správy: {0}.', d.uids.length) : tr('Správa presunutá.'));
   }
   function saveCurrentSearch() {
     const q = search.trim();
@@ -883,7 +883,7 @@ export function App() {
     const fl = SEARCH_FIELDS.find((x) => x.id === searchField);
     const s2: SavedSearch = { id: Math.random().toString(36).slice(2, 10), name: searchField === 'all' ? q : `${q} (${fl?.label.toLowerCase()})`, query: q, accountId: selection.accountId === ALL ? undefined : selection.accountId, field: searchField };
     saveSettings({ ...settings, savedSearches: [...(settings.savedSearches ?? []), s2] });
-    setStatus(`Hľadanie „${q}“ uložené medzi priečinky.`);
+    setStatus(tr('Hľadanie „{0}“ uložené medzi priečinky.', q));
   }
 
   // konverzácia otvorenej správy (z cache naprieč priečinkami, napr. aj Odoslané)
@@ -915,7 +915,7 @@ export function App() {
         subject: i.subject,
         html: i.html ?? `<p>${i.text}</p>`,
         draft: i.draft,
-        files: (i.attachments ?? []).map((a) => ({ path: a.path, filename: a.filename ?? a.path.split(/[\\/]/).pop() ?? 'príloha', size: 0 })),
+        files: (i.attachments ?? []).map((a) => ({ path: a.path, filename: a.filename ?? a.path.split(/[\\/]/).pop() ?? tr('príloha'), size: 0 })),
         importance: i.priority === 'high',
         receipt: i.readReceipt,
         fromEmail: i.from?.email,
@@ -935,14 +935,14 @@ export function App() {
     setUndo(null);
     if (r.ok && r.data) {
       reopenFromOutbox(r.data);
-      setStatus('Odoslanie zrušené, správa je znova otvorená.');
-    } else setStatus('Správa už bola odoslaná.');
+      setStatus(tr('Odoslanie zrušené, správa je znova otvorená.'));
+    } else setStatus(tr('Správa už bola odoslaná.'));
   }
   async function cancelScheduled(it: OutboxItem, edit: boolean) {
     if (!api) return;
     const r = await api.outboxCancel(it.id);
     if (r.ok && r.data && edit) reopenFromOutbox(r.data);
-    setStatus(edit ? 'Naplánovaná správa otvorená na úpravu.' : 'Naplánované odoslanie zrušené (koncept ostal v Konceptoch).');
+    setStatus(edit ? tr('Naplánovaná správa otvorená na úpravu.') : tr('Naplánované odoslanie zrušené (koncept ostal v Konceptoch).'));
   }
   useEffect(() => {
     if (!undo) return;
@@ -953,12 +953,12 @@ export function App() {
   /** Koncept z priečinka Koncepty na úpravu (s prílohami). */
   async function editDraft(m: MessageSummary) {
     if (!api) return;
-    setStatus('Otváram koncept…');
+    setStatus(tr('Otváram koncept…'));
     const r = await api.openDraft(m.accountId, m.folder, m.uid);
     if (!r.ok) return setStatus(r.error);
     const d = r.data.msg;
     setCompose({
-      init: { kind: 'new', accountId: m.accountId, to: d.to, cc: d.cc, subject: d.subject === '(bez predmetu)' ? '' : d.subject, html: d.html ?? `<p>${d.text}</p>`, draft: { folder: m.folder, uid: m.uid }, files: r.data.files },
+      init: { kind: 'new', accountId: m.accountId, to: d.to, cc: d.cc, subject: d.subject === tr('(bez predmetu)') ? '' : d.subject, html: d.html ?? `<p>${d.text}</p>`, draft: { folder: m.folder, uid: m.uid }, files: r.data.files },
       key: Date.now(),
     });
     setRibbonTab('message');
@@ -980,7 +980,7 @@ export function App() {
   function saveTemplate(t: { name: string; subject: string; html: string }) {
     const tpl = { id: Math.random().toString(36).slice(2, 10), ...t };
     saveSettings({ ...settings, templates: [...(settings.templates ?? []), tpl] });
-    setStatus(`Šablóna „${t.name}“ uložená.`);
+    setStatus(tr('Šablóna „{0}“ uložená.', t.name));
   }
 
   /** Úloha zo správy (ako vlajka s termínom v Outlooku); správa sa zároveň označí vlajkou. */
@@ -997,7 +997,7 @@ export function App() {
     };
     saveSettings({ ...settings, tasks: [...(settings.tasks ?? []), t] });
     if (!m.flagged && m.accountId !== DEMO_ID) await toggleFlag();
-    setStatus(`Úloha vytvorená${due ? ` s termínom ${dueLabel(due)}` : ''}.`);
+    setStatus(tr('Úloha vytvorená{0}.', due ? tr(' s termínom {0}', dueLabel(due)) : ''));
   }
   function openTaskMessage(ref: NonNullable<Task['message']>) {
     setActiveId(ref.accountId);
@@ -1025,7 +1025,7 @@ export function App() {
         .flatMap((r, i) => (r.ok ? r.data.map((e) => ({ ...e, accountName: accs[i]!.name, accountColor: accountColor(accs[i]!.color) })) : []))
         .sort((a, b) => Number(b.allDay) - Number(a.allDay) || Date.parse(a.start) - Date.parse(b.start));
       const errs = rs.filter((r) => !r.ok).length;
-      setAgendaEvents({ loading: false, list, error: errs && !list.length ? 'Kalendár sa nepodarilo načítať.' : undefined });
+      setAgendaEvents({ loading: false, list, error: errs && !list.length ? tr('Kalendár sa nepodarilo načítať.') : undefined });
     };
     void run();
     const t = window.setInterval(() => void run(), 10 * 60_000);
@@ -1056,7 +1056,7 @@ export function App() {
         : { ...settings, webs: v.webs, launchers: v.launchers, icsFeeds: v.icsFeeds, icsRefreshMin: v.icsRefreshMin },
     );
   const allPanelWebs = [...settings.webs, ...rPanels.flatMap((p) => p.webs)];
-  const panelKeyName = (k: string) => (k === ALL ? 'Všetky kontá' : railAccounts.find((a) => a.id === k)?.name ?? '');
+  const panelKeyName = (k: string) => (k === ALL ? tr('Všetky kontá') : railAccounts.find((a) => a.id === k)?.name ?? '');
   const panelUsers = (id: string) =>
     [ALL, ...railAccounts.map((a) => a.id)]
       .filter((k) => (k !== ALL || imapAccounts.length > 1) && (settings.rightPanelOf?.[k] ?? 'shared') === id)
@@ -1076,7 +1076,7 @@ export function App() {
     onNew: (copy) => {
       const nid = () => Math.random().toString(36).slice(2, 10);
       const id = `p-${nid()}`;
-      const base = panelKeyName(activeKey) || 'Vlastný panel';
+      const base = panelKeyName(activeKey) || tr('Vlastný panel');
       const name = rPanels.some((p) => p.name === base) ? `${base} ${rPanels.length + 1}` : base;
       // kópia dostane nové id webov = vlastné prihlásenie, oddelené od pôvodného panela
       const webs = copy ? panelView.webs.map((w) => ({ ...w, id: nid() })) : [];
@@ -1118,7 +1118,7 @@ export function App() {
       if (!alive) return;
       const list = rs.flatMap((r, i) => (r.ok ? r.data.map((e) => ({ ...e, accountColor: accountColor(myDayAccs[i]!.color) })) : []));
       const errs = rs.filter((r) => !r.ok).length;
-      setMyEvents({ loading: false, list, error: errs && !list.length ? 'Kalendár sa nepodarilo načítať.' : undefined });
+      setMyEvents({ loading: false, list, error: errs && !list.length ? tr('Kalendár sa nepodarilo načítať.') : undefined });
     };
     void run();
     const t = window.setInterval(() => void run(), 10 * 60_000);
@@ -1137,9 +1137,9 @@ export function App() {
   // pripomenutie bez odpovede → úloha na dnes
   useEffect(() => {
     if (!followupEv) return;
-    const t: Task = { id: Math.random().toString(36).slice(2, 10), title: `Bez odpovede: ${followupEv.subject} (${followupEv.to})`, due: todayIso(), done: false, created: new Date().toISOString() };
+    const t: Task = { id: Math.random().toString(36).slice(2, 10), title: tr('Bez odpovede: {0} ({1})', followupEv.subject, followupEv.to), due: todayIso(), done: false, created: new Date().toISOString() };
     saveSettings({ ...settings, tasks: [...(settings.tasks ?? []), t] });
-    setStatus(`${followupEv.to} neodpovedal(a) na „${followupEv.subject}“ – pridaná úloha na dnes.`);
+    setStatus(tr('{0} neodpovedal(a) na „{1}“ – pridaná úloha na dnes.', followupEv.to, followupEv.subject));
     setFollowupEv(null);
   }, [followupEv]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1190,7 +1190,7 @@ export function App() {
     if (e.key === 'Insert') return e.preventDefault(), current && void toggleFlag();
     if (e.key === 'Delete' && multiSel.length > 1) return e.preventDefault(), void bulk(multiSel, 'delete');
     if (e.key === 'Delete' && current) return e.preventDefault(), void del();
-    if (ctrl && e.shiftKey && k === 'v') return e.preventDefault(), setStatus('Presun: použite Domov → Presunúť alebo pretiahnite správu na priečinok.');
+    if (ctrl && e.shiftKey && k === 'v') return e.preventDefault(), setStatus(tr('Presun: použite Domov → Presunúť alebo pretiahnite správu na priečinok.'));
     if (e.key === 'F9') return e.preventDefault(), void sendReceive();
     if (ctrl && ['1', '2', '3', '4'].includes(e.key) && !activeM365) {
       e.preventDefault();
@@ -1211,35 +1211,35 @@ export function App() {
     if (k === 'shortcuts') return openDialog({ kind: 'shortcuts' });
     if (k === 'backup' || k === 'restore') return setTransfer(k === 'backup' ? 'export' : 'import');
     if (k === 'print' || k === 'pdf') {
-      if (!current || current.accountId === DEMO_ID) return setStatus('Vyberte správu.');
+      if (!current || current.accountId === DEMO_ID) return setStatus(tr('Vyberte správu.'));
       const r = await api.printMessage(current.accountId, current.folder, current.uid, k === 'pdf');
-      return setStatus(r.ok ? (k === 'pdf' && r.data ? `PDF uložené: ${r.data}` : '') : r.error);
+      return setStatus(r.ok ? (k === 'pdf' && r.data ? tr('PDF uložené: {0}', r.data) : '') : r.error);
     }
     const accId = current?.accountId ?? activeImap?.id;
     if (k === 'update') {
       const r = await api.updateCheck();
-      return setStatus(r.ok && r.data ? 'Hľadám novú verziu…' : 'Aktualizácie fungujú len v nainštalovanej verzii pre Windows.');
+      return setStatus(r.ok && r.data ? tr('Hľadám novú verziu…') : tr('Aktualizácie fungujú len v nainštalovanej verzii pre Windows.'));
     }
     if (!accId || accId === DEMO_ID) return setStatus('Najprv pridajte IMAP konto.');
     if (k === 'eml') {
-      if (!current) return setStatus('Vyberte správu.');
+      if (!current) return setStatus(tr('Vyberte správu.'));
       const r = await api.exportEml(current.accountId, current.folder, current.uid, current.subject);
-      return setStatus(r.ok ? (r.data ? `Správa uložená: ${r.data}` : '') : r.error);
+      return setStatus(r.ok ? (r.data ? tr('Správa uložená: {0}', r.data) : '') : r.error);
     }
     if (k === 'mbox') {
       const folder = selection.accountId === ALL ? 'INBOX' : selection.folder;
-      setStatus('Exportujem priečinok…');
+      setStatus(tr('Exportujem priečinok…'));
       const r = await api.exportMbox(accId, folder);
-      return setStatus(r.ok ? (r.data.file ? `Exportované ${r.data.count} správ do ${r.data.file}` : '') : r.error);
+      return setStatus(r.ok ? (r.data.file ? tr('Exportované {0} správ do {1}', r.data.count, r.data.file) : '') : r.error);
     }
     if (k === 'import') {
       const r = await api.importFiles(accId, 'Import');
       if (r.ok && r.data) setRefreshKey((x) => x + 1);
-      return setStatus(r.ok ? (r.data ? `Importované ${r.data} správ do priečinka Import.` : '') : r.error);
+      return setStatus(r.ok ? (r.data ? tr('Importované {0} správ do priečinka Import.', r.data) : '') : r.error);
     }
     const r = await api.importThunderbird(accId);
     if (r.ok && r.data.messages) setRefreshKey((x) => x + 1);
-    setStatus(r.ok ? (r.data.folders ? `Z Thunderbirdu importovaných ${r.data.messages} správ v ${r.data.folders} priečinkoch (priečinok Thunderbird).` : '') : `${r.error}${r.hint ? ` ${r.hint}` : ''}`);
+    setStatus(r.ok ? (r.data.folders ? tr('Z Thunderbirdu importovaných {0} správ v {1} priečinkoch (priečinok Thunderbird).', r.data.messages, r.data.folders) : '') : `${r.error}${r.hint ? ` ${r.hint}` : ''}`);
   }
 
   /** Písanie v čítacom paneli (ako Outlook). */
@@ -1407,10 +1407,10 @@ export function App() {
 
   const folderList = activeImap && Array.isArray(folders[activeImap.id]) ? (folders[activeImap.id] as FolderInfo[]) : [];
   const listTitle = useMemo(() => {
-    if (selection.accountId === ALL) return 'Všetky doručené';
+    if (selection.accountId === ALL) return tr('Všetky doručené');
     const fs = folders[selection.accountId];
     const f = Array.isArray(fs) ? fs.find((x) => x.path === selection.folder) : undefined;
-    return f?.name ?? (selection.folder === 'INBOX' ? 'Doručená pošta' : selection.folder);
+    return f?.name ?? (selection.folder === 'INBOX' ? tr('Doručená pošta') : selection.folder);
   }, [selection, folders]);
 
   // modul M365: otvorí alebo prepne kartu
@@ -1460,12 +1460,12 @@ export function App() {
   // horný pruh
   const accent = themeDef.accent;
   const topColor = themeDef.top ?? (activeAcc ? accountColor(activeAcc.color) : accent);
-  const topTitle = activeAcc ? activeAcc.name : 'Všetky doručené';
+  const topTitle = activeAcc ? activeAcc.name : tr('Všetky doručené');
   const topSub = activeM365
-    ? `${activeM365.email || 'Microsoft 365'} · Outlook na webe`
+    ? tr('{0} · Outlook na webe', activeM365.email || 'Microsoft 365')
     : activeImap
       ? `${activeImap.email} · IMAP${activeImap.imap.host ? ` · ${activeImap.imap.host}` : ''}`
-      : `${imapAccounts.length} IMAP ${imapAccounts.length === 1 ? 'konto' : imapAccounts.length < 5 ? 'kontá' : 'kont'}`;
+      : tr('IMAP kontá: {0}', imapAccounts.length);
 
   const curImapModule: ImapModule = imapModule[activeImap?.id ?? ALL_MODULES] ?? 'mail';
   // samostatné okno písania: načítať koncept a zobraziť len editor
@@ -1492,13 +1492,13 @@ export function App() {
     void api.openDraft(POP_COMPOSE.acc, POP_COMPOSE.folder, POP_COMPOSE.uid).then((r) => {
       if (!r.ok) return setStatus(r.error);
       const d = r.data.msg;
-      setPopInit({ kind: 'new', accountId: POP_COMPOSE.acc, to: d.to, cc: d.cc, subject: d.subject === '(bez predmetu)' ? '' : d.subject, html: d.html ?? `<p>${d.text}</p>`, draft: { folder: POP_COMPOSE.folder, uid: POP_COMPOSE.uid }, files: r.data.files });
+      setPopInit({ kind: 'new', accountId: POP_COMPOSE.acc, to: d.to, cc: d.cc, subject: d.subject === tr('(bez predmetu)') ? '' : d.subject, html: d.html ?? `<p>${d.text}</p>`, draft: { folder: POP_COMPOSE.folder, uid: POP_COMPOSE.uid }, files: r.data.files });
     });
   }, [api, accounts.length]); // eslint-disable-line react-hooks/exhaustive-deps
   if (POP_COMPOSE) {
     const imapOnly = accounts.filter(isImap);
     return (
-      <FluentProvider theme={getTheme(themeDef)}>
+      <FluentProvider theme={getTheme(themeDef)} dir={isRtl() ? 'rtl' : 'ltr'}>
         <div className={`app theme-${theme} pop-compose`} style={themeVars(themeDef)}>
           {popInit && imapOnly.length ? (
             <Composer
@@ -1519,12 +1519,12 @@ export function App() {
             />
           ) : popDone && undo ? (
             <div className="undo-bar pop" role="status">
-              <span>Odosiela sa „{undo.subject || '(bez predmetu)'}“…</span>
-              <button className="undo-btn" onClick={() => void undoSend()}>Späť</button>
+              <span>{tr('Odosiela sa „')}{undo.subject || tr('(bez predmetu)')}“…</span>
+              <button className="undo-btn" onClick={() => void undoSend()}>{tr('Späť')}</button>
               <span className="undo-timer" />
             </div>
           ) : (
-            <div className="empty">{status || 'Otváram koncept…'}</div>
+            <div className="empty">{status || tr('Otváram koncept…')}</div>
           )}
         </div>
       </FluentProvider>
@@ -1533,7 +1533,7 @@ export function App() {
 
   if (POP_VIEW) {
     return (
-      <FluentProvider theme={getTheme(themeDef)}>
+      <FluentProvider theme={getTheme(themeDef)} dir={isRtl() ? 'rtl' : 'ltr'}>
         <div className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''} pop-view`} style={themeVars(themeDef)}>
           <MessageView start={POP_VIEW} standalone color={colorOf(POP_VIEW.accountId)} categories={categoriesOf(settings)} />
         </div>
@@ -1547,7 +1547,7 @@ export function App() {
   return (
     // Pozor: className FluentProvidera sa kopíruje aj na kontajnery vyskakovacích prvkov (tooltip, menu, dialóg)
     // pripojené k <body>. Trieda .app (celé okno, pozadie) tam spôsobovala zakrytie celého okna = blikanie.
-    <FluentProvider theme={getTheme(themeDef)}>
+    <FluentProvider theme={getTheme(themeDef)} dir={isRtl() ? 'rtl' : 'ltr'}>
       <div className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''}`} style={themeVars(themeDef)}>
         {lockDlg && <LockSettings onClose={() => setLockDlg(false)} />}
         {redirect && <RedirectDialog msg={redirect} onClose={() => setRedirect(null)} onDone={(t) => setStatus(t)} />}
@@ -1611,13 +1611,13 @@ export function App() {
               onDisable={() => {
                 saveSettings({ ...settings, summary: { ...(settings.summary ?? {}), enabled: false } });
                 setActiveId(localStorage.getItem('lastAccount') ?? '');
-                setStatus('Súhrn je vypnutý. Zapneš ho v karte Zobrazenie alebo v ozubenom kolieske dole vľavo.');
+                setStatus(tr('Súhrn je vypnutý. Zapneš ho v karte Zobrazenie alebo v ozubenom kolieske dole vľavo.'));
               }}
             />
           )}
           <TopBar
             kindTitle={activeImap && zimbraVer[activeImap.id] ? `Server Zimbra, verzia ${zimbraVer[activeImap.id]!.full}` : undefined}
-            kind={activeM365 ? (activeM365.host === 'web' ? 'WEBMAIL' : activeM365.host === 'live' ? 'Microsoft 365 – osobné' : 'Microsoft 365 – firemné') : activeImap && activeImap.id !== DEMO_ID ? (isGmail(activeImap) ? 'GMAIL' : zimbraOk[activeImap.id] ? (zimbraVer[activeImap.id] ? `ZIMBRA ${zimbraVer[activeImap.id]!.short}` : 'ZIMBRA') : 'IMAP') : undefined}
+            kind={activeM365 ? (activeM365.host === 'web' ? 'WEBMAIL' : activeM365.host === 'live' ? tr('Microsoft 365 – osobné') : tr('Microsoft 365 – firemné')) : activeImap && activeImap.id !== DEMO_ID ? (isGmail(activeImap) ? 'GMAIL' : zimbraOk[activeImap.id] ? (zimbraVer[activeImap.id] ? `ZIMBRA ${zimbraVer[activeImap.id]!.short}` : 'ZIMBRA') : 'IMAP') : undefined}
             title={topTitle}
             subtitle={topSub}
             color={topColor}
@@ -1714,30 +1714,26 @@ export function App() {
             />
           )}
           {demo && (
-            <div className="banner">
-              Zobrazujú sa ukážkové dáta. Pridaj konto tlačidlom <b>+</b> v páse kont vľavo (IMAP alebo Microsoft 365).
+            <div className="banner">{tr('Zobrazujú sa ukážkové dáta. Pridaj konto tlačidlom')}{' '}<b>+</b>{' '}{tr('v páse kont vľavo (IMAP alebo Microsoft 365).')}
             </div>
           )}
           {Object.entries(quota).some(([, q]) => q && q.limit > 0 && q.used / q.limit > 0.95) && (
-            <div className="banner warn">Schránka na serveri je takmer plná – nové správy nemusia byť doručené. Odstráňte staré správy alebo veľké prílohy (aj z koša).</div>
+            <div className="banner warn">{tr('Schránka na serveri je takmer plná – nové správy nemusia byť doručené. Odstráňte staré správy alebo veľké prílohy (aj z koša).')}</div>
           )}
           {updateReady && (
-            <div className="banner">
-              Je pripravená nová verzia programu Universum eMail.{' '}
-              <button className="link" onClick={() => void api?.updateInstall()}>Reštartovať a aktualizovať</button>{' '}
-              <button className="link" onClick={() => setUpdateReady(null)}>Neskôr</button>
+            <div className="banner">{tr('Je pripravená nová verzia programu Universum eMail.')}{' '}
+              <button className="link" onClick={() => void api?.updateInstall()}>{tr('Reštartovať a aktualizovať')}</button>{' '}
+              <button className="link" onClick={() => setUpdateReady(null)}>{tr('Neskôr')}</button>
             </div>
           )}
           {gpuCrash > 0 && !gpuOff && (
-            <div className="banner warn">
-              Grafická karta mala problém s vykresľovaním (preto mohol obraz zbelieť alebo blikať).{' '}
-              <button className="link" onClick={() => void api?.setGpuDisabled(true)}>
-                Vypnúť hardvérovú akceleráciu a reštartovať
+            <div className="banner warn">{tr('Grafická karta mala problém s vykresľovaním (preto mohol obraz zbelieť alebo blikať).')}{' '}
+              <button className="link" onClick={() => void api?.setGpuDisabled(true)}>{tr('Vypnúť hardvérovú akceleráciu a reštartovať')}
               </button>
             </div>
           )}
           {secretsWarning && (
-            <div className="banner warn">Systémové úložisko hesiel nie je dostupné: heslá sa držia len do zatvorenia aplikácie.</div>
+            <div className="banner warn">{tr('Systémové úložisko hesiel nie je dostupné: heslá sa držia len do zatvorenia aplikácie.')}</div>
           )}
           <main
             className={`body ${rightOpen ? 'with-right' : ''} ${railOff ? 'no-rail' : ''}`}
@@ -1750,7 +1746,7 @@ export function App() {
                 value={widths.right}
                 min={260}
                 max={900}
-                label="Šírka pravého panela"
+                label={tr('Šírka pravého panela')}
                 def={PW.right}
                 onChange={(v) => setWidths((w) => ({ ...w, right: v }))}
                 onDone={(v) => saveWidth('right', v)}
@@ -1765,8 +1761,8 @@ export function App() {
                   onSelect={(k) => selectM365Module(activeM365, k as M365Module)}
                   onSelectNew={(k) => selectM365Module(activeM365, k as M365Module, true)}
                   footer={
-                    <Tooltip content="Upraviť pás aplikácií: poradie, skryť/pridať, vypnúť" relationship="label" positioning="after">
-                      <button className="rail-btn rail-edit-btn" onClick={() => setRailEdit(true)} aria-label="Upraviť pás aplikácií">
+                    <Tooltip content={tr('Upraviť pás aplikácií: poradie, skryť/pridať, vypnúť')} relationship="label" positioning="after">
+                      <button className="rail-btn rail-edit-btn" onClick={() => setRailEdit(true)} aria-label={tr('Upraviť pás aplikácií')}>
                         <EditSmallIcon />
                       </button>
                     </Tooltip>
@@ -1816,9 +1812,9 @@ export function App() {
               {activeM365 ? null : showMail ? (
                 <div className="mail-wrap">
                 {msgTabs.length > 0 && (
-                  <div className="msgtabs" role="tablist" aria-label="Otvorené správy">
+                  <div className="msgtabs" role="tablist" aria-label={tr('Otvorené správy')}>
                     <button role="tab" aria-selected={!activeTab} className={`msgtab ${!activeTab ? 'on' : ''}`} onClick={() => setActiveTab(null)}>
-                      <MailIcon fontSize={16} /> <span className="t">Pošta</span>
+                      <MailIcon fontSize={16} /> <span className="t">{tr('Pošta')}</span>
                     </button>
                     {msgTabs.map((t) => (
                       <div
@@ -1832,7 +1828,7 @@ export function App() {
                         onAuxClick={(e) => e.button === 1 && closeMsgTab(t.key)}
                       >
                         <span className="t">{t.title}</span>
-                        <button className="x" aria-label={`Zavrieť ${t.title}`} onClick={(e) => (e.stopPropagation(), closeMsgTab(t.key))}>×</button>
+                        <button className="x" aria-label={tr('Zavrieť {0}', t.title)} onClick={(e) => (e.stopPropagation(), closeMsgTab(t.key))}>×</button>
                       </div>
                     ))}
                   </div>
@@ -1858,7 +1854,7 @@ export function App() {
                     value={widths.folders}
                     min={150}
                     max={480}
-                    label="Šírka panela priečinkov"
+                    label={tr('Šírka panela priečinkov')}
                     def={PW.folders}
                     onChange={(v) => setWidths((w) => ({ ...w, folders: v }))}
                     onDone={(v) => saveWidth('folders', v)}
@@ -1870,7 +1866,7 @@ export function App() {
                       value={widths.myday}
                       min={220}
                       max={520}
-                      label="Šírka panela kalendára a úloh"
+                      label={tr('Šírka panela kalendára a úloh')}
                       def={PW.myday}
                       onChange={(v) => setWidths((w) => ({ ...w, myday: v }))}
                       onDone={(v) => saveWidth('myday', v)}
@@ -1881,7 +1877,7 @@ export function App() {
                     value={widths.list}
                     min={220}
                     max={900}
-                    label="Šírka zoznamu správ"
+                    label={tr('Šírka zoznamu správ')}
                     def={PW.list}
                     onChange={(v) => setWidths((w) => ({ ...w, list: v }))}
                     onDone={(v) => saveWidth('list', v)}
@@ -1918,18 +1914,18 @@ export function App() {
                     onRemoveSearch={(x) => saveSettings({ ...settings, savedSearches: (settings.savedSearches ?? []).filter((y) => y.id !== x.id) })}
                   />
                   <MessageList
-                    title={found ? `Hľadanie: ${found.q}` : listTitle}
+                    title={found ? tr('Hľadanie: {0}', found.q) : listTitle}
                     headerExtra={
                       found ? (
                         <span className="list-extra">
                           <button className="link small" disabled={found.server === 'loading'} onClick={() => void searchOnServer()}>
-                            {found.server === 'loading' ? 'Hľadám na serveri…' : found.server === 'done' ? 'Prehľadané aj na serveri' : `Nájdené: ${found.list.length} · hľadať aj na serveri`}
+                            {found.server === 'loading' ? tr('Hľadám na serveri…') : found.server === 'done' ? tr('Prehľadané aj na serveri') : tr('Nájdené: {0} · hľadať aj na serveri', found.list.length)}
                           </button>
                           {selection.accountId !== ALL && (
-                            <button className="link small" onClick={() => setSearchAll(!searchAll)}>{searchAll ? 'len toto konto' : 'vo všetkých kontách'}</button>
+                            <button className="link small" onClick={() => setSearchAll(!searchAll)}>{searchAll ? tr('len toto konto') : tr('vo všetkých kontách')}</button>
                           )}
                           {!(settings.savedSearches ?? []).some((x) => x.query === found.q) && (
-                            <button className="link small" onClick={saveCurrentSearch}>uložiť hľadanie</button>
+                            <button className="link small" onClick={saveCurrentSearch}>{tr('uložiť hľadanie')}</button>
                           )}
                         </span>
                       ) : undefined
@@ -2021,7 +2017,7 @@ export function App() {
                         ? async () => {
                             const m = full.msg!;
                             const r = await api!.zimbraBlock(m.accountId, m.fromAddress);
-                            setStatus(r.ok ? `${m.fromAddress} je blokovaný – ďalšia pošta od neho pôjde do spamu.` : r.error);
+                            setStatus(r.ok ? tr('{0} je blokovaný – ďalšia pošta od neho pôjde do spamu.', m.fromAddress) : r.error);
                           }
                         : undefined
                     }
@@ -2033,22 +2029,22 @@ export function App() {
                       const real = m.attachments.map((x, pos) => ({ x, i: x.index ?? pos })).filter((y) => !y.x.inline);
                       showCtx(x, y, [
                         {
-                          label: attachmentRisk(a?.filename ?? '').level === 'blocked' ? 'Otvoriť (zablokované – nebezpečný typ)' : 'Otvoriť…',
+                          label: attachmentRisk(a?.filename ?? '').level === 'blocked' ? tr('Otvoriť (zablokované – nebezpečný typ)') : tr('Otvoriť…'),
                           disabled: attachmentRisk(a?.filename ?? '').level === 'blocked',
                           onClick: () => attGuard(a?.filename ?? '', () => void api.openAttachment(m.accountId, m.folder, m.uid, i), () => void api.saveAttachment(m.accountId, m.folder, m.uid, i)),
                         },
-                        { label: 'Uložiť ako…', onClick: () => void api.saveAttachment(m.accountId, m.folder, m.uid, i) },
-                        { label: 'Uložiť všetky prílohy…', disabled: real.length < 2, onClick: async () => {
+                        { label: tr('Uložiť ako…'), onClick: () => void api.saveAttachment(m.accountId, m.folder, m.uid, i) },
+                        { label: tr('Uložiť všetky prílohy…'), disabled: real.length < 2, onClick: async () => {
                           for (const { i: k } of real) {
                             const r = await api.saveAttachment(m.accountId, m.folder, m.uid, k);
                             if (r.ok && r.data === null) break;
                           }
                         } },
                         { divider: true },
-                        { label: 'Poslať ďalej s prílohami', onClick: () => forwardAs('inline') },
-                        { label: 'Poslať ďalej ako prílohu…', onClick: () => forwardAs('attachment') },
-                        { label: 'Poslať ďalej ako originál…', onClick: () => forwardAs('redirect') },
-                        { label: `Kopírovať názov „${a?.filename ?? ''}“`, onClick: () => void navigator.clipboard.writeText(a?.filename ?? '') },
+                        { label: tr('Poslať ďalej s prílohami'), onClick: () => forwardAs('inline') },
+                        { label: tr('Poslať ďalej ako prílohu…'), onClick: () => forwardAs('attachment') },
+                        { label: tr('Poslať ďalej ako originál…'), onClick: () => forwardAs('redirect') },
+                        { label: tr('Kopírovať názov „{0}“', a?.filename ?? ''), onClick: () => void navigator.clipboard.writeText(a?.filename ?? '') },
                       ]);
                     }}
                     onDelete={() => void del()}
@@ -2106,10 +2102,10 @@ export function App() {
                   )}
                 </div>
                 {drafts.length > 0 && (
-                  <div className="draft-tabs" role="tablist" aria-label="Rozpísané správy">
+                  <div className="draft-tabs" role="tablist" aria-label={tr('Rozpísané správy')}>
                     {drafts.map((d) => {
                       const st = composerStates[d.key];
-                      const t = st?.subject?.trim() || (d.init.subject ?? '').trim() || '(Bez predmetu)';
+                      const t = st?.subject?.trim() || (d.init.subject ?? '').trim() || tr('(bez predmetu)');
                       const on = d.key === activeDraft;
                       return (
                         <div
@@ -2130,8 +2126,8 @@ export function App() {
                           <span className="t">{t}</span>
                           <button
                             className="x"
-                            aria-label={`Zavrieť ${t} (uloží sa do Konceptov)`}
-                            title="Zavrieť – rozpísaná správa sa uloží do Konceptov"
+                            aria-label={tr('Zavrieť {0} (uloží sa do Konceptov)', t)}
+                            title={tr('Zavrieť – rozpísaná správa sa uloží do Konceptov')}
                             onClick={(e) => {
                               e.stopPropagation();
                               composerRefs.current[d.key]?.close();
@@ -2168,7 +2164,7 @@ export function App() {
                 ) : (
                   <section className="placeholder">
                     <h2>{IMAP_MODULES.find((x) => x.key === curImapModule)?.label}</h2>
-                    <p className="muted">Pridajte IMAP konto – kalendár a kontakty sa načítajú zo servera (CalDAV/CardDAV, napr. Zimbra).</p>
+                    <p className="muted">{tr('Pridajte IMAP konto – kalendár a kontakty sa načítajú zo servera (CalDAV/CardDAV, napr. Zimbra).')}</p>
                   </section>
                 )
               )}
@@ -2197,24 +2193,24 @@ export function App() {
                 setRailEdit(false);
                 const { hasPassword: _h, webHasPassword: _w, ...plain } = activeM365 as M365Account & { hasPassword?: boolean; webHasPassword?: boolean };
                 void api?.saveAccount({ ...plain, ...v }).then(() => void loadAccounts());
-                if (v.railOff) setStatus('Pás aplikácií je vypnutý. Zapneš ho v nastaveniach konta (pravý klik na konto → Nastavenia).');
+                if (v.railOff) setStatus(tr('Pás aplikácií je vypnutý. Zapneš ho v nastaveniach konta (pravý klik na konto → Nastavenia).'));
               }}
             />
           )}
           {undo && (
             <div className="undo-bar" role="status">
-              <span>Odosiela sa „{undo.subject || '(bez predmetu)'}“…</span>
-              <button className="undo-btn" onClick={() => void undoSend()}>Späť</button>
+              <span>{tr('Odosiela sa „')}{undo.subject || tr('(bez predmetu)')}“…</span>
+              <button className="undo-btn" onClick={() => void undoSend()}>{tr('Späť')}</button>
               <span className="undo-timer" />
             </div>
           )}
           <footer className="statusbar">
             {status ||
               (IS_TAURI
-                ? 'Tauri (WebView2 / jadro Edge) – test vykresľovania s ukážkovými dátami'
+                ? tr('Tauri (WebView2 / jadro Edge) – test vykresľovania s ukážkovými dátami')
                 : demo
-                ? 'Ukážkový režim'
-                : `${accounts.length} ${accounts.length === 1 ? 'konto' : accounts.length < 5 ? 'kontá' : 'kont'}`)}
+                ? tr('Ukážkový režim')
+                : tr('Kontá: {0}', accounts.length))}
           </footer>
         </div>
       </div>
@@ -2227,7 +2223,7 @@ export function App() {
           onSave={(s) => {
             saveSettings(s);
             closeDialog();
-            setStatus('Podpisy uložené.');
+            setStatus(tr('Podpisy uložené.'));
           }}
         />
       )}
@@ -2271,8 +2267,8 @@ export function App() {
                 />
               </DialogContent>
               <DialogActions>
-                <Button appearance="primary" disabled={!ask.value.trim()} onClick={() => (ask.ok(ask.value.trim()), setAsk(null))}>OK</Button>
-                <Button onClick={() => setAsk(null)}>Zrušiť</Button>
+                <Button appearance="primary" disabled={!ask.value.trim()} onClick={() => (ask.ok(ask.value.trim()), setAsk(null))}>{tr('OK')}</Button>
+                <Button onClick={() => setAsk(null)}>{tr('Zrušiť')}</Button>
               </DialogActions>
             </DialogBody>
           </DialogSurface>
@@ -2300,7 +2296,7 @@ export function App() {
           onSave={(s2) => {
             saveSettings(s2);
             closeDialog();
-            setStatus('Šablóny uložené.');
+            setStatus(tr('Šablóny uložené.'));
           }}
         />
       )}
@@ -2317,7 +2313,7 @@ export function App() {
               ? async () => {
                   const r = await api.runRules(selection.accountId, selection.folder);
                   setMailTick((t) => t + 1);
-                  return r.ok ? `Pravidlá použité na ${r.data} správ.` : r.error;
+                  return r.ok ? tr('Pravidlá použité na {0} správ.', r.data) : r.error;
                 }
               : undefined
           }
@@ -2325,7 +2321,7 @@ export function App() {
           onSave={(s2) => {
             saveSettings(s2);
             closeDialog();
-            setStatus('Nastavenia organizácie uložené.');
+            setStatus(tr('Nastavenia organizácie uložené.'));
           }}
         />
       )}
@@ -2349,7 +2345,7 @@ export function App() {
           onClose={closeDialog}
           onSaved={(a) => {
             closeDialog();
-            setStatus(`Konto ${a.name} uložené.`);
+            setStatus(tr('Konto {0} uložené.', a.name));
             setActiveId(a.id);
             void loadAccounts();
             setRefreshKey((k) => k + 1);
@@ -2370,7 +2366,7 @@ export function App() {
           onClose={closeDialog}
           onSaved={(a) => {
             closeDialog();
-            setStatus(`Konto ${a.name} uložené.`);
+            setStatus(tr('Konto {0} uložené.', a.name));
             setActiveId(a.id);
             void loadAccounts();
           }}

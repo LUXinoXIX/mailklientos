@@ -4,6 +4,8 @@ import type { AppEvent, MailApi, WebEvent } from './core/api';
 const inv = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args);
 
 const api: MailApi = {
+  uiLang: (process.argv.find((a) => a.startsWith('--ui-lang=')) ?? '').slice('--ui-lang='.length),
+  setLanguage: (l) => inv('app:setLanguage', l),
   platform: process.platform,
   listAccounts: () => inv('accounts:list'),
   saveAccount: (acc, password) => inv('accounts:save', acc, password),
@@ -137,8 +139,10 @@ const api: MailApi = {
   saveSettings: (s) => inv('settings:save', s),
   outlookSignatures: () => inv('signatures:outlook'),
   pickProgram: () => inv('launcher:pick'),
+  pickHtmlFile: () => inv('web:pickHtml'),
   runLauncher: (item) => inv('launcher:run', item),
   programIcon: (target) => inv('launcher:icon', target),
+  pickLauncherIcon: () => inv('launcher:pickIcon'),
   settingsExport: (parts) => inv('backup:export', parts),
   settingsPick: () => inv('backup:pick'),
   settingsApply: (token, parts) => inv('backup:apply', token, parts),

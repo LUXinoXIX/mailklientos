@@ -1,3 +1,4 @@
+import './main/langinit';
 import { app, BrowserWindow, Menu, powerMonitor, session, shell } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -18,6 +19,7 @@ import { handleSquirrelEvent } from './main/squirrel';
 import { getMainWindow, setMainWindow } from './main/mainwin';
 import { attachContextMenu } from './main/contextmenu';
 
+import { tr, lang } from './core/i18n';
 // Dymový test v CI (MAILKLIENT_SMOKE=m365): dočasné dáta s ukážkovým kontom M365 a otvoreným pravým panelom.
 const SMOKE_MODE = process.env.MAILKLIENT_SMOKE ?? '';
 const SMOKE = SMOKE_MODE === 'm365' || SMOKE_MODE === 'compose';
@@ -66,6 +68,7 @@ const createWindow = (query?: Record<string, string>) => {
       backgroundThrottling: false,
       webviewTag: true,
       preload: path.join(__dirname, 'preload.js'),
+      additionalArguments: [`--ui-lang=${lang()}`],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -76,7 +79,7 @@ const createWindow = (query?: Record<string, string>) => {
     ...(sb ? { x: sb.x + 40, y: sb.y + 40, width: sb.width, height: sb.height } : {}),
     minWidth: view ? 480 : compose ? 640 : 960,
     minHeight: view ? 400 : 600,
-    title: view ? 'Správa – Universum eMail' : compose ? 'Nová správa – Universum eMail' : 'Universum eMail',
+    title: view ? tr('Správa – Universum eMail') : compose ? tr('Nová správa – Universum eMail') : 'Universum eMail',
     show: false,
   });
   // štartovací banner len pri hlavnom okne (nie pri okne písania a dymovom teste)
@@ -144,53 +147,53 @@ app.whenReady().then(() => {
   // Windows/Linux: žiadne predvolené menu Electronu (okno má vlastný ribbon).
   // macOS: horné menu je nutné – bez neho nefungujú Cmd+C/V/X/A/Z, Cmd+Q, Cmd+W, Cmd+M.
   if (process.platform === 'darwin') {
-    app.setAboutPanelOptions({ applicationName: 'Universum eMail', applicationVersion: app.getVersion(), copyright: 'Universum' });
+    app.setAboutPanelOptions({ applicationName: 'Universum eMail', applicationVersion: app.getVersion(), copyright: 'VIAIMAGIA.COM · Claude (Anthropic)' });
     Menu.setApplicationMenu(
       Menu.buildFromTemplate([
         {
-          label: 'Universum eMail',
+          label: tr('Universum eMail'),
           submenu: [
-            { role: 'about', label: 'O programe Universum eMail' },
+            { role: 'about', label: tr('O programe Universum eMail') },
             { type: 'separator' },
-            { role: 'hide', label: 'Skryť Universum eMail' },
-            { role: 'hideOthers', label: 'Skryť ostatné' },
-            { role: 'unhide', label: 'Zobraziť všetko' },
+            { role: 'hide', label: tr('Skryť Universum eMail') },
+            { role: 'hideOthers', label: tr('Skryť ostatné') },
+            { role: 'unhide', label: tr('Zobraziť všetko') },
             { type: 'separator' },
-            { role: 'quit', label: 'Ukončiť Universum eMail' },
+            { role: 'quit', label: tr('Ukončiť Universum eMail') },
           ],
         },
         {
-          label: 'Upraviť',
+          label: tr('Upraviť'),
           submenu: [
-            { role: 'undo', label: 'Späť' },
+            { role: 'undo', label: tr('Späť') },
             { role: 'redo', label: 'Znova' },
             { type: 'separator' },
-            { role: 'cut', label: 'Vystrihnúť' },
-            { role: 'copy', label: 'Kopírovať' },
-            { role: 'paste', label: 'Prilepiť' },
-            { role: 'pasteAndMatchStyle', label: 'Prilepiť ako čistý text' },
-            { role: 'selectAll', label: 'Vybrať všetko' },
+            { role: 'cut', label: tr('Vystrihnúť') },
+            { role: 'copy', label: tr('Kopírovať') },
+            { role: 'paste', label: tr('Prilepiť') },
+            { role: 'pasteAndMatchStyle', label: tr('Prilepiť ako čistý text') },
+            { role: 'selectAll', label: tr('Vybrať všetko') },
           ],
         },
         {
-          label: 'Zobraziť',
+          label: tr('Zobraziť'),
           submenu: [
-            { role: 'resetZoom', label: 'Pôvodná veľkosť' },
-            { role: 'zoomIn', label: 'Zväčšiť' },
-            { role: 'zoomOut', label: 'Zmenšiť' },
+            { role: 'resetZoom', label: tr('Pôvodná veľkosť') },
+            { role: 'zoomIn', label: tr('Zväčšiť') },
+            { role: 'zoomOut', label: tr('Zmenšiť') },
             { type: 'separator' },
-            { role: 'togglefullscreen', label: 'Celá obrazovka' },
+            { role: 'togglefullscreen', label: tr('Celá obrazovka') },
           ],
         },
         {
           label: 'Okno',
           submenu: [
-            { role: 'minimize', label: 'Minimalizovať' },
-            { role: 'zoom', label: 'Zväčšiť okno' },
-            { role: 'close', label: 'Zavrieť okno' },
-            { label: 'Nové okno', accelerator: 'Cmd+Shift+N', click: () => createWindow({ second: '1' }) },
+            { role: 'minimize', label: tr('Minimalizovať') },
+            { role: 'zoom', label: tr('Zväčšiť okno') },
+            { role: 'close', label: tr('Zavrieť okno') },
+            { label: tr('Nové okno'), accelerator: 'Cmd+Shift+N', click: () => createWindow({ second: '1' }) },
             { type: 'separator' },
-            { role: 'front', label: 'Všetko dopredu' },
+            { role: 'front', label: tr('Všetko dopredu') },
           ],
         },
       ]),

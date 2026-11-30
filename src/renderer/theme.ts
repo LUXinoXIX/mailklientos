@@ -2,19 +2,20 @@ import { createDarkTheme, createLightTheme, type BrandVariants, type Theme } fro
 import type { CSSProperties } from 'react';
 import type { ThemeDef } from '../core/settings';
 
+import { tr } from '../core/i18n';
 export type { ThemeDef };
 export type ThemeKey = string;
 
 /** Vstavané témy (vlastné si používateľ vytvorí v Zobrazenie → Vlastné témy). top = null → horný pruh vo farbe konta. */
 export const BUILTIN_THEMES: ThemeDef[] = [
-  { id: 'sage', name: 'Sivozelená', dark: false, accent: '#2F6F5E', top: null, rail: '#e3e6ea', pane: '#f5f6f7', read: '#ffffff', text: '#242424', radius: 4 },
-  { id: 'blue', name: 'Modrá (MS365)', dark: false, accent: '#0F6CBD', top: null, rail: '#e3e6ea', pane: '#f5f5f5', read: '#ffffff', text: '#242424', radius: 4 },
-  { id: 'gray', name: 'Sivá', dark: false, accent: '#4B5563', top: null, rail: '#e3e6ea', pane: '#f4f4f5', read: '#ffffff', text: '#242424', radius: 4 },
-  { id: 'graphite', name: 'Grafit (tmavá)', dark: true, accent: '#4fb3a0', top: '#1f2326', rail: '#16191b', pane: '#202427', read: '#262b2e', text: '#e6e8ea', radius: 6 },
-  { id: 'midnight', name: 'Polnočná modrá (tmavá)', dark: true, accent: '#5aa2ff', top: '#13233f', rail: '#0d1830', pane: '#132140', read: '#18284a', text: '#e3ebf7', radius: 8 },
+  { id: 'sage', name: tr('Sivozelená'), dark: false, accent: '#2F6F5E', top: null, rail: '#e3e6ea', pane: '#f5f6f7', read: '#ffffff', text: '#242424', radius: 4 },
+  { id: 'blue', name: tr('Modrá (MS365)'), dark: false, accent: '#0F6CBD', top: null, rail: '#e3e6ea', pane: '#f5f5f5', read: '#ffffff', text: '#242424', radius: 4 },
+  { id: 'gray', name: tr('Sivá'), dark: false, accent: '#4B5563', top: null, rail: '#e3e6ea', pane: '#f4f4f5', read: '#ffffff', text: '#242424', radius: 4 },
+  { id: 'graphite', name: tr('Grafit (tmavá)'), dark: true, accent: '#4fb3a0', top: '#1f2326', rail: '#16191b', pane: '#202427', read: '#262b2e', text: '#e6e8ea', radius: 6 },
+  { id: 'midnight', name: tr('Polnočná modrá (tmavá)'), dark: true, accent: '#5aa2ff', top: '#13233f', rail: '#0d1830', pane: '#132140', read: '#18284a', text: '#e3ebf7', radius: 8 },
   { id: 'nord', name: 'Nord', dark: false, accent: '#5e81ac', top: '#4c566a', rail: '#d8dee9', pane: '#e5e9f0', read: '#eceff4', text: '#2e3440', radius: 4 },
-  { id: 'paper', name: 'Papier', dark: false, accent: '#9a5b2c', top: '#7a4a26', rail: '#ece3d4', pane: '#f4ede1', read: '#fbf7ef', text: '#3b2f22', radius: 8 },
-  { id: 'contrast', name: 'Vysoký kontrast', dark: false, accent: '#0050c8', top: '#000000', rail: '#ffffff', pane: '#ffffff', read: '#ffffff', text: '#000000', radius: 0 },
+  { id: 'paper', name: tr('Papier'), dark: false, accent: '#9a5b2c', top: '#7a4a26', rail: '#ece3d4', pane: '#f4ede1', read: '#fbf7ef', text: '#3b2f22', radius: 8 },
+  { id: 'contrast', name: tr('Vysoký kontrast'), dark: false, accent: '#0050c8', top: '#000000', rail: '#ffffff', pane: '#ffffff', read: '#ffffff', text: '#000000', radius: 0 },
 ];
 
 /** Staré kľúče tém (blue/sage/gray) aj vlastné témy. */

@@ -7,6 +7,7 @@ import forge from 'node-forge';
 import * as store from './cryptostore';
 import { log } from './diagnostics';
 
+import { tr } from '../core/i18n';
 export type SecureMode = 'pgp' | 'smime';
 export interface SecureOptions {
   sign?: SecureMode;
@@ -231,22 +232,22 @@ export async function buildSecure(mail: Record<string, unknown>, opts: SecureOpt
   const mode = opts.encrypt ?? opts.sign;
   if (mode === 'pgp') {
     const signer = opts.sign === 'pgp' ? await store.pgpPrivateFor(fromEmail) : undefined;
-    if (opts.sign === 'pgp' && !signer) throw new SecureError('Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.');
+    if (opts.sign === 'pgp' && !signer) throw new SecureError(tr('Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.'));
     if (opts.encrypt === 'pgp') {
       const { keys, missing } = await store.pgpPublicFor(recipients);
-      if (missing.length) throw new SecureError(`Chýba verejný kľúč PGP pre: ${missing.join(', ')}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.`);
+      if (missing.length) throw new SecureError(tr('Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.', missing.join(', ')));
       const own = await store.pgpPublicFor([fromEmail]);
       entity = await pgpEncryptEntity(entity, [...keys, ...own.keys], signer ?? undefined);
     } else if (signer) entity = await pgpSignEntity(entity, signer);
   } else if (mode === 'smime') {
     const own = store.smimeOwnFor(fromEmail);
     if (opts.sign === 'smime') {
-      if (!own) throw new SecureError('Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.');
+      if (!own) throw new SecureError(tr('Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.'));
       entity = smimeSignEntity(entity, own);
     }
     if (opts.encrypt === 'smime') {
       const { certs, missing } = store.smimeCertsFor(recipients);
-      if (missing.length) throw new SecureError(`Chýba certifikát S/MIME pre: ${missing.join(', ')}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.`);
+      if (missing.length) throw new SecureError(tr('Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.', missing.join(', ')));
       entity = smimeEncryptEntity(entity, own ? [...certs, own.cert] : certs);
     }
   }
@@ -287,17 +288,17 @@ function smimeVerify(content: string, p7der: string): SecureInfo {
     const msg = forge.pkcs7.messageFromAsn1(forge.asn1.fromDer(p7der)) as any;
     const certs: forge.pki.Certificate[] = msg.certificates ?? [];
     const si = msg.rawCapture?.signerInfos?.[0] as forge.asn1.Asn1 | undefined;
-    if (!si || !Array.isArray(si.value)) throw new Error('chýba podpis');
+    if (!si || !Array.isArray(si.value)) throw new Error(tr('chýba podpis'));
     const kids = si.value as forge.asn1.Asn1[];
     const sid = kids[1]!;
     const serial = forge.util.bytesToHex(((sid.value as forge.asn1.Asn1[])[1]?.value as string) ?? '');
     const cert = certs.find((c) => c.serialNumber.replace(/^0+/, '') === serial.replace(/^0+/, '')) ?? certs[0];
-    if (!cert) throw new Error('chýba certifikát odosielateľa');
+    if (!cert) throw new Error(tr('chýba certifikát odosielateľa'));
     const digOid = forge.asn1.derToOid(((kids[2]!.value as forge.asn1.Asn1[])[0]!.value as string));
     const alg = DIGESTS[digOid] ?? 'sha256';
     const attrs = kids.find((k) => k.tagClass === forge.asn1.Class.CONTEXT_SPECIFIC && k.type === 0);
     const sigOctets = kids.find((k, i) => i > 3 && k.tagClass === forge.asn1.Class.UNIVERSAL && k.type === forge.asn1.Type.OCTETSTRING);
-    if (!sigOctets) throw new Error('chýba hodnota podpisu');
+    if (!sigOctets) throw new Error(tr('chýba hodnota podpisu'));
     const contentHash = crypto.createHash(alg).update(Buffer.from(content, 'binary')).digest('binary');
     const md = forge.md[alg].create();
     if (attrs) {
@@ -306,7 +307,7 @@ function smimeVerify(content: string, p7der: string): SecureInfo {
       );
       const stated = digestAttr ? ((((digestAttr.value as forge.asn1.Asn1[])[1]!.value as forge.asn1.Asn1[])[0]!.value as string)) : '';
       if (stated !== contentHash) {
-        info.signatureNote = 'Obsah správy bol po podpísaní zmenený.';
+        info.signatureNote = tr('Obsah správy bol po podpísaní zmenený.');
         return info;
       }
       const set = forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SET, true, attrs.value as forge.asn1.Asn1[]);
@@ -314,7 +315,7 @@ function smimeVerify(content: string, p7der: string): SecureInfo {
     } else md.update(content);
     const pub = cert.publicKey as forge.pki.rsa.PublicKey;
     if (typeof pub.verify !== 'function') {
-      info.signatureNote = 'Typ kľúča odosielateľa (EC) zatiaľ nevieme overiť.';
+      info.signatureNote = tr('Typ kľúča odosielateľa (EC) zatiaľ nevieme overiť.');
       return info;
     }
     info.signatureValid = pub.verify(md.digest().bytes(), sigOctets.value as string);
@@ -322,7 +323,7 @@ function smimeVerify(content: string, p7der: string): SecureInfo {
     const email = (cert.subject.getField('E')?.value as string) ?? '';
     info.signer = email ? `${cn} <${email}>` : cn;
     const now = new Date();
-    if (now < cert.validity.notBefore || now > cert.validity.notAfter) info.signatureNote = 'Certifikát odosielateľa nie je platný (vypršal alebo ešte neplatí).';
+    if (now < cert.validity.notBefore || now > cert.validity.notAfter) info.signatureNote = tr('Certifikát odosielateľa nie je platný (vypršal alebo ešte neplatí).');
     try {
       info.trusted = forge.pki.verifyCertificateChain(caStore(), [cert, ...certs.filter((c) => c !== cert)]);
     } catch {
@@ -330,7 +331,7 @@ function smimeVerify(content: string, p7der: string): SecureInfo {
     }
     if (info.signatureValid) store.smimeRemember(cert);
   } catch (e) {
-    info.signatureNote = `Podpis sa nepodarilo overiť: ${(e as Error).message}`;
+    info.signatureNote = tr('Podpis sa nepodarilo overiť: {0}', (e as Error).message);
   }
   return info;
 }
@@ -349,13 +350,13 @@ async function pgpVerify(content: string, armoredSig: string): Promise<SecureInf
       await s.verified;
       info.signatureValid = true;
       info.trusted = !!key;
-      info.signer = key?.getUserIDs()[0] ?? `kľúč ${id}`;
+      info.signer = key?.getUserIDs()[0] ?? tr('kľúč {0}', id);
     } catch (e) {
-      if (!key) info.signatureNote = `Podpis kľúčom ${id}, ktorý nemáte uložený – importujte verejný kľúč odosielateľa.`;
-      else info.signatureNote = `Podpis nesedí: ${(e as Error).message}`;
+      if (!key) info.signatureNote = tr('Podpis kľúčom {0}, ktorý nemáte uložený – importujte verejný kľúč odosielateľa.', id);
+      else info.signatureNote = tr('Podpis nesedí: {0}', (e as Error).message);
     }
   } catch (e) {
-    info.signatureNote = `Podpis sa nepodarilo overiť: ${(e as Error).message}`;
+    info.signatureNote = tr('Podpis sa nepodarilo overiť: {0}', (e as Error).message);
   }
   return info;
 }
@@ -376,10 +377,10 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
       info.encrypted = 'pgp';
       const ps = parts(body, param(ct, 'boundary'));
       const armored = ps.map((p) => splitHead(p).body).find((b) => b.includes('BEGIN PGP MESSAGE'));
-      if (!armored) return { source, info: { ...info, decryptError: 'Šifrovaná časť chýba.' } };
+      if (!armored) return { source, info: { ...info, decryptError: tr('Šifrovaná časť chýba.') } };
       try {
         const keys = await store.pgpAllPrivate();
-        if (!keys.length) return { source, info: { ...info, decryptError: 'Správa je zašifrovaná PGP, ale nemáte uložený súkromný kľúč.' } };
+        if (!keys.length) return { source, info: { ...info, decryptError: tr('Správa je zašifrovaná PGP, ale nemáte uložený súkromný kľúč.') } };
         const r = await openpgp.decrypt({
           message: await openpgp.readMessage({ armoredMessage: armored }),
           decryptionKeys: keys,
@@ -395,14 +396,14 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
             info.trusted = true;
           } catch {
             info.signatureValid = false;
-            info.signatureNote = 'Podpis sa nepodarilo overiť (chýba verejný kľúč odosielateľa alebo nesedí).';
+            info.signatureNote = tr('Podpis sa nepodarilo overiť (chýba verejný kľúč odosielateľa alebo nesedí).');
           }
         }
         raw = `${outer}${CRLF}${inner}`;
         continue;
       } catch (e) {
         log('PGP: dešifrovanie zlyhalo', String(e));
-        return { source, info: { ...info, decryptError: `Správu sa nepodarilo dešifrovať: ${(e as Error).message}` } };
+        return { source, info: { ...info, decryptError: tr('Správu sa nepodarilo dešifrovať: {0}', (e as Error).message) } };
       }
     }
     if ((type === 'application/pkcs7-mime' || type === 'application/x-pkcs7-mime') && !/signed-data/i.test(param(ct, 'smime-type'))) {
@@ -412,7 +413,7 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const p7 = forge.pkcs7.messageFromAsn1(forge.asn1.fromDer(der)) as any;
         const owns = store.smimeAllOwn();
-        if (!owns.length) return { source, info: { ...info, decryptError: 'Správa je zašifrovaná S/MIME, ale nemáte importovaný certifikát (.p12).' } };
+        if (!owns.length) return { source, info: { ...info, decryptError: tr('Správa je zašifrovaná S/MIME, ale nemáte importovaný certifikát (.p12).') } };
         let done = false;
         for (const o of owns) {
           const rcpt = p7.findRecipient(o.cert);
@@ -421,12 +422,12 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
           done = true;
           break;
         }
-        if (!done) return { source, info: { ...info, decryptError: 'Správa nie je zašifrovaná pre žiadny z vašich certifikátov.' } };
+        if (!done) return { source, info: { ...info, decryptError: tr('Správa nie je zašifrovaná pre žiadny z vašich certifikátov.') } };
         const inner = p7.content.getBytes() as string;
         raw = `${outer}${CRLF}${inner}`;
         continue;
       } catch (e) {
-        return { source, info: { ...info, decryptError: `Správu sa nepodarilo dešifrovať: ${(e as Error).message}` } };
+        return { source, info: { ...info, decryptError: tr('Správu sa nepodarilo dešifrovať: {0}', (e as Error).message) } };
       }
     }
     if ((type === 'application/pkcs7-mime' || type === 'application/x-pkcs7-mime') && /signed-data/i.test(param(ct, 'smime-type'))) {

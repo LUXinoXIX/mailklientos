@@ -1,4 +1,5 @@
 // Čítanie RSS 2.0 / Atom / RDF kanálov v rozhraní (DOMParser) a nájdenie kanála na bežnej stránke.
+import { tr } from '../core/i18n';
 export interface NewsItem {
   title: string;
   link: string;
@@ -63,11 +64,11 @@ export async function loadFeed(url: string): Promise<Feed> {
   let f = parseFeed(r.data.text, r.data.url);
   if (!f) {
     const alt = discoverFeed(r.data.text, r.data.url);
-    if (!alt) throw new Error('Na stránke sa nenašiel RSS kanál. Skús adresu kanála (napr. …/feed alebo …/rss).');
+    if (!alt) throw new Error(tr('Na stránke sa nenašiel RSS kanál. Skús adresu kanála (napr. …/feed alebo …/rss).'));
     r = await api.rssFetch(alt);
     if (!r.ok) throw new Error(r.error);
     f = parseFeed(r.data.text, r.data.url);
-    if (!f) throw new Error('Kanál sa nedá prečítať.');
+    if (!f) throw new Error(tr('Kanál sa nedá prečítať.'));
   }
   // bezpečnosť: len http(s) odkazy
   f.items = f.items.filter((i) => i.title && /^https?:\/\//i.test(i.link)).map((i) => ({ ...i, image: i.image && /^https:\/\//i.test(i.image) ? i.image : undefined }));

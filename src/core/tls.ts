@@ -10,6 +10,7 @@ import tls from 'node:tls';
 import type { Security, ServerConfig, TlsPolicy } from './account';
 
 import type { CertInfo, ProbeResult, Protocol } from './tls-types';
+import { tr } from './i18n';
 export type { CertInfo, ProbeResult, Protocol } from './tls-types';
 
 // ---------------------------------------------------------------------------
@@ -106,14 +107,14 @@ export function trustError(
 ): string | null {
   if (policy.certMode === 'ignore') return null;
   if (policy.certMode === 'pinned') {
-    if (!policy.pinnedSha256) return 'Chýba uložený odtlačok certifikátu.';
+    if (!policy.pinnedSha256) return tr('Chýba uložený odtlačok certifikátu.');
     if (!r.fingerprint256 || normFp(r.fingerprint256) !== normFp(policy.pinnedSha256)) {
-      return 'Certifikát servera sa zmenil (odtlačok nesedí s uloženou výnimkou).';
+      return tr('Certifikát servera sa zmenil (odtlačok nesedí s uloženou výnimkou).');
     }
     return null;
   }
-  if (!r.authorized) return 'Certifikát servera nie je dôveryhodný.';
-  if (r.hostnameMismatch) return 'Certifikát nepatrí k zadanému názvu servera.';
+  if (!r.authorized) return tr('Certifikát servera nie je dôveryhodný.');
+  if (r.hostnameMismatch) return tr('Certifikát nepatrí k zadanému názvu servera.');
   return null;
 }
 
@@ -133,18 +134,18 @@ export function verifySocket(sock: unknown, host: string, policy: TlsPolicy): st
 // Vysvetlenie chýb po slovensky
 
 const VERIFY_TEXT: Record<string, string> = {
-  DEPTH_ZERO_SELF_SIGNED_CERT: 'Certifikát je self-signed (podpísaný sám sebou).',
-  SELF_SIGNED_CERT_IN_CHAIN: 'V reťazci je self-signed (interná) certifikačná autorita.',
-  UNABLE_TO_VERIFY_LEAF_SIGNATURE: 'Certifikát vydala neznáma autorita alebo chýba medzicertifikát.',
-  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: 'Certifikát vydala neznáma (interná) autorita.',
-  CERT_HAS_EXPIRED: 'Platnosť certifikátu vypršala.',
-  CERT_NOT_YET_VALID: 'Certifikát ešte nie je platný (skontroluj aj čas v počítači).',
-  ERR_TLS_CERT_ALTNAME_INVALID: 'Certifikát nepatrí k zadanému názvu servera.',
+  DEPTH_ZERO_SELF_SIGNED_CERT: tr('Certifikát je self-signed (podpísaný sám sebou).'),
+  SELF_SIGNED_CERT_IN_CHAIN: tr('V reťazci je self-signed (interná) certifikačná autorita.'),
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE: tr('Certifikát vydala neznáma autorita alebo chýba medzicertifikát.'),
+  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: tr('Certifikát vydala neznáma (interná) autorita.'),
+  CERT_HAS_EXPIRED: tr('Platnosť certifikátu vypršala.'),
+  CERT_NOT_YET_VALID: tr('Certifikát ešte nie je platný (skontroluj aj čas v počítači).'),
+  ERR_TLS_CERT_ALTNAME_INVALID: tr('Certifikát nepatrí k zadanému názvu servera.'),
 };
 
 export function explainVerify(code?: string): string {
   if (!code) return '';
-  return VERIFY_TEXT[code] ?? `Chyba certifikátu: ${code}`;
+  return VERIFY_TEXT[code] ?? tr('Chyba certifikátu: {0}', code);
 }
 
 export function explainError(err: unknown, security: Security): Omit<ProbeResult, 'ok'> {
@@ -153,21 +154,21 @@ export function explainError(err: unknown, security: Security): Omit<ProbeResult
   const msg = String(e?.message ?? err);
   const low = msg.toLowerCase();
   if (code === 'ENOTFOUND' || code === 'EAI_AGAIN')
-    return { message: 'Server sa nenašiel (DNS).', hint: 'Skontroluj názov servera.' };
+    return { message: tr('Server sa nenašiel (DNS).'), hint: tr('Skontroluj názov servera.') };
   if (code === 'ECONNREFUSED')
-    return { message: 'Server odmietol spojenie.', hint: 'Skontroluj port a či je služba na serveri zapnutá.' };
+    return { message: tr('Server odmietol spojenie.'), hint: tr('Skontroluj port a či je služba na serveri zapnutá.') };
   if (code === 'ETIMEDOUT' || code === 'TIMEOUT')
-    return { message: 'Server neodpovedá (časový limit).', hint: 'Port môže blokovať firewall, alebo je zlý port/šifrovanie.' };
+    return { message: tr('Server neodpovedá (časový limit).'), hint: tr('Port môže blokovať firewall, alebo je zlý port/šifrovanie.') };
   if (code === 'ECONNRESET')
     return {
-      message: 'Server ukončil spojenie počas nadväzovania.',
-      hint: 'Pri starších serveroch (Zimbra) zapni „Kompatibilita so starými servermi“.',
+      message: tr('Server ukončil spojenie počas nadväzovania.'),
+      hint: tr('Pri starších serveroch (Zimbra) zapni „Kompatibilita so starými servermi“.'),
       suggestLegacy: true,
     };
   if (low.includes('wrong version number') || low.includes('packet length too long') || low.includes('http request'))
     return {
-      message: 'Na tomto porte server nehovorí priamo cez SSL/TLS.',
-      hint: security === 'ssl' ? 'Skús šifrovanie STARTTLS (IMAP 143, SMTP 587).' : 'Skontroluj port a šifrovanie.',
+      message: tr('Na tomto porte server nehovorí priamo cez SSL/TLS.'),
+      hint: security === 'ssl' ? tr('Skús šifrovanie STARTTLS (IMAP 143, SMTP 587).') : tr('Skontroluj port a šifrovanie.'),
     };
   if (
     low.includes('unsupported protocol') ||
@@ -184,13 +185,13 @@ export function explainError(err: unknown, security: Security): Omit<ProbeResult
     low.includes('no_ciphers')
   )
     return {
-      message: 'Server používa staré šifrovanie (TLS 1.0/1.1 alebo slabé šifry/kľúče).',
-      hint: 'Zapni „Kompatibilita so starými servermi (Zimbra)“ v nastaveniach konta.',
+      message: tr('Server používa staré šifrovanie (TLS 1.0/1.1 alebo slabé šifry/kľúče).'),
+      hint: tr('Zapni „Kompatibilita so starými servermi (Zimbra)“ v nastaveniach konta.'),
       suggestLegacy: true,
     };
   if (low.includes('starttls'))
-    return { message: 'Server nepodporuje STARTTLS.', hint: 'Skús šifrovanie SSL/TLS (port 993 / 465).' };
-  return { message: `Spojenie zlyhalo: ${msg}` };
+    return { message: tr('Server nepodporuje STARTTLS.'), hint: tr('Skús šifrovanie SSL/TLS (port 993 / 465).') };
+  return { message: tr('Spojenie zlyhalo: {0}', msg) };
 }
 
 // ---------------------------------------------------------------------------
@@ -205,7 +206,7 @@ function readUntil(sock: net.Socket, done: (text: string) => boolean, timeoutMs:
       if (done(buf)) finish();
     };
     const onErr = (e: Error) => finish(e);
-    const onEnd = () => finish(Object.assign(new Error('Server ukončil spojenie'), { code: 'ECONNRESET' }));
+    const onEnd = () => finish(Object.assign(new Error(tr('Server ukončil spojenie')), { code: 'ECONNRESET' }));
     function finish(e?: Error) {
       clearTimeout(timer);
       sock.off('data', onData);
@@ -229,13 +230,13 @@ const smtpComplete = (t: string) => /^\d{3} /m.test(lastLine(t)) && t.endsWith('
 async function startTls(sock: net.Socket, proto: Protocol, timeoutMs: number): Promise<void> {
   if (proto === 'imap') {
     const greet = await readUntil(sock, (t) => t.includes('\r\n'), timeoutMs);
-    if (!/^\* (OK|PREAUTH)/i.test(greet)) throw new Error(`Neočakávaný pozdrav IMAP: ${greet.trim()}`);
+    if (!/^\* (OK|PREAUTH)/i.test(greet)) throw new Error(tr('Neočakávaný pozdrav IMAP: {0}', greet.trim()));
     sock.write('A1 STARTTLS\r\n');
     const res = await readUntil(sock, (t) => /^A1 /m.test(t) && t.endsWith('\r\n'), timeoutMs);
     if (!/^A1 OK/im.test(res)) throw new Error(`Server odmietol STARTTLS: ${lastLine(res)}`);
   } else {
     const greet = await readUntil(sock, smtpComplete, timeoutMs);
-    if (!greet.startsWith('220')) throw new Error(`Neočakávaný pozdrav SMTP: ${greet.trim()}`);
+    if (!greet.startsWith('220')) throw new Error(tr('Neočakávaný pozdrav SMTP: {0}', greet.trim()));
     sock.write('EHLO mailklient\r\n');
     const ehlo = await readUntil(sock, smtpComplete, timeoutMs);
     if (!/STARTTLS/i.test(ehlo)) throw new Error('Server nepodporuje STARTTLS.');
@@ -295,8 +296,8 @@ export async function probeServer(cfg: ServerConfig, proto: Protocol, timeoutMs 
       return {
         ok: true,
         protocol: null,
-        message: `Spojenie bez šifrovania funguje. Server: ${g.trim().slice(0, 80)}`,
-        hint: 'Heslo pôjde po sieti nešifrované. Používaj len v dôveryhodnej sieti.',
+        message: tr('Spojenie bez šifrovania funguje. Server: {0}', g.trim().slice(0, 80)),
+        hint: tr('Heslo pôjde po sieti nešifrované. Používaj len v dôveryhodnej sieti.'),
       };
     }
     const base = { ...buildTlsOptions(cfg.host, cfg.tls), rejectUnauthorized: false };
@@ -336,7 +337,7 @@ export async function probeServer(cfg: ServerConfig, proto: Protocol, timeoutMs 
         verifyError,
         hostnameMismatch,
         message: `${err} ${why}`.trim(),
-        hint: 'Ak serveru dôveruješ (napr. firemná Zimbra), over odtlačok a ulož výnimku pre toto konto.',
+        hint: tr('Ak serveru dôveruješ (napr. firemná Zimbra), over odtlačok a ulož výnimku pre toto konto.'),
       };
     }
     return {
@@ -346,8 +347,8 @@ export async function probeServer(cfg: ServerConfig, proto: Protocol, timeoutMs 
       cert,
       verifyError,
       hostnameMismatch,
-      message: `Zabezpečené spojenie funguje (${proto_}).`,
-      hint: oldProto ? 'Server používa zastaraný protokol TLS. Odporúča sa aktualizovať server.' : undefined,
+      message: tr('Zabezpečené spojenie funguje ({0}).', proto_),
+      hint: oldProto ? tr('Server používa zastaraný protokol TLS. Odporúča sa aktualizovať server.') : undefined,
     };
   } catch (e) {
     return { ok: false, ...explainError(e, cfg.security) };
@@ -369,12 +370,12 @@ export async function autodetect(
   const order: Array<[Security, number]> =
     proto === 'imap' ? [['ssl', 993], ['starttls', 143]] : [['ssl', 465], ['starttls', 587]];
   const tried: string[] = [];
-  let last: ProbeResult = { ok: false, message: 'Nič sa nepodarilo.' };
+  let last: ProbeResult = { ok: false, message: tr('Nič sa nepodarilo.') };
   for (const [security, port] of order) {
     for (const legacy of [false, true]) {
       const cfg: ServerConfig = { host, port, security, tls: { certMode: 'strict', legacy } };
       const r = await probeServer(cfg, proto, timeoutMs);
-      tried.push(`${security}:${port}${legacy ? ' (staré TLS)' : ''} → ${r.ok ? 'OK' : r.needsTrust ? 'certifikát' : r.message}`);
+      tried.push(`${security}:${port}${legacy ? tr(' (staré TLS)') : ''} → ${r.ok ? 'OK' : r.needsTrust ? tr('certifikát') : r.message}`);
       // spojenie funguje (aj keď treba potvrdiť certifikát) → máme výsledok
       if (r.ok || r.needsTrust) return { config: cfg, result: r, tried };
       last = r;

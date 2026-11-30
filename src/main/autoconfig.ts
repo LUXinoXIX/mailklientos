@@ -5,6 +5,7 @@ import { net } from 'electron';
 import type { Security } from '../core/account';
 import type { AutoConfigResult, AutoServer } from '../core/api';
 
+import { tr } from '../core/i18n';
 async function fetchText(url: string, ms = 6000): Promise<string | null> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
@@ -55,7 +56,7 @@ export async function autoconfig(email: string): Promise<AutoConfigResult | null
   const tries: Array<[string, string]> = [
     [`https://autoconfig.${domain}/mail/config-v1.1.xml?emailaddress=${q}`, `autoconfig.${domain}`],
     [`https://${domain}/.well-known/autoconfig/mail/config-v1.1.xml?emailaddress=${q}`, domain],
-    [`https://autoconfig.thunderbird.net/v1.1/${domain}`, 'databáza Thunderbirdu (ISPDB)'],
+    [`https://autoconfig.thunderbird.net/v1.1/${domain}`, tr('databáza Thunderbirdu (ISPDB)')],
   ];
   for (const [url, source] of tries) {
     const xml = await fetchText(url);
@@ -69,7 +70,7 @@ export async function autoconfig(email: string): Promise<AutoConfigResult | null
     for (let i = Math.max(0, parts.length - 3); i < parts.length - 1; i++) {
       const base = parts.slice(i).join('.');
       const xml = await fetchText(`https://autoconfig.thunderbird.net/v1.1/${base}`);
-      const r = xml && parse(xml, `databáza Thunderbirdu (MX ${base})`, domain);
+      const r = xml && parse(xml, tr('databáza Thunderbirdu (MX {0})', base), domain);
       if (r) return r;
     }
   } catch {

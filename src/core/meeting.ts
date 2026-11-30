@@ -3,6 +3,7 @@
 // a zároveň do miesta a popisu, aby ho videli aj programy, ktoré tieto vlastnosti nepoznajú (staršia Zimbra, telefóny).
 import type { CalEvent } from './ical';
 
+import { tr } from './i18n';
 export type MeetingKind = 'teams' | 'teams-personal' | 'jitsi' | 'google' | 'zoom' | 'other';
 
 export interface MeetingSettings {
@@ -30,7 +31,7 @@ export const MEETING_LABEL: Record<MeetingKind, string> = {
   jitsi: 'Jitsi Meet',
   google: 'Google Meet',
   zoom: 'Zoom',
-  other: 'Online schôdza',
+  other: tr('Online schôdza'),
 };
 
 /** Druh schôdze podľa adresy (vlastný Jitsi server sa spozná podľa nastavenia). */
@@ -94,7 +95,7 @@ export function newJitsiUrl(server: string | undefined, title: string): string {
   return `${base}/${words.join('') || 'Schodza'}-${rnd}`;
 }
 
-const BLOCK_START = '────────── Online schôdza ──────────';
+const BLOCK_START = tr('────────── Online schôdza ──────────');
 
 /** Pripojí k udalosti odkaz: vlastnosť, miesto (ak je prázdne) a blok v popise; starý blok nahradí. */
 export function applyMeeting(e: CalEvent, url: string | null, jitsiServer?: string): CalEvent {
@@ -105,7 +106,7 @@ export function applyMeeting(e: CalEvent, url: string | null, jitsiServer?: stri
   if (!url) return { ...e, onlineUrl: undefined, location: loc, description: desc || undefined };
   const kind = meetingKindOf(url, jitsiServer);
   const label = MEETING_LABEL[kind];
-  const block = [BLOCK_START, `${label} – pripojiť sa:`, url, kind === 'jitsi' ? 'Funguje v prehliadači, bez inštalácie.' : ''].filter(Boolean).join('\n');
+  const block = [BLOCK_START, tr('{0} – pripojiť sa:', label), url, kind === 'jitsi' ? tr('Funguje v prehliadači, bez inštalácie.') : ''].filter(Boolean).join('\n');
   // pozvánka z Outlooku už odkaz v texte má → nepridávať druhýkrát
   if (desc.includes(url)) return { ...e, onlineUrl: url, location: loc || label, description: desc };
   return { ...e, onlineUrl: url, location: loc || label, description: (desc ? `${desc}\n\n` : '') + block };

@@ -10,53 +10,54 @@ import { accountPartition, type M365Account } from '../../core/account';
 import { ACCOUNT_COLORS, accountColor } from '../theme';
 import { MailIcon, TeamsIcon, WebmailIcon } from '../icons';
 
+import { tr } from '../../core/i18n';
 export function AddAccountChooser(props: { onClose: () => void; onImap: () => void; onGmail?: () => void; onM365: (host: 'office' | 'live' | 'web') => void }) {
   return (
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface className="chooser-dialog">
         <DialogBody>
-          <DialogTitle>Pridať konto</DialogTitle>
+          <DialogTitle>{tr('Pridať konto')}</DialogTitle>
           <DialogContent className="chooser">
             <button className="chooser-card" onClick={props.onImap}>
               <MailIcon />
               <span>
-                <b>E-mail (IMAP / SMTP)</b>
-                <span className="muted">Zimbra, Seznam, firemný server… Plnohodnotný poštový klient v aplikácii.</span>
+                <b>{tr('E-mail (IMAP / SMTP)')}</b>
+                <span className="muted">{tr('Zimbra, Seznam, firemný server… Plnohodnotný poštový klient v aplikácii.')}</span>
               </span>
             </button>
             {props.onGmail && (
               <button className="chooser-card" onClick={props.onGmail}>
                 <MailIcon />
                 <span>
-                  <b>Gmail (Google)</b>
-                  <span className="muted">Osobný Gmail aj Google Workspace. Prihlásenie cez Google (pošta, kalendár, kontakty) alebo heslom pre aplikácie. Štítky, archív a vlákna ako v Gmaile.</span>
+                  <b>{tr('Gmail (Google)')}</b>
+                  <span className="muted">{tr('Osobný Gmail aj Google Workspace. Prihlásenie cez Google (pošta, kalendár, kontakty) alebo heslom pre aplikácie. Štítky, archív a vlákna ako v Gmaile.')}</span>
                 </span>
               </button>
             )}
             <button className="chooser-card" onClick={() => props.onM365('office')}>
               <TeamsIcon />
               <span>
-                <b>Outlook – firemný (Microsoft 365)</b>
-                <span className="muted">Pracovné alebo školské konto. Vložený Outlook na webe a firemné aplikácie: Teams, Planner, SharePoint, OneDrive pre prácu, Word, Excel, Copilot…</span>
+                <b>{tr('Outlook – firemný (Microsoft 365)')}</b>
+                <span className="muted">{tr('Pracovné alebo školské konto. Vložený Outlook na webe a firemné aplikácie: Teams, Planner, SharePoint, OneDrive pre prácu, Word, Excel, Copilot…')}</span>
               </span>
             </button>
             <button className="chooser-card" onClick={() => props.onM365('live')}>
               <MailIcon />
               <span>
-                <b>Outlook – osobný (Outlook.com, Hotmail, Live)</b>
-                <span className="muted">Osobné konto Microsoft. Vložený Outlook.com a osobné aplikácie: OneDrive, Word, Excel, OneNote, Copilot…</span>
+                <b>{tr('Outlook – osobný (Outlook.com, Hotmail, Live)')}</b>
+                <span className="muted">{tr('Osobné konto Microsoft. Vložený Outlook.com a osobné aplikácie: OneDrive, Word, Excel, OneNote, Copilot…')}</span>
               </span>
             </button>
             <button className="chooser-card" onClick={() => props.onM365('web')}>
               <WebmailIcon />
               <span>
-                <b>Webmail (vložená stránka)</b>
-                <span className="muted">Ľubovoľná webová pošta – napr. mail.firma.sk, Zimbra, Roundcube, SOGo. Zobrazí sa ako stránka v okne s vlastným prihlásením, ako Outlook na webe.</span>
+                <b>{tr('Webmail (vložená stránka)')}</b>
+                <span className="muted">{tr('Ľubovoľná webová pošta – napr. mail.firma.sk, Zimbra, Roundcube, SOGo. Zobrazí sa ako stránka v okne s vlastným prihlásením, ako Outlook na webe.')}</span>
               </span>
             </button>
           </DialogContent>
           <DialogActions>
-            <Button onClick={props.onClose}>Zrušiť</Button>
+            <Button onClick={props.onClose}>{tr('Zrušiť')}</Button>
           </DialogActions>
         </DialogBody>
       </DialogSurface>
@@ -74,7 +75,7 @@ export function M365Dialog(props: {
   onDeleted: () => void;
 }) {
   const e = props.edit;
-  const [name, setName] = useState(e?.name ?? (props.host === 'web' ? 'Webmail' : props.host === 'live' ? 'Outlook osobný' : 'Outlook firemný'));
+  const [name, setName] = useState(e?.name ?? (props.host === 'web' ? 'Webmail' : props.host === 'live' ? tr('Outlook osobný') : tr('Outlook firemný')));
   const [webUrl, setWebUrl] = useState(e?.webUrl ?? '');
   const [ignoreCert, setIgnoreCert] = useState(!!e?.webIgnoreCert);
   const [railOff, setRailOff] = useState(!!e?.railOff);
@@ -94,7 +95,7 @@ export function M365Dialog(props: {
 
   async function save() {
     if (!window.mailApi) return;
-    if (!name.trim()) return setError('Zadaj názov konta.');
+    if (!name.trim()) return setError(tr('Zadaj názov konta.'));
     let url = webUrl.trim();
     if (web) {
       if (url && !/^https?:\/\//i.test(url)) url = `https://${url}`;
@@ -126,7 +127,7 @@ export function M365Dialog(props: {
     setBusy(true);
     if (web && webUser.trim() && !webPass && !hasStored) {
       setBusy(false);
-      return setError('Zadaj heslo, alebo vymaž prihlasovacie meno, ak ho nechceš ukladať.');
+      return setError(tr('Zadaj heslo, alebo vymaž prihlasovacie meno, ak ho nechceš ukladať.'));
     }
     const r = await window.mailApi.saveAccount(acc, web && webPass ? webPass : undefined);
     setBusy(false);
@@ -157,23 +158,23 @@ export function M365Dialog(props: {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface className="compose-dialog">
         <DialogBody>
-          <DialogTitle>{web ? (e ? 'Nastavenia webmailu' : 'Nový webmail') : e ? 'Nastavenia konta Microsoft 365' : 'Nové konto Microsoft 365'}</DialogTitle>
+          <DialogTitle>{web ? (e ? tr('Nastavenia webmailu') : tr('Nový webmail')) : e ? tr('Nastavenia konta Microsoft 365') : tr('Nové konto Microsoft 365')}</DialogTitle>
           <DialogContent className="dialog-content">
             <MessageBar intent="info">
               <MessageBarBody>
                 {web
-                  ? 'Webová pošta sa zobrazí ako stránka v okne s vlastným prihlásením. Heslo môžeš uložiť nižšie – program ho vyplní na prihlasovacej stránke.'
-                  : 'Konto sa zobrazí ako vložený Outlook na webe. Prihlásiš sa priamo v ňom (aj s overením MFA); aplikácia heslo neukladá.'}
+                  ? tr('Webová pošta sa zobrazí ako stránka v okne s vlastným prihlásením. Heslo môžeš uložiť nižšie – program ho vyplní na prihlasovacej stránke.')
+                  : tr('Konto sa zobrazí ako vložený Outlook na webe. Prihlásiš sa priamo v ňom (aj s overením MFA); aplikácia heslo neukladá.')}
               </MessageBarBody>
             </MessageBar>
             {web && (
-              <Field label="Adresa webmailu" required>
+              <Field label={tr('Adresa webmailu')} required>
                 <Input value={webUrl} placeholder="https://mail.firma.sk" onChange={(_, d) => setWebUrl(d.value)} />
               </Field>
             )}
             {!web && (
               <Checkbox
-                label="Zobraziť pás aplikácií vľavo (Pošta, Kalendár, Teams, Word…). Poradie a výber upravíš ceruzkou dole v páse."
+                label={tr('Zobraziť pás aplikácií vľavo (Pošta, Kalendár, Teams, Word…). Poradie a výber upravíš ceruzkou dole v páse.')}
                 checked={!railOff}
                 onChange={(_, d) => setRailOff(!d.checked)}
               />
@@ -181,49 +182,49 @@ export function M365Dialog(props: {
             {web && (
               <div className="webmail-cred">
                 <div className="grid2">
-                  <Field label="Prihlasovacie meno" hint="Nepovinné. Program ho s heslom vyplní na prihlasovacej stránke.">
-                    <Input value={webUser} autoComplete="off" placeholder="meno alebo meno@firma.sk" onChange={(_, d) => setWebUser(d.value)} />
+                  <Field label={tr('Prihlasovacie meno')} hint={tr('Nepovinné. Program ho s heslom vyplní na prihlasovacej stránke.')}>
+                    <Input value={webUser} autoComplete="off" placeholder={tr('meno alebo meno@firma.sk')} onChange={(_, d) => setWebUser(d.value)} />
                   </Field>
-                  <Field label="Heslo" hint={hasStored ? 'Heslo je uložené. Nové zadaj len pri zmene.' : 'Uloží sa zašifrované v trezore systému (ako heslá IMAP kont).'}>
+                  <Field label={tr('Heslo')} hint={hasStored ? tr('Heslo je uložené. Nové zadaj len pri zmene.') : tr('Uloží sa zašifrované v trezore systému (ako heslá IMAP kont).')}>
                     <Input type="password" value={webPass} autoComplete="new-password" placeholder={hasStored ? '••••••••' : ''} disabled={!webUser.trim()} onChange={(_, d) => setWebPass(d.value)} />
                   </Field>
                 </div>
-                <Checkbox label="Po vyplnení sa rovno prihlásiť" checked={autoLogin} disabled={!webUser.trim()} onChange={(_, d) => setAutoLogin(!!d.checked)} />
-                {hasStored && !webUser.trim() && <span className="muted small">Uložené heslo sa po uložení zabudne.</span>}
+                <Checkbox label={tr('Po vyplnení sa rovno prihlásiť')} checked={autoLogin} disabled={!webUser.trim()} onChange={(_, d) => setAutoLogin(!!d.checked)} />
+                {hasStored && !webUser.trim() && <span className="muted small">{tr('Uložené heslo sa po uložení zabudne.')}</span>}
               </div>
             )}
             {web && (
               <Checkbox
-                label="Dôverovať certifikátu servera, aj keď je neplatný (interný server, vlastný certifikát)"
+                label={tr('Dôverovať certifikátu servera, aj keď je neplatný (interný server, vlastný certifikát)')}
                 checked={ignoreCert}
                 onChange={(_, d) => setIgnoreCert(!!d.checked)}
               />
             )}
-            <Field label="Názov v páse kont">
+            <Field label={tr('Názov v páse kont')}>
               <Input value={name} onChange={(_, d) => setName(d.value)} />
             </Field>
-            <Field label="Ikonka v páse kont">
+            <Field label={tr('Ikonka v páse kont')}>
               <AccountIconPicker value={icon} color={color} fallback={initials(name || '?')} onChange={setIcon} />
             </Field>
-            <Field label="Štítok v zbalenom páse kont" hint={web ? 'Max. 8 znakov. Prázdne = WEBMAIL.' : 'Max. 8 znakov. Prázdne = MS365 (firemné) alebo MSO (osobné).'}>
+            <Field label={tr('Štítok v zbalenom páse kont')} hint={web ? tr('Max. 8 znakov. Prázdne = WEBMAIL.') : tr('Max. 8 znakov. Prázdne = MS365 (firemné) alebo MSO (osobné).')}>
               <Input value={short} maxLength={8} placeholder={web ? 'WEBMAIL' : host === 'live' ? 'MSO' : 'MS365'} onChange={(_, d) => setShort(d.value.toUpperCase())} />
             </Field>
-            <Field label="E-mail (len na zobrazenie)">
+            <Field label={tr('E-mail (len na zobrazenie)')}>
               <Input value={email} placeholder="meno@firma.sk" onChange={(_, d) => setEmail(d.value)} />
             </Field>
-            {!web && <Field label="Typ konta">
+            {!web && <Field label={tr('Typ konta')}>
               <RadioGroup value={host} onChange={(_, d) => setHost(d.value as 'office' | 'live')}>
-                <Radio value="office" label="Firemné alebo školské (Microsoft 365, outlook.office.com)" />
-                <Radio value="live" label="Osobné (Outlook.com, Hotmail, Live – outlook.live.com)" />
+                <Radio value="office" label={tr('Firemné alebo školské (Microsoft 365, outlook.office.com)')} />
+                <Radio value="live" label={tr('Osobné (Outlook.com, Hotmail, Live – outlook.live.com)')} />
               </RadioGroup>
             </Field>}
-            <Field label="Farba">
+            <Field label={tr('Farba')}>
               <div className="row colors">
                 {ACCOUNT_COLORS.map((c) => (
-                  <button key={c} className={`swatch ${c === color ? 'on' : ''}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={`Farba ${c}`} />
+                  <button key={c} className={`swatch ${c === color ? 'on' : ''}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={tr('Farba {0}', c)} />
                 ))}
-                <label className={`swatch custom ${ACCOUNT_COLORS.includes(color) ? '' : 'on'}`} title="Vlastná farba" style={{ background: ACCOUNT_COLORS.includes(color) ? undefined : color }}>
-                  <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Vlastná farba konta" />
+                <label className={`swatch custom ${ACCOUNT_COLORS.includes(color) ? '' : 'on'}`} title={tr('Vlastná farba')} style={{ background: ACCOUNT_COLORS.includes(color) ? undefined : color }}>
+                  <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label={tr('Vlastná farba konta')} />
                 </label>
               </div>
             </Field>
@@ -233,18 +234,18 @@ export function M365Dialog(props: {
             {confirmDelete ? (
               // potvrdenie priamo v lište tlačidiel – vždy viditeľné (v obsahu dialógu bolo pod posúvaním a nebolo ho vidieť)
               <>
-                <span className="confirm-del">Odstrániť konto z aplikácie a vymazať jeho prihlásenie? Pošta {web ? 'na serveri' : 'v Microsoft 365'} zostane nedotknutá.</span>
+                <span className="confirm-del">{web ? tr('Odstrániť konto z aplikácie a vymazať jeho prihlásenie? Pošta na serveri zostane nedotknutá.') : tr('Odstrániť konto z aplikácie a vymazať jeho prihlásenie? Pošta v Microsoft 365 zostane nedotknutá.')}</span>
                 <div className="grow" />
-                <Button appearance="primary" disabled={busy} onClick={() => void remove()}>{busy ? 'Odstraňujem…' : 'Odstrániť'}</Button>
-                <Button disabled={busy} onClick={() => setConfirmDelete(false)}>Nie</Button>
+                <Button appearance="primary" disabled={busy} onClick={() => void remove()}>{busy ? tr('Odstraňujem…') : tr('Odstrániť')}</Button>
+                <Button disabled={busy} onClick={() => setConfirmDelete(false)}>{tr('Nie')}</Button>
               </>
             ) : (
               <>
-                {e && <Button appearance="subtle" onClick={() => setConfirmDelete(true)}>Odstrániť konto</Button>}
-                {e && <Button appearance="subtle" onClick={() => void signOut()}>Odhlásiť</Button>}
+                {e && <Button appearance="subtle" onClick={() => setConfirmDelete(true)}>{tr('Odstrániť konto')}</Button>}
+                {e && <Button appearance="subtle" onClick={() => void signOut()}>{tr('Odhlásiť')}</Button>}
                 <div className="grow" />
-                <Button appearance="primary" disabled={busy} onClick={() => void save()}>Uložiť</Button>
-                <Button onClick={props.onClose}>Zrušiť</Button>
+                <Button appearance="primary" disabled={busy} onClick={() => void save()}>{tr('Uložiť')}</Button>
+                <Button onClick={props.onClose}>{tr('Zrušiť')}</Button>
               </>
             )}
           </DialogActions>

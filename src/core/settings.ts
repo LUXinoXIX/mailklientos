@@ -1,4 +1,5 @@
 // Nastavenia pravého panela: vložené weby a spúšťače programov. Čisté typy a predvoľby.
+import { tr } from './i18n';
 
 export interface WebItem {
   id: string;
@@ -12,6 +13,8 @@ export interface LauncherItem {
   /** Cesta k programu (.exe, .app, skript) alebo URL schéma (ms-word:, teams:, https://…). */
   target: string;
   args?: string[];
+  /** vlastná ikona (data URL, max. 64 px); bez nej sa berie ikona programu */
+  icon?: string;
 }
 
 export interface Signature {
@@ -105,6 +108,8 @@ export interface AppSettings {
   accountListPinned?: boolean;
   /** náhľad kalendára / úloh vedľa čítacieho panela v pošte */
   myDay?: { calendar: boolean; tasks: boolean };
+  /** jazyk rozhrania (sk, en, de, cs, hu, pl, uk, he, ar); chýba = slovenčina */
+  language?: string;
   /** online schôdze v udalostiach (Teams cez zvolené Outlook konto, Jitsi server) */
   meetings?: import('./meeting').MeetingSettings;
   /** karta „Kalendáre (ICS)“ v spoločnom pravom paneli */
@@ -221,22 +226,22 @@ export interface SavedSearch {
 /** Kde hľadať: ako v eM Cliente / Thunderbirde. */
 export type SearchField = 'all' | 'people' | 'subject' | 'body' | 'from' | 'to';
 export const SEARCH_FIELDS: Array<{ id: SearchField; label: string }> = [
-  { id: 'all', label: 'Predmet, odosielateľ, príjemcovia a text' },
-  { id: 'people', label: 'Predmet, odosielateľ a príjemcovia' },
+  { id: 'all', label: tr('Predmet, odosielateľ, príjemcovia a text') },
+  { id: 'people', label: tr('Predmet, odosielateľ a príjemcovia') },
   { id: 'subject', label: 'Predmet' },
-  { id: 'body', label: 'Text správy' },
-  { id: 'from', label: 'Odosielateľ' },
-  { id: 'to', label: 'Príjemcovia' },
+  { id: 'body', label: tr('Text správy') },
+  { id: 'from', label: tr('Odosielateľ') },
+  { id: 'to', label: tr('Príjemcovia') },
 ];
 
 export const PIN_KEYWORD = '$Pinned';
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: '$label1', name: 'Dôležité', color: '#c50f1f' },
-  { id: '$label2', name: 'Práca', color: '#d83b01' },
-  { id: '$label3', name: 'Osobné', color: '#107c10' },
-  { id: '$label4', name: 'Úlohy', color: '#0f6cbd' },
-  { id: '$label5', name: 'Neskôr', color: '#6d28d9' },
+  { id: '$label1', name: tr('Dôležité'), color: '#c50f1f' },
+  { id: '$label2', name: tr('Práca'), color: '#d83b01' },
+  { id: '$label3', name: tr('Osobné'), color: '#107c10' },
+  { id: '$label4', name: tr('Úlohy'), color: '#0f6cbd' },
+  { id: '$label5', name: tr('Neskôr'), color: '#6d28d9' },
 ];
 
 export const categoriesOf = (s: AppSettings) => s.categories ?? DEFAULT_CATEGORIES;
@@ -275,7 +280,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   signatureDefaults: {},
   // príklad vlastnej témy, ktorý si používateľ vybral v návrhu tém
   customThemes: [
-    { id: 'custom-moja', name: 'Moja téma', dark: false, accent: '#2F6F5E', top: '#2F6F5E', rail: '#e3e6ea', pane: '#f5f6f7', read: '#ffffff', text: '#242424', radius: 6 },
+    { id: 'custom-moja', name: tr('Moja téma'), dark: false, accent: '#2F6F5E', top: '#2F6F5E', rail: '#e3e6ea', pane: '#f5f6f7', read: '#ffffff', text: '#242424', radius: 6 },
   ],
 };
 
@@ -283,9 +288,33 @@ export const DEFAULT_SETTINGS: AppSettings = {
 export const webPartition = (id: string) => `persist:web-${id}`;
 
 /** Doplní https:// a overí, že ide o webovú adresu. */
+/** je adresa lokálny súbor (file://) */
+export const isFileUrl = (url: string) => /^file:/i.test(url);
+/** krátky popis adresy na zobrazenie: pri súbore jeho názov, inak adresa bez https:// */
+export function urlLabel(url: string): string {
+  if (!isFileUrl(url)) return url.replace(/^https?:\/\//, '');
+  try {
+    return decodeURIComponent(new URL(url).pathname.split('/').pop() || url);
+  } catch {
+    return url;
+  }
+}
+
 export function normalizeUrl(input: string): string | null {
-  const t = input.trim();
+  let t = input.trim().replace(/^"(.*)"$/, '$1');
   if (!t) return null;
+  // lokálny súbor: cesta Windows (C:\…\x.html, \\server\…) alebo macOS/Linux (/Users/…/x.html) → file:// adresa
+  if (/^[a-z]:[\\/]/i.test(t)) t = 'file:///' + encodeURI(t.replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F');
+  else if (/^\\\\[^\\]/.test(t)) t = 'file:' + encodeURI(t.replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F');
+  else if (t.startsWith('/')) t = 'file://' + encodeURI(t).replace(/#/g, '%23').replace(/\?/g, '%3F');
+  if (/^file:/i.test(t)) {
+    try {
+      const u = new URL(t);
+      return /\.(html?|xhtml|svg|pdf|txt)$/i.test(decodeURIComponent(u.pathname)) ? u.toString() : null;
+    } catch {
+      return null;
+    }
+  }
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`;
   try {
     const u = new URL(withScheme);

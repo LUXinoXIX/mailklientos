@@ -9,6 +9,7 @@ import type { AccountConfig } from '../core/account';
 import { log } from './diagnostics';
 import { UserError, withImap } from './mail';
 
+import { tr } from '../core/i18n';
 const safe = (n: string) => n.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 150) || 'sprava';
 const win = () => BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null;
 const progress = (text: string) => {
@@ -17,14 +18,14 @@ const progress = (text: string) => {
 
 export async function exportEml(acc: AccountConfig, folder: string, uid: number, subject: string) {
   const w = win();
-  const opts = { title: 'Uložiť správu', defaultPath: path.join(os.homedir(), 'Documents', `${safe(subject)}.eml`), filters: [{ name: 'E-mail', extensions: ['eml'] }] };
+  const opts = { title: tr('Uložiť správu'), defaultPath: path.join(os.homedir(), 'Documents', `${safe(subject)}.eml`), filters: [{ name: 'E-mail', extensions: ['eml'] }] };
   const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
   if (r.canceled || !r.filePath) return '';
   const src: Buffer = await withImap(acc, async (c) => {
     const lock = await c.getMailboxLock(folder);
     try {
       const m = await c.fetchOne(String(uid), { source: true }, { uid: true });
-      if (!m?.source) throw new UserError('Správa sa nenašla.');
+      if (!m?.source) throw new UserError(tr('Správa sa nenašla.'));
       return m.source as Buffer;
     } finally {
       lock.release();
@@ -37,7 +38,7 @@ export async function exportEml(acc: AccountConfig, folder: string, uid: number,
 /** Celý priečinok do jedného súboru .mbox (formát mboxrd, otvorí ho aj Thunderbird). */
 export async function exportMbox(acc: AccountConfig, folder: string) {
   const w = win();
-  const opts = { title: 'Exportovať priečinok', defaultPath: path.join(os.homedir(), 'Documents', `${safe(folder)}.mbox`), filters: [{ name: 'mbox', extensions: ['mbox'] }] };
+  const opts = { title: tr('Exportovať priečinok'), defaultPath: path.join(os.homedir(), 'Documents', `${safe(folder)}.mbox`), filters: [{ name: 'mbox', extensions: ['mbox'] }] };
   const r = w ? await dialog.showSaveDialog(w, opts) : await dialog.showSaveDialog(opts);
   if (r.canceled || !r.filePath) return { file: '', count: 0 };
   const out = fs.createWriteStream(r.filePath);
@@ -53,7 +54,7 @@ export async function exportMbox(acc: AccountConfig, folder: string) {
         out.write(`From ${from} ${date}\n`, 'binary');
         out.write(body.endsWith('\n') ? body : `${body}\n`, 'binary');
         out.write('\n', 'binary');
-        if (++count % 50 === 0) progress(`Export: ${count} správ…`);
+        if (++count % 50 === 0) progress(tr('Export: {0} správ…', count));
       }
     } finally {
       lock.release();
@@ -93,7 +94,7 @@ async function appendAll(acc: AccountConfig, folder: string, messages: AsyncIter
     for await (const raw of messages) {
       if (raw.length < 20) continue;
       await c.append(target, raw, ['\\Seen']);
-      if (++count % 25 === 0) progress(`Import do „${folder}“: ${count} správ…`);
+      if (++count % 25 === 0) progress(tr('Import do „{0}“: {1} správ…', folder, count));
     }
   });
   return count;
@@ -102,7 +103,7 @@ async function appendAll(acc: AccountConfig, folder: string, messages: AsyncIter
 /** Import súborov .eml a .mbox do priečinka (predvolene „Import“). */
 export async function importFiles(acc: AccountConfig, folder: string) {
   const w = win();
-  const opts = { title: 'Importovať poštu', properties: ['openFile', 'multiSelections'] as Array<'openFile' | 'multiSelections'>, filters: [{ name: 'E-maily', extensions: ['eml', 'mbox', 'mbx'] }, { name: 'Všetky súbory', extensions: ['*'] }] };
+  const opts = { title: tr('Importovať poštu'), properties: ['openFile', 'multiSelections'] as Array<'openFile' | 'multiSelections'>, filters: [{ name: 'E-maily', extensions: ['eml', 'mbox', 'mbx'] }, { name: tr('Všetky súbory'), extensions: ['*'] }] };
   const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
   if (r.canceled || !r.filePaths.length) return 0;
   let total = 0;
@@ -137,13 +138,13 @@ function findThunderbirdMboxes(root: string, base = root, out: Array<{ file: str
 export async function importThunderbird(acc: AccountConfig) {
   const w = win();
   const defaultPath = process.env.APPDATA ? path.join(process.env.APPDATA, 'Thunderbird', 'Profiles') : os.homedir();
-  const opts = { title: 'Vyberte profil Thunderbirdu (priečinok …default-release)', defaultPath, properties: ['openDirectory'] as Array<'openDirectory'> };
+  const opts = { title: tr('Vyberte profil Thunderbirdu (priečinok …default-release)'), defaultPath, properties: ['openDirectory'] as Array<'openDirectory'> };
   const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
   if (r.canceled || !r.filePaths[0]) return { folders: 0, messages: 0 };
   const root = r.filePaths[0];
   const roots = ['Mail', 'ImapMail'].map((x) => path.join(root, x)).filter((x) => fs.existsSync(x));
   const boxes = (roots.length ? roots : [root]).flatMap((x) => findThunderbirdMboxes(x));
-  if (!boxes.length) throw new UserError('V zvolenom priečinku sa nenašli priečinky pošty Thunderbirdu.', 'Vyberte priečinok profilu, napr. …\\Thunderbird\\Profiles\\abcd.default-release.');
+  if (!boxes.length) throw new UserError(tr('V zvolenom priečinku sa nenašli priečinky pošty Thunderbirdu.'), tr('Vyberte priečinok profilu, napr. …\\Thunderbird\\Profiles\\abcd.default-release.'));
   let messages = 0;
   for (const b of boxes) messages += await appendAll(acc, `Thunderbird/${b.name}`, readMbox(b.file));
   log(`import Thunderbird: ${boxes.length} priečinkov, ${messages} správ`);
@@ -157,7 +158,7 @@ export async function messageAsFile(acc: AccountConfig, folder: string, uid: num
     const lock = await c.getMailboxLock(folder);
     try {
       const m = await c.fetchOne(String(uid), { source: true }, { uid: true });
-      if (!m?.source) throw new UserError('Správa sa nenašla.');
+      if (!m?.source) throw new UserError(tr('Správa sa nenašla.'));
       return m.source as Buffer;
     } finally {
       lock.release();

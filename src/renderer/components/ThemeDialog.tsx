@@ -4,14 +4,15 @@ import { useState } from 'react';
 import type { ThemeDef } from '../../core/settings';
 import { BUILTIN_THEMES, onColor } from '../theme';
 
+import { tr } from '../../core/i18n';
 const newId = () => `custom-${Math.random().toString(36).slice(2, 8)}`;
 const FIELDS: Array<{ k: 'accent' | 'top' | 'rail' | 'pane' | 'read' | 'text'; label: string }> = [
-  { k: 'accent', label: 'Akcent (tlačidlá, výber)' },
-  { k: 'top', label: 'Horný pruh' },
-  { k: 'rail', label: 'Pás kont' },
-  { k: 'pane', label: 'Panely (priečinky, zoznam)' },
-  { k: 'read', label: 'Čítanie (pozadie)' },
-  { k: 'text', label: 'Text' },
+  { k: 'accent', label: tr('Akcent (tlačidlá, výber)') },
+  { k: 'top', label: tr('Horný pruh') },
+  { k: 'rail', label: tr('Pás kont') },
+  { k: 'pane', label: tr('Panely (priečinky, zoznam)') },
+  { k: 'read', label: tr('Čítanie (pozadie)') },
+  { k: 'text', label: tr('Text') },
 ];
 
 function Preview({ t }: { t: ThemeDef }) {
@@ -24,22 +25,22 @@ function Preview({ t }: { t: ThemeDef }) {
         <span style={{ width: 24, height: 24, borderRadius: '50%', background: '#1d4ed8' }} />
       </div>
       <div style={{ gridColumn: '2 / 4', background: top, color: onColor(top), display: 'flex', alignItems: 'center', gap: 10, padding: '0 10px' }}>
-        <b>Martin</b>
-        <span style={{ flex: 1, background: `${onColor(top)}22`, borderRadius: r, padding: '3px 8px' }}>Hľadať v pošte</span>
+        <b>{tr('Jana Nová')}</b>
+        <span style={{ flex: 1, background: `${onColor(top)}22`, borderRadius: r, padding: '3px 8px' }}>{tr('Hľadať v pošte')}</span>
       </div>
       <div style={{ background: t.pane, padding: 8 }}>
-        <div style={{ background: t.accent, color: onColor(t.accent), borderRadius: r, padding: '4px 8px', marginBottom: 8 }}>Nová správa</div>
-        <div style={{ padding: '3px 6px', borderRadius: r, background: `${t.accent}26` }}>Doručená pošta</div>
-        <div style={{ padding: '3px 6px' }}>Koncepty</div>
-        <div style={{ padding: '3px 6px' }}>Odoslané</div>
+        <div style={{ background: t.accent, color: onColor(t.accent), borderRadius: r, padding: '4px 8px', marginBottom: 8 }}>{tr('Nová správa')}</div>
+        <div style={{ padding: '3px 6px', borderRadius: r, background: `${t.accent}26` }}>{tr('Doručená pošta')}</div>
+        <div style={{ padding: '3px 6px' }}>{tr('Koncepty')}</div>
+        <div style={{ padding: '3px 6px' }}>{tr('Odoslané')}</div>
       </div>
       <div style={{ padding: 12 }}>
-        <div style={{ fontSize: 15, fontWeight: 600 }}>Porada v utorok o 10:00</div>
-        <div style={{ opacity: 0.6, margin: '4px 0 10px' }}>Jana Kováčová · 10:40</div>
-        <div>Ahoj, posielam pozvánku na utorkovú poradu.</div>
+        <div style={{ fontSize: 15, fontWeight: 600 }}>{tr('Porada v utorok o 10:00')}</div>
+        <div style={{ opacity: 0.6, margin: '4px 0 10px' }}>{tr('Jana Kováčová · 10:40')}</div>
+        <div>{tr('Ahoj, posielam pozvánku na utorkovú poradu.')}</div>
         <div style={{ display: 'flex', gap: 6, marginTop: 14 }}>
-          <span style={{ background: t.accent, color: onColor(t.accent), padding: '4px 12px', borderRadius: r }}>Odpovedať</span>
-          <span style={{ border: `1px solid ${t.text}44`, padding: '4px 12px', borderRadius: r }}>Preposlať</span>
+          <span style={{ background: t.accent, color: onColor(t.accent), padding: '4px 12px', borderRadius: r }}>{tr('Odpovedať')}</span>
+          <span style={{ border: `1px solid ${t.text}44`, padding: '4px 12px', borderRadius: r }}>{tr('Preposlať')}</span>
         </div>
       </div>
     </div>
@@ -52,7 +53,7 @@ export function ThemeDialog(props: { custom: ThemeDef[]; current: string; onSave
   const cur = list.find((t) => t.id === sel);
   const patch = (p: Partial<ThemeDef>) => setList((l) => l.map((t) => (t.id === sel ? { ...t, ...p } : t)));
   const addFrom = (base: ThemeDef) => {
-    const t: ThemeDef = { ...base, id: newId(), name: `${base.name.replace(/ \(tmavá\)$/, '')} – vlastná`, top: base.top ?? base.accent };
+    const t: ThemeDef = { ...base, id: newId(), name: tr('{0} – vlastná', base.name.replace(/ \(tmavá\)$/, '')), top: base.top ?? base.accent };
     setList((l) => [...l, t]);
     setSel(t.id);
   };
@@ -61,7 +62,7 @@ export function ThemeDialog(props: { custom: ThemeDef[]; current: string; onSave
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 1060, width: '92vw' }}>
         <DialogBody style={{ display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
-          <DialogTitle>Vlastné témy</DialogTitle>
+          <DialogTitle>{tr('Vlastné témy')}</DialogTitle>
           <DialogContent className="sig-grid">
             <aside className="sig-list">
               <div className="sig-list-items">
@@ -71,10 +72,10 @@ export function ThemeDialog(props: { custom: ThemeDef[]; current: string; onSave
                     <span className="grow">{t.name}</span>
                   </button>
                 ))}
-                {!list.length && <div className="muted small pad">Zatiaľ žiadna vlastná téma.</div>}
+                {!list.length && <div className="muted small pad">{tr('Zatiaľ žiadna vlastná téma.')}</div>}
               </div>
               <div className="sig-list-actions">
-                <div className="muted small">Nová podľa:</div>
+                <div className="muted small">{tr('Nová podľa:')}</div>
                 {BUILTIN_THEMES.map((b) => (
                   <Button key={b.id} size="small" onClick={() => addFrom(b)}>{b.name}</Button>
                 ))}
@@ -84,12 +85,12 @@ export function ThemeDialog(props: { custom: ThemeDef[]; current: string; onSave
               {cur ? (
                 <>
                   <div className="sig-name-row">
-                    <label className="sig-label" htmlFor="th-name">Názov</label>
+                    <label className="sig-label" htmlFor="th-name">{tr('Názov')}</label>
                     <Input id="th-name" className="grow" value={cur.name} onChange={(_, d) => patch({ name: d.value })} />
                     <Button size="small" appearance="subtle" onClick={() => {
                       setList((l) => l.filter((t) => t.id !== cur.id));
                       setSel(list.find((t) => t.id !== cur.id)?.id ?? null);
-                    }}>Odstrániť</Button>
+                    }}>{tr('Odstrániť')}</Button>
                   </div>
                   <div className="theme-edit">
                     <div className="theme-fields">
@@ -103,10 +104,10 @@ export function ThemeDialog(props: { custom: ThemeDef[]; current: string; onSave
                           />
                         </label>
                       ))}
-                      <Checkbox label="Horný pruh vo farbe konta" checked={cur.top === null} onChange={(_, d) => patch({ top: d.checked ? null : cur.accent })} />
-                      <Checkbox label="Tmavá téma (ovládacie prvky)" checked={cur.dark} onChange={(_, d) => patch({ dark: !!d.checked })} />
+                      <Checkbox label={tr('Horný pruh vo farbe konta')} checked={cur.top === null} onChange={(_, d) => patch({ top: d.checked ? null : cur.accent })} />
+                      <Checkbox label={tr('Tmavá téma (ovládacie prvky)')} checked={cur.dark} onChange={(_, d) => patch({ dark: !!d.checked })} />
                       <label className="theme-field">
-                        <span>Zaoblenie rohov: {cur.radius} px</span>
+                        <span>{tr('Zaoblenie rohov:')}{' '}{cur.radius} px</span>
                         <input type="range" min={0} max={12} step={1} value={cur.radius} onChange={(e) => patch({ radius: Number(e.target.value) })} />
                       </label>
                     </div>
@@ -114,13 +115,13 @@ export function ThemeDialog(props: { custom: ThemeDef[]; current: string; onSave
                   </div>
                 </>
               ) : (
-                <div className="empty">Vytvorte tému podľa niektorej zo vstavaných (vľavo) a upravte farby.</div>
+                <div className="empty">{tr('Vytvorte tému podľa niektorej zo vstavaných (vľavo) a upravte farby.')}</div>
               )}
             </section>
           </DialogContent>
           <DialogActions style={{ justifyContent: 'flex-end', alignSelf: 'flex-end' }}>
-            <Button appearance="primary" onClick={() => props.onSave(list, cur?.id)}>Uložiť a použiť</Button>
-            <Button onClick={props.onClose}>Zrušiť</Button>
+            <Button appearance="primary" onClick={() => props.onSave(list, cur?.id)}>{tr('Uložiť a použiť')}</Button>
+            <Button onClick={props.onClose}>{tr('Zrušiť')}</Button>
           </DialogActions>
         </DialogBody>
       </DialogSurface>

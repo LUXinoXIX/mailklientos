@@ -14,6 +14,7 @@ import { log } from './diagnostics';
 import { UserError } from './mail';
 
 import type { DavCollection } from '../core/api';
+import { tr } from '../core/i18n';
 export type { DavCollection };
 
 interface DavResponse {
@@ -26,9 +27,9 @@ interface DavResponse {
 async function authHeader(acc: AccountConfig): Promise<string> {
   if (acc.auth === 'oauth') return `Bearer ${await google.accessToken(acc)}`;
   if (isGmail(acc))
-    throw new UserError('Kalendár a kontakty Google vyžadujú prihlásenie cez Google.', 'Heslo pre aplikácie platí len pre poštu. V nastaveniach konta zvoľ „Prihlásiť sa cez Google“.');
+    throw new UserError(tr('Kalendár a kontakty Google vyžadujú prihlásenie cez Google.'), tr('Heslo pre aplikácie platí len pre poštu. V nastaveniach konta zvoľ „Prihlásiť sa cez Google“.'));
   const pass = getPassword(acc.id);
-  if (!pass) throw new UserError('Pre konto chýba heslo.');
+  if (!pass) throw new UserError(tr('Pre konto chýba heslo.'));
   return `Basic ${Buffer.from(`${acc.username}:${pass}`).toString('base64')}`;
 }
 
@@ -81,7 +82,7 @@ function requestOnce(acc: AccountConfig, auth: string, method: string, url: stri
         });
       },
     );
-    req.on('timeout', () => req.destroy(new Error('Server neodpovedá (časový limit).')));
+    req.on('timeout', () => req.destroy(new Error(tr('Server neodpovedá (časový limit).'))));
     req.on('error', reject);
     if (body) req.write(body);
     req.end();
@@ -120,12 +121,12 @@ async function propfind(acc: AccountConfig, url: string, depth: '0' | '1', props
   const r = await request(acc, 'PROPFIND', url, body, { Depth: depth });
   if (r.status === 401 || (r.status === 403 && acc.auth === 'oauth'))
     throw new UserError(
-      'Server kalendára odmietol prihlásenie.',
+      tr('Server kalendára odmietol prihlásenie.'),
       acc.auth === 'oauth'
-        ? 'Prihlás sa cez Google znova a povoľ kalendár aj kontakty. V Google Cloud musia byť zapnuté rozhrania CalDAV API a CardDAV API.'
-        : 'Skontroluj meno a heslo konta.',
+        ? tr('Prihlás sa cez Google znova a povoľ kalendár aj kontakty. V Google Cloud musia byť zapnuté rozhrania CalDAV API a CardDAV API.')
+        : tr('Skontroluj meno a heslo konta.'),
     );
-  if (r.status >= 400) throw new UserError(`Server kalendára vrátil chybu ${r.status}.`);
+  if (r.status >= 400) throw new UserError(tr('Server kalendára vrátil chybu {0}.', r.status));
   return responses(r.body);
 }
 
@@ -164,7 +165,7 @@ async function discoverGoogle(acc: AccountConfig) {
     }
   }
   if (g?.contacts !== false) res.card = `https://www.googleapis.com/carddav/v1/principals/${email}/lists/`;
-  if (!res.cal && !res.card) throw new UserError('Kalendár ani kontakty Google nie sú dostupné.', 'Prihlás sa cez Google znova a povoľ kalendár a kontakty.');
+  if (!res.cal && !res.card) throw new UserError(tr('Kalendár ani kontakty Google nie sú dostupné.'), tr('Prihlás sa cez Google znova a povoľ kalendár a kontakty.'));
   homes.set(acc.id, res);
   log(`kalendár: ${acc.name} (Google) – ${res.cal ?? '-'} / kontakty ${res.card ?? '-'}`);
   return res;
@@ -203,8 +204,8 @@ async function discover(acc: AccountConfig) {
   }
   if (lastErr instanceof UserError) throw lastErr;
   throw new UserError(
-    'Kalendár ani kontakty sa na serveri nenašli.',
-    'V nastaveniach konta doplň adresu CalDAV (pri Zimbre zvyčajne https://server/dav/meno@firma.sk/).',
+    tr('Kalendár ani kontakty sa na serveri nenašli.'),
+    tr('V nastaveniach konta doplň adresu CalDAV (pri Zimbre zvyčajne https://server/dav/meno@firma.sk/).'),
   );
 }
 
@@ -253,7 +254,7 @@ export async function events(acc: AccountConfig, cal: DavCollection, fromIso: st
   </c:comp-filter></c:comp-filter></c:filter>
 </c:calendar-query>`;
   const r = await request(acc, 'REPORT', cal.href, body, { Depth: '1' });
-  if (r.status >= 400) throw new UserError(`Kalendár „${cal.name}“ vrátil chybu ${r.status}.`);
+  if (r.status >= 400) throw new UserError(tr('Kalendár „{0}“ vrátil chybu {1}.', cal.name, r.status));
   const out: CalEvent[] = [];
   for (const x of responses(r.body)) {
     const data = text(propEl(x.props, CAL, 'calendar-data'));
@@ -279,8 +280,8 @@ export async function saveEvent(acc: AccountConfig, cal: DavCollection, e: CalEv
     'Content-Type': 'text/calendar; charset=utf-8',
     ...(e.href && e.etag ? { 'If-Match': e.etag } : { 'If-None-Match': '*' }),
   });
-  if (r.status === 412) throw new UserError('Udalosť medzitým zmenil niekto iný. Obnov kalendár a skús znova.');
-  if (r.status >= 400) throw new UserError(`Udalosť sa nepodarilo uložiť (chyba ${r.status}).`);
+  if (r.status === 412) throw new UserError(tr('Udalosť medzitým zmenil niekto iný. Obnov kalendár a skús znova.'));
+  if (r.status >= 400) throw new UserError(tr('Udalosť sa nepodarilo uložiť (chyba {0}).', r.status));
   return { ...e, href, etag: String(r.headers.etag ?? ''), calendarId: cal.id };
 }
 
@@ -289,12 +290,12 @@ export async function saveRawEvent(acc: AccountConfig, cal: DavCollection, uid: 
   const href = new URL(`${encodeURIComponent(uid)}.ics`, cal.href.endsWith('/') ? cal.href : `${cal.href}/`).toString();
   const clean = ics.replace(/^METHOD:.*\r?\n/m, '');
   const r = await request(acc, 'PUT', href, clean, { 'Content-Type': 'text/calendar; charset=utf-8' });
-  if (r.status >= 400) throw new UserError(`Udalosť sa nepodarilo uložiť do kalendára (chyba ${r.status}).`);
+  if (r.status >= 400) throw new UserError(tr('Udalosť sa nepodarilo uložiť do kalendára (chyba {0}).', r.status));
 }
 
 export async function deleteEvent(acc: AccountConfig, href: string, etag?: string) {
   const r = await request(acc, 'DELETE', href, undefined, etag ? { 'If-Match': etag } : {});
-  if (r.status >= 400 && r.status !== 404) throw new UserError(`Udalosť sa nepodarilo odstrániť (chyba ${r.status}).`);
+  if (r.status >= 400 && r.status !== 404) throw new UserError(tr('Udalosť sa nepodarilo odstrániť (chyba {0}).', r.status));
 }
 
 // ---------------------------------------------------------------------------
@@ -307,7 +308,7 @@ export async function todos(acc: AccountConfig, cal: DavCollection): Promise<Cal
   <c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VTODO"/></c:comp-filter></c:filter>
 </c:calendar-query>`;
   const r = await request(acc, 'REPORT', cal.href, body, { Depth: '1' });
-  if (r.status >= 400) throw new UserError(`Úlohy „${cal.name}“ vrátili chybu ${r.status}.`);
+  if (r.status >= 400) throw new UserError(tr('Úlohy „{0}“ vrátili chybu {1}.', cal.name, r.status));
   return responses(r.body).flatMap((x) => {
     const data = text(propEl(x.props, CAL, 'calendar-data'));
     if (!data) return [];
@@ -318,13 +319,13 @@ export async function todos(acc: AccountConfig, cal: DavCollection): Promise<Cal
 export async function saveTodo(acc: AccountConfig, cal: DavCollection, t: CalTodo): Promise<CalTodo> {
   const href = t.href ?? new URL(`${encodeURIComponent(t.uid)}.ics`, cal.href.endsWith('/') ? cal.href : `${cal.href}/`).toString();
   const r = await request(acc, 'PUT', href, buildTodo(t), { 'Content-Type': 'text/calendar; charset=utf-8' });
-  if (r.status >= 400) throw new UserError(`Úlohu sa nepodarilo uložiť (chyba ${r.status}).`);
+  if (r.status >= 400) throw new UserError(tr('Úlohu sa nepodarilo uložiť (chyba {0}).', r.status));
   return { ...t, href, etag: String(r.headers.etag ?? '') };
 }
 
 export async function deleteTodo(acc: AccountConfig, href: string) {
   const r = await request(acc, 'DELETE', href);
-  if (r.status >= 400 && r.status !== 404) throw new UserError(`Úlohu sa nepodarilo odstrániť (chyba ${r.status}).`);
+  if (r.status >= 400 && r.status !== 404) throw new UserError(tr('Úlohu sa nepodarilo odstrániť (chyba {0}).', r.status));
 }
 
 // ---------------------------------------------------------------------------
@@ -334,7 +335,7 @@ export async function contacts(acc: AccountConfig, book: DavCollection): Promise
   const body = `<?xml version="1.0" encoding="utf-8"?>
 <cr:addressbook-query xmlns:d="DAV:" xmlns:cr="${CARD}"><d:prop><d:getetag/><cr:address-data/></d:prop></cr:addressbook-query>`;
   const r = await request(acc, 'REPORT', book.href, body, { Depth: '1' });
-  if (r.status >= 400) throw new UserError(`Adresár „${book.name}“ vrátil chybu ${r.status}.`);
+  if (r.status >= 400) throw new UserError(tr('Adresár „{0}“ vrátil chybu {1}.', book.name, r.status));
   return responses(r.body).flatMap((x) => {
     const data = text(propEl(x.props, CARD, 'address-data'));
     if (!data) return [];
@@ -348,13 +349,13 @@ export async function saveContact(acc: AccountConfig, book: DavCollection, c: Co
     'Content-Type': 'text/vcard; charset=utf-8',
     ...(c.href && c.etag ? { 'If-Match': c.etag } : { 'If-None-Match': '*' }),
   });
-  if (r.status >= 400) throw new UserError(`Kontakt sa nepodarilo uložiť (chyba ${r.status}).`);
+  if (r.status >= 400) throw new UserError(tr('Kontakt sa nepodarilo uložiť (chyba {0}).', r.status));
   return { ...c, href, etag: String(r.headers.etag ?? ''), bookId: book.id };
 }
 
 export async function deleteContact(acc: AccountConfig, href: string) {
   const r = await request(acc, 'DELETE', href);
-  if (r.status >= 400 && r.status !== 404) throw new UserError(`Kontakt sa nepodarilo odstrániť (chyba ${r.status}).`);
+  if (r.status >= 400 && r.status !== 404) throw new UserError(tr('Kontakt sa nepodarilo odstrániť (chyba {0}).', r.status));
 }
 
 export function forgetDiscovery(accountId: string) {

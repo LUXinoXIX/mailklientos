@@ -1,5 +1,6 @@
 // iCalendar (RFC 5545) a vCard (RFC 6350) bez externých knižníc: čítanie udalostí a kontaktov,
 // rozvinutie opakovaní v zadanom rozsahu, zápis udalosti, odpoveď na pozvánku (iMIP REPLY).
+import { tr } from './i18n';
 
 export interface CalAttendee {
   email: string;
@@ -199,7 +200,7 @@ function eventFrom(c: Comp): CalEvent | null {
   const rid = get(c, 'RECURRENCE-ID');
   return {
     uid,
-    summary: unescapeText(get(c, 'SUMMARY')?.value ?? '(bez názvu)'),
+    summary: unescapeText(get(c, 'SUMMARY')?.value ?? tr('(bez názvu)')),
     start: new Date(start.ms).toISOString(),
     end: new Date(endMs).toISOString(),
     allDay: start.allDay,

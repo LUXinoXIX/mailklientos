@@ -11,6 +11,7 @@ import { runRules } from './actions';
 import { hideNotificationContent } from './applock';
 import { maybeAutoReply } from './vacation';
 
+import { tr } from '../core/i18n';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Client = any;
 
@@ -40,7 +41,7 @@ function notify(acc: AccountConfig, items: Array<{ uid: number; from: string; su
   if (win && !win.isFocused()) win.flashFrame(true);
   if (hideNotificationContent()) {
     // zamknutý program: bez odosielateľa a predmetu
-    const n = new Notification({ title: 'Universum eMail', body: items.length > 1 ? `Nová pošta (${items.length})` : 'Nová pošta' });
+    const n = new Notification({ title: tr('Universum eMail'), body: items.length > 1 ? tr('Nová pošta ({0})', items.length) : tr('Nová pošta') });
     n.on('click', () => {
       const w = mainWindow();
       if (w) {
@@ -57,7 +58,7 @@ function notify(acc: AccountConfig, items: Array<{ uid: number; from: string; su
     const n = new Notification({
       title: m.from || acc.name,
       subtitle: acc.name,
-      body: `${m.subject || '(bez predmetu)'}\n${acc.name}`,
+      body: `${m.subject || tr('(bez predmetu)')}\n${acc.name}`,
       silent: false,
     });
     n.on('click', () => {
@@ -72,7 +73,7 @@ function notify(acc: AccountConfig, items: Array<{ uid: number; from: string; su
     n.show();
   }
   if (items.length > shown.length) {
-    new Notification({ title: acc.name, body: `Ďalšie nové správy: ${items.length - shown.length}` }).show();
+    new Notification({ title: acc.name, body: tr('Ďalšie nové správy: {0}', items.length - shown.length) }).show();
   }
 }
 
@@ -208,15 +209,15 @@ export function reconnectWatchers() {
 
 /** Skúšobné upozornenie (Nastavenia → Otestovať upozornenie). */
 export function testNotification() {
-  if (!Notification.isSupported()) return 'Systém nepodporuje upozornenia.';
-  const n = new Notification({ title: 'MailKlient', body: 'Takto bude vyzerať upozornenie na novú poštu.' });
+  if (!Notification.isSupported()) return tr('Systém nepodporuje upozornenia.');
+  const n = new Notification({ title: 'MailKlient', body: tr('Takto bude vyzerať upozornenie na novú poštu.') });
   n.show();
   const states = [...watches.values()].map((w) => {
     try {
-      return `${store.getImap(w.id).name}: ${w.client ? 'sleduje sa' : 'nepripojené'}`;
+      return `${store.getImap(w.id).name}: ${w.client ? 'sleduje sa' : tr('nepripojené')}`;
     } catch {
       return '';
     }
   });
-  return `Upozornenie odoslané. ${states.filter(Boolean).join(', ') || 'Žiadne IMAP konto sa nesleduje.'}`;
+  return tr('Upozornenie odoslané. {0}', states.filter(Boolean).join(', ') || tr('Žiadne IMAP konto sa nesleduje.'));
 }

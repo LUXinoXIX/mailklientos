@@ -8,6 +8,7 @@ import * as dav from './dav';
 import * as mail from './mail';
 import * as local from './localcal';
 
+import { tr, locale } from '../core/i18n';
 const colCache = new Map<string, { at: number; list: DavCollection[] }>();
 
 /** Kalendáre a adresáre zo servera (CalDAV/CardDAV) + lokálne kalendáre a odbery v programe.
@@ -35,7 +36,7 @@ const serverOnly = async (acc: AccountConfig) => (await collections(acc)).filter
 async function calendar(acc: AccountConfig, id?: string): Promise<DavCollection> {
   const list = (await serverOnly(acc)).filter((x) => x.kind === 'calendar' && x.events !== false);
   const cal = (id && list.find((x) => x.id === id)) || list.find((x) => !x.readOnly) || list[0];
-  if (!cal) throw new mail.UserError('Na serveri sa nenašiel žiadny kalendár.');
+  if (!cal) throw new mail.UserError(tr('Na serveri sa nenašiel žiadny kalendár.'));
   return cal;
 }
 
@@ -60,10 +61,10 @@ export async function save(acc: AccountConfig, calendarId: string, e: CalEvent, 
     await mail.sendMail(acc, {
       to: others.map((a) => (a.name ? `"${a.name}" <${a.email}>` : a.email)).join(', '),
       subject: ev.summary,
-      text: `${ev.summary}\n${new Date(ev.start).toLocaleString('sk-SK')}${ev.location ? `\n${ev.location}` : ''}${ev.description ? `\n\n${ev.description}` : ''}`,
+      text: `${ev.summary}\n${new Date(ev.start).toLocaleString(locale())}${ev.location ? `\n${ev.location}` : ''}${ev.description ? `\n\n${ev.description}` : ''}`,
       // formátovaný popis aj v tele pozvánky
       html: ev.descriptionHtml
-        ? `<p><b>${esc(ev.summary)}</b><br>${esc(new Date(ev.start).toLocaleString('sk-SK'))}${ev.location ? `<br>${esc(ev.location)}` : ''}</p>${ev.descriptionHtml}`
+        ? `<p><b>${esc(ev.summary)}</b><br>${esc(new Date(ev.start).toLocaleString(locale()))}${ev.location ? `<br>${esc(ev.location)}` : ''}</p>${ev.descriptionHtml}`
         : undefined,
       ical: { method: 'REQUEST', content: buildInvite(ev, 'REQUEST') },
     });
@@ -79,8 +80,8 @@ export async function remove(acc: AccountConfig, e: CalEvent, notify: boolean) {
   if (notify && others.length && e.organizer && myAddresses(acc).includes(e.organizer.email.toLowerCase())) {
     await mail.sendMail(acc, {
       to: others.map((a) => a.email).join(', '),
-      subject: `Zrušené: ${e.summary}`,
-      text: `Udalosť „${e.summary}“ (${new Date(e.start).toLocaleString('sk-SK')}) bola zrušená.`,
+      subject: tr('Zrušené: {0}', e.summary),
+      text: tr('Udalosť „{0}“ ({1}) bola zrušená.', e.summary, new Date(e.start).toLocaleString(locale())),
       ical: { method: 'CANCEL', content: buildInvite({ ...e, sequence: (e.sequence ?? 0) + 1 }, 'CANCEL') },
     });
   }
@@ -91,10 +92,10 @@ export async function remove(acc: AccountConfig, e: CalEvent, notify: boolean) {
 export async function respond(acc: AccountConfig, folder: string, uid: number, partstat: 'ACCEPTED' | 'TENTATIVE' | 'DECLINED'): Promise<string> {
   const msg = await mail.getMessage(acc, folder, uid);
   const inv = msg.invite;
-  if (!inv) throw new mail.UserError('Správa neobsahuje pozvánku.');
+  if (!inv) throw new mail.UserError(tr('Správa neobsahuje pozvánku.'));
   const mine = myAddresses(acc);
   const me = inv.event.attendees?.find((a) => mine.includes(a.email.toLowerCase())) ?? { email: acc.email, name: acc.name };
-  const label = partstat === 'ACCEPTED' ? 'Prijaté' : partstat === 'TENTATIVE' ? 'Predbežne prijaté' : 'Odmietnuté';
+  const label = partstat === 'ACCEPTED' ? tr('Prijaté') : partstat === 'TENTATIVE' ? tr('Predbežne prijaté') : tr('Odmietnuté');
   if (inv.event.organizer?.email) {
     await mail.sendMail(acc, {
       to: inv.event.organizer.email,
@@ -113,9 +114,9 @@ export async function respond(acc: AccountConfig, folder: string, uid: number, p
       const re = new RegExp(`(ATTENDEE[^:\\r\\n]*?)PARTSTAT=[A-Z-]+([^:\\r\\n]*:mailto:${me.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
       const ics = re.test(inv.ics) ? inv.ics.replace(re, `$1PARTSTAT=${partstat}$2`) : inv.ics;
       await dav.saveRawEvent(acc, cal, inv.event.uid, ics);
-      saved = ` Udalosť je v kalendári „${cal.name}“.`;
+      saved = tr(' Udalosť je v kalendári „{0}“.', cal.name);
     } catch (e) {
-      saved = ` Do kalendára sa ju nepodarilo uložiť: ${(e as Error).message}`;
+      saved = tr(' Do kalendára sa ju nepodarilo uložiť: {0}', (e as Error).message);
     }
   }
   // stav odpovede natrvalo pri správe (kľúčové slovo na serveri + v cache), aby karta pozvánky ukazovala prijaté aj po návrate
@@ -127,19 +128,19 @@ export async function respond(acc: AccountConfig, folder: string, uid: number, p
     const cur = cache.cachedSummary(acc.id, folder, uid)?.keywords ?? [];
     cache.updateKeywords(acc.id, folder, uid, [...cur.filter((k) => !Object.values(KW).includes(k as never)), KW[partstat]]);
   }
-  return `${label} – odpoveď odoslaná organizátorovi.${saved}`;
+  return tr('{0} – odpoveď odoslaná organizátorovi.{1}', label, saved);
 }
 
 export async function contactList(acc: AccountConfig): Promise<Contact[]> {
   const books = (await collections(acc)).filter((x) => x.kind === 'addressbook');
   const res = await Promise.allSettled(books.map((b) => dav.contacts(acc, b)));
-  return res.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).sort((a, b) => a.name.localeCompare(b.name, 'sk'));
+  return res.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).sort((a, b) => a.name.localeCompare(b.name, locale()));
 }
 
 export async function contactSave(acc: AccountConfig, bookId: string, c: Contact) {
   const books = (await collections(acc)).filter((x) => x.kind === 'addressbook');
   const book = books.find((b) => b.id === bookId) ?? books[0];
-  if (!book) throw new mail.UserError('Na serveri sa nenašiel adresár kontaktov.');
+  if (!book) throw new mail.UserError(tr('Na serveri sa nenašiel adresár kontaktov.'));
   return dav.saveContact(acc, book, { ...c, uid: c.uid || crypto.randomUUID() });
 }
 
@@ -151,7 +152,7 @@ export function forget(accountId: string) {
 /** Import súboru .ics do zvoleného kalendára (lokálny naraz, na server po jednej udalosti). */
 export async function importIcs(acc: AccountConfig, calendarId: string, text: string): Promise<{ ok: number; failed: number }> {
   const list = parseEvents(text);
-  if (!list.length) throw new mail.UserError('V súbore nie sú žiadne udalosti.');
+  if (!list.length) throw new mail.UserError(tr('V súbore nie sú žiadne udalosti.'));
   if (local.isLocalId(calendarId)) return { ok: local.importToLocal(calendarId, list), failed: 0 };
   const cal = await calendar(acc, calendarId);
   let ok = 0;

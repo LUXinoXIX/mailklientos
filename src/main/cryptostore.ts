@@ -7,6 +7,7 @@ import * as openpgp from 'openpgp';
 import forge from 'node-forge';
 import { log } from './diagnostics';
 
+import { tr } from '../core/i18n';
 export interface PgpOwnKey {
   fingerprint: string;
   userIds: string[];
@@ -99,7 +100,7 @@ export async function pgpImport(armored: string, passphrase?: string) {
     const userIds = k.getUserIDs();
     if (k.isPrivate()) {
       if (k.isDecrypted() === false) {
-        if (!passphrase) throw new Error('Súkromný kľúč je chránený heslom – zadajte ho.');
+        if (!passphrase) throw new Error(tr('Súkromný kľúč je chránený heslom – zadajte ho.'));
         await openpgp.decryptKey({ privateKey: k as openpgp.PrivateKey, passphrase });
       }
       const s = load();
@@ -130,7 +131,7 @@ export async function pgpPrivateFor(email: string): Promise<openpgp.PrivateKey |
   if (!k) return null;
   const key = await openpgp.readPrivateKey({ armoredKey: k.armoredPrivate });
   if (key.isDecrypted()) return key;
-  if (!k.passphraseEnc) throw new Error('Chýba heslo ku kľúču PGP.');
+  if (!k.passphraseEnc) throw new Error(tr('Chýba heslo ku kľúču PGP.'));
   return openpgp.decryptKey({ privateKey: key, passphrase: unseal(k.passphraseEnc) });
 }
 
@@ -195,7 +196,7 @@ export function smimeImportP12(p12Der: Buffer, password: string) {
   const keyBag = (p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] ?? [])[0]
     ?? (p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] ?? [])[0];
   const certs = (p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] ?? []).map((b) => b.cert!).filter(Boolean);
-  if (!keyBag?.key || !certs.length) throw new Error('Súbor neobsahuje súkromný kľúč a certifikát.');
+  if (!keyBag?.key || !certs.length) throw new Error(tr('Súbor neobsahuje súkromný kľúč a certifikát.'));
   const key = keyBag.key as forge.pki.rsa.PrivateKey;
   // certifikát patriaci ku kľúču
   const mine = certs.find((c) => (c.publicKey as forge.pki.rsa.PublicKey).n.equals(key.n)) ?? certs[0]!;

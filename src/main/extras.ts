@@ -15,6 +15,7 @@ import { hideNotificationContent, lockNow } from './applock';
 import * as mail from './mail';
 import { loadSettings, saveSettings } from './settings';
 
+import { tr, locale } from '../core/i18n';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const win = () => BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null;
 const emit = (ev: unknown) => {
@@ -26,12 +27,12 @@ const emit = (ev: unknown) => {
 
 function printable(m: MessageFull) {
   const head = [
-    ['Od', m.fromName ? `${m.fromName} <${m.fromAddress}>` : m.fromAddress],
-    ['Odoslané', m.date ? new Date(m.date).toLocaleString('sk-SK') : ''],
-    ['Komu', m.to],
-    ...(m.cc ? [['Kópia', m.cc]] : []),
+    [tr('Od'), m.fromName ? `${m.fromName} <${m.fromAddress}>` : m.fromAddress],
+    [tr('Odoslané'), m.date ? new Date(m.date).toLocaleString(locale()) : ''],
+    [tr('Komu'), m.to],
+    ...(m.cc ? [[tr('Kópia'), m.cc]] : []),
     ['Predmet', m.subject],
-    ...(m.attachments.some((a) => !a.inline) ? [['Prílohy', m.attachments.filter((a) => !a.inline).map((a) => a.filename).join(', ')]] : []),
+    ...(m.attachments.some((a) => !a.inline) ? [[tr('Prílohy'), m.attachments.filter((a) => !a.inline).map((a) => a.filename).join(', ')]] : []),
   ];
   const body = m.html ? m.html.replace(/^[\s\S]*<body[^>]*>/i, '').replace(/<\/body>[\s\S]*$/i, '').replace(/<script[\s\S]*?<\/script>/gi, '') : `<pre style="white-space:pre-wrap;font-family:inherit">${esc(m.text)}</pre>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -49,7 +50,7 @@ export async function printMessage(acc: AccountConfig, folder: string, uid: numb
     await w.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(printable(m))}`);
     if (pdf) {
       const parent = win();
-      const opts = { title: 'Uložiť ako PDF', defaultPath: path.join(os.homedir(), 'Documents', `${m.subject.replace(/[\\/:*?"<>|]/g, '_').slice(0, 100) || 'sprava'}.pdf`), filters: [{ name: 'PDF', extensions: ['pdf'] }] };
+      const opts = { title: tr('Uložiť ako PDF'), defaultPath: path.join(os.homedir(), 'Documents', `${m.subject.replace(/[\\/:*?"<>|]/g, '_').slice(0, 100) || 'sprava'}.pdf`), filters: [{ name: 'PDF', extensions: ['pdf'] }] };
       const r = parent ? await dialog.showSaveDialog(parent, opts) : await dialog.showSaveDialog(opts);
       if (r.canceled || !r.filePath) return '';
       fs.writeFileSync(r.filePath, await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true }));
@@ -75,7 +76,7 @@ export async function previewAttachment(acc: AccountConfig, folder: string, uid:
 /** náhľad súboru priloženého k rozpísanej správe (vybraný z disku, vložený alebo pretiahnutý) */
 export async function previewLocalFile(file: string, filename?: string) {
   const name = filename || path.basename(file);
-  if (attachmentRisk(name).level !== 'blocked' && !fs.existsSync(file)) throw new mail.UserError(`Súbor „${name}“ sa už na disku nenachádza.`);
+  if (attachmentRisk(name).level !== 'blocked' && !fs.existsSync(file)) throw new mail.UserError(tr('Súbor „{0}“ sa už na disku nenachádza.', name));
   if (attachmentRisk(name).level === 'blocked') return previewBuffer(name, Buffer.alloc(0));
   return previewBuffer(name, fs.readFileSync(file));
 }
@@ -87,18 +88,18 @@ async function previewBuffer(filename: string, content: Buffer) {
     return { kind: 'image' as const, src: `data:image/${ext};base64,${a.content.toString('base64')}`, filename: a.filename };
   }
   const risk = attachmentRisk(a.filename);
-  if (risk.level === 'blocked') throw new mail.UserError(`Prílohu „${a.filename}“ program neotvorí: ${risk.reasons.join(' ')} Ak ju naozaj potrebuješ, ulož ju a nechaj skontrolovať antivírusom.`);
+  if (risk.level === 'blocked') throw new mail.UserError(tr('Prílohu „{0}“ program neotvorí: {1} Ak ju naozaj potrebuješ, ulož ju a nechaj skontrolovať antivírusom.', a.filename, risk.reasons.join(' ')));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'universum-nahlad-'));
   const file = path.join(dir, a.filename.replace(/[\\/:*?"<>|]/g, '_'));
   fs.writeFileSync(file, a.content);
   if (/\.(pdf|txt|csv|log|html?)$/i.test(a.filename)) {
-    const w = new BrowserWindow({ width: 900, height: 1000, title: `Náhľad – ${a.filename}`, autoHideMenuBar: true, webPreferences: { plugins: true, javascript: /\.pdf$/i.test(a.filename), sandbox: true } });
+    const w = new BrowserWindow({ width: 900, height: 1000, title: tr('Náhľad – {0}', a.filename), autoHideMenuBar: true, webPreferences: { plugins: true, javascript: /\.pdf$/i.test(a.filename), sandbox: true } });
     void w.loadFile(file);
     return { kind: 'window' as const, filename: a.filename };
   }
   // Office a ostatné: otvoriť v programe, ktorý ich vie zobraziť (Word, Excel…)
   const err = await shell.openPath(file);
-  if (err) throw new mail.UserError(`Prílohu sa nepodarilo otvoriť: ${err}`);
+  if (err) throw new mail.UserError(tr('Prílohu sa nepodarilo otvoriť: {0}', err));
   return { kind: 'external' as const, filename: a.filename };
 }
 
@@ -117,21 +118,21 @@ export async function unsubscribe(acc: AccountConfig, u: NonNullable<MessageFull
       req.on('timeout', () => req.destroy());
       req.end(body);
     });
-    if (ok) return 'Odber zrušený.';
+    if (ok) return tr('Odber zrušený.');
   }
   if (u.mailto) {
     const m = /^mailto:([^?]+)(?:\?(.*))?$/i.exec(u.mailto);
     if (m) {
       const q = new URLSearchParams(m[2] ?? '');
       await mail.sendMail(acc, { to: decodeURIComponent(m[1]!), subject: q.get('subject') ?? 'unsubscribe', text: q.get('body') ?? 'unsubscribe' });
-      return 'Žiadosť o zrušenie odberu odoslaná e-mailom.';
+      return tr('Žiadosť o zrušenie odberu odoslaná e-mailom.');
     }
   }
   if (u.url) {
     await shell.openExternal(u.url);
-    return 'Otvorená stránka na zrušenie odberu – dokončite ho v prehliadači.';
+    return tr('Otvorená stránka na zrušenie odberu – dokončite ho v prehliadači.');
   }
-  throw new mail.UserError('Správa neobsahuje spôsob odhlásenia.');
+  throw new mail.UserError(tr('Správa neobsahuje spôsob odhlásenia.'));
 }
 
 // ---------------------------------------------------------------------------
@@ -181,7 +182,7 @@ async function checkFollowUps() {
         keep.push(f);
         continue;
       }
-      if (Notification.isSupported()) new Notification(hideNotificationContent() ? { title: 'Universum eMail', body: 'Pripomenutie: správa bez odpovede' } : { title: 'Bez odpovede', body: `${f.to} zatiaľ neodpovedal(a) na „${f.subject}“.` }).show();
+      if (Notification.isSupported()) new Notification(hideNotificationContent() ? { title: tr('Universum eMail'), body: tr('Pripomenutie: správa bez odpovede') } : { title: tr('Bez odpovede'), body: tr('{0} zatiaľ neodpovedal(a) na „{1}“.', f.to, f.subject) }).show();
       emit({ type: 'followup', subject: f.subject, to: f.to, accountId: f.accountId });
     } catch (e) {
       log('pripomenutie: kontrola zlyhala', String((e as Error).message));
@@ -226,10 +227,10 @@ export function setupTray(showMain: () => void) {
   tray.setToolTip('Universum eMail');
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Otvoriť Universum eMail', click: showMain },
-      { label: 'Zamknúť', click: () => lockNow() },
+      { label: tr('Otvoriť Universum eMail'), click: showMain },
+      { label: tr('Zamknúť'), click: () => lockNow() },
       { type: 'separator' },
-      { label: 'Ukončiť', click: () => { quitting = true; app.quit(); } },
+      { label: tr('Ukončiť'), click: () => { quitting = true; app.quit(); } },
     ]),
   );
   tray.on('click', showMain);
@@ -237,10 +238,10 @@ export function setupTray(showMain: () => void) {
 
 /** Počet neprečítaných: popis ikony pri hodinách a odznak na paneli úloh (obrázok z rozhrania). */
 export function setUnread(total: number, badgeDataUrl?: string) {
-  tray?.setToolTip(total ? `Universum eMail – ${total} neprečítaných` : 'Universum eMail');
+  tray?.setToolTip(total ? tr('Universum eMail – {0} neprečítaných', total) : 'Universum eMail');
   const w = getMainWindow();
   if (w && process.platform === 'win32') {
-    w.setOverlayIcon(total && badgeDataUrl ? nativeImage.createFromDataURL(badgeDataUrl) : null, total ? `${total} neprečítaných` : '');
+    w.setOverlayIcon(total && badgeDataUrl ? nativeImage.createFromDataURL(badgeDataUrl) : null, total ? tr('{0} neprečítaných', total) : '');
   }
   if (process.platform !== 'win32') app.setBadgeCount(total);
 }

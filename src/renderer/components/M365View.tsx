@@ -7,6 +7,7 @@ import type { M365Module } from './Shell';
 import { useEffect, useRef, useState } from 'react';
 import { WebSlot, type WebSlotHandle } from './WebSlot';
 
+import { tr } from '../../core/i18n';
 export interface WebTab {
   key: string;
   title: string;
@@ -49,7 +50,7 @@ export function moduleUrl(m: M365Module, host: 'office' | 'live' | 'web' = 'offi
 
 export const MODULE_TITLES: Record<M365Module, string> = {
   loop: 'Loop',
-  mail: 'Outlook', calendar: 'Kalendár', people: 'Ľudia', todo: 'To Do', teams: 'Teams', onedrive: 'OneDrive',
+  mail: 'Outlook', calendar: tr('Kalendár'), people: tr('Ľudia'), todo: 'To Do', teams: 'Teams', onedrive: 'OneDrive',
   word: 'Word', excel: 'Excel', powerpoint: 'PowerPoint', copilot: 'Copilot', planner: 'Planner', sharepoint: 'SharePoint',
   onenote: 'OneNote', forms: 'Forms',
 };
@@ -161,7 +162,7 @@ export function M365View(props: {
   return (
     <section className={`m365 ${props.visible ? '' : 'm365-hidden'}`} aria-hidden={!props.visible}>
       <div className="m365-bar">
-        <div className="m365-tabs" role="tablist" aria-label="Karty konta">
+        <div className="m365-tabs" role="tablist" aria-label={tr('Karty konta')}>
           {ordered.map((t, i) => {
             const on = t.key === active.key;
             const movable = i > 0 && !!props.onReorder;
@@ -201,7 +202,7 @@ export function M365View(props: {
                   aria-selected={on}
                   className="m365-tab-btn"
                   onClick={() => props.onActivate(t.key)}
-                  title={movable ? `${t.url}\nPresunúť: potiahni myšou alebo Ctrl+Shift+← / →` : t.url}
+                  title={movable ? tr('{0}\nPresunúť: potiahni myšou alebo Ctrl+Shift+← / →', t.url) : t.url}
                   onKeyDown={(e) => {
                     if (movable && e.ctrlKey && e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
                       e.preventDefault();
@@ -217,7 +218,7 @@ export function M365View(props: {
                   {t.title}
                 </button>
                 {i > 0 && (
-                  <button className="m365-tab-x" aria-label={`Zavrieť kartu ${t.title}`} onClick={() => props.onClose(t.key)}>
+                  <button className="m365-tab-x" aria-label={tr('Zavrieť kartu {0}', t.title)} onClick={() => props.onClose(t.key)}>
                     <CloseSmallIcon />
                   </button>
                 )}
@@ -229,11 +230,11 @@ export function M365View(props: {
           <div className="m365-tabmenu" role="menu" style={{ left: menuFor.x, top: menuFor.y }} onMouseDown={(e) => e.stopPropagation()}>
             {(
               [
-                ['Presunúť vľavo', () => moveTab(menuFor.key, null, -1)],
-                ['Presunúť vpravo', () => moveTab(menuFor.key, null, 1)],
-                ['Presunúť na začiatok', () => toEdge(menuFor.key, false)],
-                ['Presunúť na koniec', () => toEdge(menuFor.key, true)],
-                ['Zavrieť kartu', () => props.onClose(menuFor.key)],
+                [tr('Presunúť vľavo'), () => moveTab(menuFor.key, null, -1)],
+                [tr('Presunúť vpravo'), () => moveTab(menuFor.key, null, 1)],
+                [tr('Presunúť na začiatok'), () => toEdge(menuFor.key, false)],
+                [tr('Presunúť na koniec'), () => toEdge(menuFor.key, true)],
+                [tr('Zavrieť kartu'), () => props.onClose(menuFor.key)],
               ] as [string, () => void][]
             ).map(([label, fn]) => (
               <button
@@ -250,24 +251,24 @@ export function M365View(props: {
           </div>
         )}
         <div className="m365-tools">
-          <Tooltip content="Späť" relationship="label">
-            <Button size="small" appearance="subtle" icon={<BackIcon />} onClick={() => cur()?.back()} aria-label="Späť" />
+          <Tooltip content={tr('Späť')} relationship="label">
+            <Button size="small" appearance="subtle" icon={<BackIcon />} onClick={() => cur()?.back()} aria-label={tr('Späť')} />
           </Tooltip>
-          <Tooltip content="Obnoviť stránku" relationship="label">
-            <Button size="small" appearance="subtle" icon={<ReloadIcon />} onClick={() => cur()?.reload()} aria-label="Obnoviť" />
+          <Tooltip content={tr('Obnoviť stránku')} relationship="label">
+            <Button size="small" appearance="subtle" icon={<ReloadIcon />} onClick={() => cur()?.reload()} aria-label={tr('Obnoviť')} />
           </Tooltip>
-          <Tooltip content="Otvoriť túto stránku v Edge" relationship="label">
+          <Tooltip content={tr('Otvoriť túto stránku v Edge')} relationship="label">
             <Button size="small" appearance="subtle" icon={<OpenOutsideIcon />} onClick={() => api?.webOpenOutside(cur()?.url() ?? active.url)}>
               Edge
             </Button>
           </Tooltip>
           {isDoc && (
-            <Tooltip content="Otvoriť tento dokument v nainštalovanom Office (Word, Excel, PowerPoint)" relationship="label">
-              <Button size="small" appearance="subtle" onClick={() => void api?.openInOffice(curUrl)}>Otvoriť v Office</Button>
+            <Tooltip content={tr('Otvoriť tento dokument v nainštalovanom Office (Word, Excel, PowerPoint)')} relationship="label">
+              <Button size="small" appearance="subtle" onClick={() => void api?.openInOffice(curUrl)}>{tr('Otvoriť v Office')}</Button>
             </Tooltip>
           )}
-          <Tooltip content="Nastavenia konta" relationship="label">
-            <Button size="small" appearance="subtle" icon={<SettingsIcon />} onClick={props.onEditAccount} aria-label="Nastavenia konta" />
+          <Tooltip content={tr('Nastavenia konta')} relationship="label">
+            <Button size="small" appearance="subtle" icon={<SettingsIcon />} onClick={props.onEditAccount} aria-label={tr('Nastavenia konta')} />
           </Tooltip>
         </div>
       </div>

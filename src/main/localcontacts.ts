@@ -7,6 +7,7 @@ import type { Contact } from '../core/ical';
 import { newUid } from '../core/contactsio';
 import { UserError } from './mail';
 
+import { tr, locale } from '../core/i18n';
 const file = () => path.join(app.getPath('userData'), 'contacts.json');
 let cache: Contact[] | null = null;
 
@@ -28,7 +29,7 @@ function persist() {
 }
 
 export function list(): Contact[] {
-  return [...load()].sort((a, b) => (a.name || a.emails[0] || '').localeCompare(b.name || b.emails[0] || '', 'sk'));
+  return [...load()].sort((a, b) => (a.name || a.emails[0] || '').localeCompare(b.name || b.emails[0] || '', locale()));
 }
 
 /** Pridá alebo prepíše kontakty (podľa uid). */
@@ -55,15 +56,15 @@ export function remove(uids: string[]) {
 /** Výber súboru na import; text sa dekóduje (UTF-8, UTF-16 s BOM, inak Windows-1250 ako slovenský Outlook). */
 export async function pickImport(win: BrowserWindow | null) {
   const opts = {
-    title: 'Import kontaktov',
+    title: tr('Import kontaktov'),
     properties: ['openFile'] as Array<'openFile'>,
-    filters: [{ name: 'Kontakty (vCard, CSV)', extensions: ['vcf', 'vcard', 'csv', 'txt'] }],
+    filters: [{ name: tr('Kontakty (vCard, CSV)'), extensions: ['vcf', 'vcard', 'csv', 'txt'] }],
   };
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
   const f = r.canceled ? undefined : r.filePaths[0];
   if (!f) return null;
   const buf = fs.readFileSync(f);
-  if (buf.length > 50 * 1024 * 1024) throw new UserError('Súbor je väčší ako 50 MB – nevyzerá ako súbor s kontaktmi.');
+  if (buf.length > 50 * 1024 * 1024) throw new UserError(tr('Súbor je väčší ako 50 MB – nevyzerá ako súbor s kontaktmi.'));
   return { filename: path.basename(f), text: decode(buf) };
 }
 
@@ -79,7 +80,7 @@ export function decode(buf: Buffer): string {
 
 export async function saveExport(win: BrowserWindow | null, name: string, text: string) {
   const ext = path.extname(name).slice(1) || 'vcf';
-  const opts = { title: 'Export kontaktov', defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: ext === 'csv' ? 'CSV' : 'vCard', extensions: [ext] }] };
+  const opts = { title: tr('Export kontaktov'), defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: ext === 'csv' ? 'CSV' : 'vCard', extensions: [ext] }] };
   const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
   if (r.canceled || !r.filePath) return '';
   fs.writeFileSync(r.filePath, text, 'utf8');

@@ -12,6 +12,7 @@ import { accountColor } from '../theme';
 import { ContactImport, type ImportTarget } from './ContactImport';
 import { Avatar } from './MailPanes';
 
+import { tr, locale } from '../../core/i18n';
 const LOCAL = 'local';
 const LOCAL_COLOR = '#6b7280';
 
@@ -65,7 +66,7 @@ export function AddressBook(props: {
     if (!api) return;
     let alive = true;
     const base: Source[] = [
-      { id: LOCAL, label: 'Lokálne (v programe)', color: LOCAL_COLOR, books: [], list: null },
+      { id: LOCAL, label: tr('Lokálne (v programe)'), color: LOCAL_COLOR, books: [], list: null },
       ...props.accounts.map((a) => ({ id: a.id, label: a.name || a.email, color: accountColor(a.color), account: a, books: [], list: null })),
     ];
     setSources((prev) => base.map((s) => ({ ...s, list: prev.find((p) => p.id === s.id)?.list ?? null, books: prev.find((p) => p.id === s.id)?.books ?? [] })));
@@ -131,7 +132,7 @@ export function AddressBook(props: {
         for (const k of keys) byKey.set(k, e);
       }
     }
-    return out.sort((a, b) => (a.c.name || a.c.emails[0] || '').localeCompare(b.c.name || b.c.emails[0] || '', 'sk'));
+    return out.sort((a, b) => (a.c.name || a.c.emails[0] || '').localeCompare(b.c.name || b.c.emails[0] || '', locale()));
   }, [view, shownSources, props.recent, gal, galId]);
 
   const shown = useMemo(() => {
@@ -151,7 +152,7 @@ export function AddressBook(props: {
   }
 
   async function saveTo(srcId: string, c: Contact, bookId?: string): Promise<Contact> {
-    if (!api) throw new Error('Nedostupné');
+    if (!api) throw new Error(tr('Nedostupné'));
     const clean = { ...c, name: c.name.trim(), emails: c.emails.map((x) => x.trim()).filter(Boolean), phones: c.phones.map((x) => x.trim()).filter(Boolean) };
     if (srcId === LOCAL) {
       const r = await api.localPut([clean]);
@@ -166,12 +167,12 @@ export function AddressBook(props: {
 
   async function save() {
     if (!edit) return;
-    if (!edit.c.name.trim() && !edit.c.emails.some((x) => x.trim())) return setError('Zadaj meno alebo e-mail.');
+    if (!edit.c.name.trim() && !edit.c.emails.some((x) => x.trim())) return setError(tr('Zadaj meno alebo e-mail.'));
     try {
       const saved = await saveTo(edit.src, edit.c, edit.bookId);
       setEdit(null);
       setSelKey(contactKeys(saved)[0] ?? null);
-      reload('Kontakt uložený.');
+      reload(tr('Kontakt uložený.'));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -182,13 +183,13 @@ export function AddressBook(props: {
     const r = it.src === LOCAL ? await api.localRemove([it.c.uid]) : it.c.href ? await api.cardDelete(it.src, it.c.href) : null;
     if (r && !r.ok) return setError(r.error);
     setSelKey(null);
-    reload('Kontakt odstránený.');
+    reload(tr('Kontakt odstránený.'));
   }
 
   async function exportAs(kind: 'vcf' | 'outlook' | 'google') {
     if (!api) return;
     const list = shown.map((e) => e.c);
-    if (!list.length) return props.onStatus('Nie je čo exportovať.');
+    if (!list.length) return props.onStatus(tr('Nie je čo exportovať.'));
     const d = new Date().toISOString().slice(0, 10);
     const [name, text] =
       kind === 'vcf' ? [`kontakty-${d}.vcf`, toVcf(list)]
@@ -196,7 +197,7 @@ export function AddressBook(props: {
       : [`kontakty-google-${d}.csv`, toGoogleCsv(list)];
     const r = await api.contactsSaveExport(name, text);
     if (!r.ok) setError(r.error);
-    else if (r.data) props.onStatus(`Exportovaných ${list.length} kontaktov do ${r.data}`);
+    else if (r.data) props.onStatus(tr('Exportovaných {0} kontaktov do {1}', list.length, r.data));
   }
 
   const importTargets: ImportTarget[] = writable.map((s) => ({
@@ -230,15 +231,15 @@ export function AddressBook(props: {
   };
   const editable = sel ? sel.items.filter((i) => i.src === LOCAL || (srcOf(i.src)?.books.length ?? 0) > 0) : [];
   const missingIn = sel ? writable.filter((s) => !sel.items.some((i) => i.src === s.id)) : [];
-  const viewLabel = view === 'all' ? 'Všetky kontakty' : view === 'recent' ? 'Naposledy použité' : galId ? 'Adresár firmy' : srcOf(view)?.label ?? '';
+  const viewLabel = view === 'all' ? tr('Všetky kontakty') : view === 'recent' ? tr('Naposledy použité') : galId ? tr('Adresár firmy') : srcOf(view)?.label ?? '';
 
   return (
     <section className="contacts ab">
-      <nav className="ab-sources" aria-label="Zdroje kontaktov">
+      <nav className="ab-sources" aria-label={tr('Zdroje kontaktov')}>
         <button className={`ab-src ${view === 'all' ? 'on' : ''}`} onClick={() => setView('all')}>
-          <span className="ab-ico"><ContactsIcon /></span><span className="grow">Všetky kontakty</span><span className="muted small">{loading ? '…' : entries.length && view === 'all' ? entries.length : ''}</span>
+          <span className="ab-ico"><ContactsIcon /></span><span className="grow">{tr('Všetky kontakty')}</span><span className="muted small">{loading ? '…' : entries.length && view === 'all' ? entries.length : ''}</span>
         </button>
-        <div className="ab-h">Adresáre</div>
+        <div className="ab-h">{tr('Adresáre')}</div>
         {shownSources.map((s) => (
           <button key={s.id} className={`ab-src ${view === s.id ? 'on' : ''}`} onClick={() => setView(s.id)} title={s.error ?? s.label}>
             <span className="dot" style={{ background: s.color }} />
@@ -246,41 +247,41 @@ export function AddressBook(props: {
             <span className="muted small">{s.list === null ? '…' : s.list.length}</span>
           </button>
         ))}
-        {galAccounts.length > 0 && <div className="ab-h">Firma</div>}
+        {galAccounts.length > 0 && <div className="ab-h">{tr('Firma')}</div>}
         {galAccounts.map((a) => (
           <button key={a.id} className={`ab-src ${view === `gal:${a.id}` ? 'on' : ''}`} onClick={() => setView(`gal:${a.id}`)}>
-            <span className="ab-ico"><ServerIcon /></span><span className="grow">Adresár firmy{galAccounts.length > 1 ? ` · ${a.name}` : ''}</span>
+            <span className="ab-ico"><ServerIcon /></span><span className="grow">{tr('Adresár firmy')}{galAccounts.length > 1 ? ` · ${a.name}` : ''}</span>
           </button>
         ))}
-        <div className="ab-h">Ďalšie</div>
-        <button className={`ab-src ${view === 'recent' ? 'on' : ''}`} onClick={() => setView('recent')} title="Každá adresa, na ktorú pošleš správu (aj ručne napísaná), sa sem uloží automaticky a ponúka sa pri písaní">
-          <span className="ab-ico"><SnoozeIcon /></span><span className="grow">Naposledy použité</span><span className="muted small">{props.recent.length}</span>
+        <div className="ab-h">{tr('Ďalšie')}</div>
+        <button className={`ab-src ${view === 'recent' ? 'on' : ''}`} onClick={() => setView('recent')} title={tr('Každá adresa, na ktorú pošleš správu (aj ručne napísaná), sa sem uloží automaticky a ponúka sa pri písaní')}>
+          <span className="ab-ico"><SnoozeIcon /></span><span className="grow">{tr('Naposledy použité')}</span><span className="muted small">{props.recent.length}</span>
         </button>
-        <div className="ab-note muted small">Dopĺňanie adries pri písaní používa všetky zdroje naraz, z ktoréhokoľvek konta píšeš.</div>
+        <div className="ab-note muted small">{tr('Dopĺňanie adries pri písaní používa všetky zdroje naraz, z ktoréhokoľvek konta píšeš.')}</div>
       </nav>
 
       <div className="contacts-list">
         <div className="contacts-head">
-          <Input className="grow" placeholder={galId ? 'Hľadať v adresári firmy' : `Hľadať v: ${viewLabel}`} value={q} onChange={(_, d) => setQ(d.value)} />
+          <Input className="grow" placeholder={galId ? tr('Hľadať v adresári firmy') : tr('Hľadať v: {0}', viewLabel)} value={q} onChange={(_, d) => setQ(d.value)} />
         </div>
         <div className="ab-tools">
-          <Button size="small" appearance="primary" onClick={() => newContact()}>Nový</Button>
-          <Button size="small" onClick={() => setImporting(true)}>Import…</Button>
+          <Button size="small" appearance="primary" onClick={() => newContact()}>{tr('Nový')}</Button>
+          <Button size="small" onClick={() => setImporting(true)}>{tr('Import…')}</Button>
           <Menu>
             <MenuTrigger disableButtonEnhancement>
-              <Button size="small" disabled={!shown.length}>Export ▾</Button>
+              <Button size="small" disabled={!shown.length}>{tr('Export ▾')}</Button>
             </MenuTrigger>
             <MenuPopover>
               <MenuList>
-                <MenuItem onClick={() => void exportAs('vcf')}>vCard .vcf (Apple, Android, Google)</MenuItem>
-                <MenuItem onClick={() => void exportAs('outlook')}>CSV pre Outlook</MenuItem>
-                <MenuItem onClick={() => void exportAs('google')}>CSV pre Google Kontakty</MenuItem>
+                <MenuItem onClick={() => void exportAs('vcf')}>{tr('vCard .vcf (Apple, Android, Google)')}</MenuItem>
+                <MenuItem onClick={() => void exportAs('outlook')}>{tr('CSV pre Outlook')}</MenuItem>
+                <MenuItem onClick={() => void exportAs('google')}>{tr('CSV pre Google Kontakty')}</MenuItem>
               </MenuList>
             </MenuPopover>
           </Menu>
-          <span className="muted small grow ab-count">{shown.length} {shown.length === 1 ? 'kontakt' : shown.length > 1 && shown.length < 5 ? 'kontakty' : 'kontaktov'}</span>
+          <span className="muted small grow ab-count">{tr('Kontakty: {0}', shown.length)}</span>
         </div>
-        {view === 'recent' && <div className="ab-hint muted small">Každá adresa, na ktorú pošleš správu – aj ručne napísaná – sa sem uloží automaticky a ponúka sa pri písaní zo všetkých kont. Natrvalo do adresára ju dáš cez „Uložiť do kontaktov“.</div>}
+        {view === 'recent' && <div className="ab-hint muted small">{tr('Každá adresa, na ktorú pošleš správu – aj ručne napísaná – sa sem uloží automaticky a ponúka sa pri písaní zo všetkých kont. Natrvalo do adresára ju dáš cez „Uložiť do kontaktov“.')}</div>}
         {error && <div className="pane-error pad" onClick={() => setError(null)}>⚠ {error}</div>}
         {((galId && gal === null) || (!galId && loading && !entries.length)) && <Spinner size="tiny" className="pad" />}
         {shown.map((e) => (
@@ -299,7 +300,7 @@ export function AddressBook(props: {
         ))}
         {!loading && !shown.length && !(galId && gal === null) && (
           <div className="empty ab-empty">
-            {q ? 'Nič sa nenašlo.' : view === LOCAL || view === 'all' ? <>Zatiaľ žiadne kontakty.<br /><Button size="small" onClick={() => setImporting(true)}>Importovať z Outlooku, Googlu alebo Apple</Button></> : 'Žiadne kontakty'}
+            {q ? tr('Nič sa nenašlo.') : view === LOCAL || view === 'all' ? <>{tr('Zatiaľ žiadne kontakty.')}<br /><Button size="small" onClick={() => setImporting(true)}>{tr('Importovať z Outlooku, Googlu alebo Apple')}</Button></> : tr('Žiadne kontakty')}
           </div>
         )}
       </div>
@@ -307,35 +308,35 @@ export function AddressBook(props: {
       <div className="contact-detail">
         {edit ? (
           <div className="contact-edit">
-            <h3 style={{ margin: 0 }}>{edit.c.uid || edit.c.href ? 'Upraviť kontakt' : 'Nový kontakt'}</h3>
+            <h3 style={{ margin: 0 }}>{edit.c.uid || edit.c.href ? tr('Upraviť kontakt') : tr('Nový kontakt')}</h3>
             {!edit.c.uid && !edit.c.href && (
-              <Field label="Uložiť do">
+              <Field label={tr('Uložiť do')}>
                 <Select value={edit.src} onChange={(_, d) => setEdit({ ...edit, src: d.value, bookId: srcOf(d.value)?.books[0]?.id })}>
-                  {writable.map((s) => <option key={s.id} value={s.id}>{s.label}{s.id === LOCAL ? '' : ' (na serveri)'}</option>)}
+                  {writable.map((s) => <option key={s.id} value={s.id}>{s.label}{s.id === LOCAL ? '' : tr(' (na serveri)')}</option>)}
                 </Select>
               </Field>
             )}
-            <Field label="Meno a priezvisko"><Input value={edit.c.name} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, name: d.value } })} /></Field>
+            <Field label={tr('Meno a priezvisko')}><Input value={edit.c.name} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, name: d.value } })} /></Field>
             {edit.c.emails.map((e, i) => (
-              <Field key={`e${i}`} label={i ? 'Ďalší e-mail' : 'E-mail'}>
+              <Field key={`e${i}`} label={i ? tr('Ďalší e-mail') : 'E-mail'}>
                 <Input type="email" value={e} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, emails: edit.c.emails.map((x, j) => (j === i ? d.value : x)) } })} />
               </Field>
             ))}
-            <Button size="small" onClick={() => setEdit({ ...edit, c: { ...edit.c, emails: [...edit.c.emails, ''] } })}>+ e-mail</Button>
+            <Button size="small" onClick={() => setEdit({ ...edit, c: { ...edit.c, emails: [...edit.c.emails, ''] } })}>{tr('+ e-mail')}</Button>
             {edit.c.phones.map((p, i) => (
-              <Field key={`p${i}`} label={i ? 'Ďalší telefón' : 'Telefón'}>
+              <Field key={`p${i}`} label={i ? tr('Ďalší telefón') : tr('Telefón')}>
                 <Input value={p} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, phones: edit.c.phones.map((x, j) => (j === i ? d.value : x)) } })} />
               </Field>
             ))}
-            <Button size="small" onClick={() => setEdit({ ...edit, c: { ...edit.c, phones: [...edit.c.phones, ''] } })}>+ telefón</Button>
+            <Button size="small" onClick={() => setEdit({ ...edit, c: { ...edit.c, phones: [...edit.c.phones, ''] } })}>{tr('+ telefón')}</Button>
             <div className="grid2">
-              <Field label="Firma"><Input value={edit.c.org ?? ''} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, org: d.value || undefined } })} /></Field>
-              <Field label="Funkcia"><Input value={edit.c.title ?? ''} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, title: d.value || undefined } })} /></Field>
+              <Field label={tr('Firma')}><Input value={edit.c.org ?? ''} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, org: d.value || undefined } })} /></Field>
+              <Field label={tr('Funkcia')}><Input value={edit.c.title ?? ''} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, title: d.value || undefined } })} /></Field>
             </div>
-            <Field label="Poznámka"><Textarea value={edit.c.note ?? ''} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, note: d.value || undefined } })} /></Field>
+            <Field label={tr('Poznámka')}><Textarea value={edit.c.note ?? ''} onChange={(_, d) => setEdit({ ...edit, c: { ...edit.c, note: d.value || undefined } })} /></Field>
             <div className="row gap">
-              <Button appearance="primary" onClick={() => void save()}>Uložiť</Button>
-              <Button onClick={() => setEdit(null)}>Zrušiť</Button>
+              <Button appearance="primary" onClick={() => void save()}>{tr('Uložiť')}</Button>
+              <Button onClick={() => setEdit(null)}>{tr('Zrušiť')}</Button>
             </div>
           </div>
         ) : sel ? (
@@ -348,18 +349,17 @@ export function AddressBook(props: {
             ))}
             {sel.c.phones.map((p) => <div key={p}><a href={`tel:${p.replace(/\s/g, '')}`}>{p}</a></div>)}
             {sel.c.note && <div className="ab-notetext">{sel.c.note}</div>}
-            <div className="ab-stored muted small">
-              Uložené v:{' '}
+            <div className="ab-stored muted small">{tr('Uložené v:')}{' '}
               {sel.items.map((i, n) => (
-                <span key={n} className="ab-chip"><span className="dot" style={{ background: srcOf(i.src)?.color ?? LOCAL_COLOR }} />{i.src === 'recent' ? 'naposledy použité' : i.src.startsWith('gal:') ? 'adresár firmy' : srcOf(i.src)?.label}</span>
+                <span key={n} className="ab-chip"><span className="dot" style={{ background: srcOf(i.src)?.color ?? LOCAL_COLOR }} />{i.src === 'recent' ? tr('naposledy použité') : i.src.startsWith('gal:') ? tr('adresár firmy') : srcOf(i.src)?.label}</span>
               ))}
             </div>
             <div className="row gap" style={{ marginTop: 12, flexWrap: 'wrap' }}>
-              {sel.c.emails[0] && <Button appearance="primary" onClick={() => composeTo(sel, sel.c.emails[0]!)}>Napísať e-mail</Button>}
-              {editable.length === 1 && <Button onClick={() => setEdit({ src: editable[0]!.src, c: { ...editable[0]!.c, emails: editable[0]!.c.emails.length ? editable[0]!.c.emails : [''], phones: editable[0]!.c.phones.length ? editable[0]!.c.phones : [''] } })}>Upraviť</Button>}
+              {sel.c.emails[0] && <Button appearance="primary" onClick={() => composeTo(sel, sel.c.emails[0]!)}>{tr('Napísať e-mail')}</Button>}
+              {editable.length === 1 && <Button onClick={() => setEdit({ src: editable[0]!.src, c: { ...editable[0]!.c, emails: editable[0]!.c.emails.length ? editable[0]!.c.emails : [''], phones: editable[0]!.c.phones.length ? editable[0]!.c.phones : [''] } })}>{tr('Upraviť')}</Button>}
               {editable.length > 1 && (
                 <Menu>
-                  <MenuTrigger disableButtonEnhancement><Button>Upraviť ▾</Button></MenuTrigger>
+                  <MenuTrigger disableButtonEnhancement><Button>{tr('Upraviť ▾')}</Button></MenuTrigger>
                   <MenuPopover><MenuList>
                     {editable.map((i, n) => <MenuItem key={n} onClick={() => setEdit({ src: i.src, c: { ...i.c, emails: i.c.emails.length ? i.c.emails : [''], phones: i.c.phones.length ? i.c.phones : [''] } })}>v: {srcOf(i.src)?.label}</MenuItem>)}
                   </MenuList></MenuPopover>
@@ -367,21 +367,20 @@ export function AddressBook(props: {
               )}
               {missingIn.length > 0 && (
                 <Menu>
-                  <MenuTrigger disableButtonEnhancement><Button>{editable.length ? 'Kopírovať do ▾' : 'Uložiť do kontaktov ▾'}</Button></MenuTrigger>
+                  <MenuTrigger disableButtonEnhancement><Button>{editable.length ? tr('Kopírovať do ▾') : tr('Uložiť do kontaktov ▾')}</Button></MenuTrigger>
                   <MenuPopover><MenuList>
                     {missingIn.map((s) => <MenuItem key={s.id} onClick={() => newContact(s.id, sel.c)}>{s.label}</MenuItem>)}
                   </MenuList></MenuPopover>
                 </Menu>
               )}
-              {editable.length === 1 && <Button appearance="subtle" onClick={() => void remove(editable[0]!)}>Odstrániť</Button>}
+              {editable.length === 1 && <Button appearance="subtle" onClick={() => void remove(editable[0]!)}>{tr('Odstrániť')}</Button>}
               {view === 'recent' && (
-                <Button appearance="subtle" title="Adresa sa už nebude ponúkať pri písaní (kým na ňu znova nenapíšeš)" onClick={() => void api?.recentRemove(sel.c.emails).then(() => { setSelKey(null); props.onChanged(); })}>
-                  Zabudnúť adresu
+                <Button appearance="subtle" title={tr('Adresa sa už nebude ponúkať pri písaní (kým na ňu znova nenapíšeš)')} onClick={() => void api?.recentRemove(sel.c.emails).then(() => { setSelKey(null); props.onChanged(); })}>{tr('Zabudnúť adresu')}
                 </Button>
               )}
               {editable.length > 1 && (
                 <Menu>
-                  <MenuTrigger disableButtonEnhancement><Button appearance="subtle">Odstrániť ▾</Button></MenuTrigger>
+                  <MenuTrigger disableButtonEnhancement><Button appearance="subtle">{tr('Odstrániť ▾')}</Button></MenuTrigger>
                   <MenuPopover><MenuList>
                     {editable.map((i, n) => <MenuItem key={n} onClick={() => void remove(i)}>z: {srcOf(i.src)?.label}</MenuItem>)}
                   </MenuList></MenuPopover>
@@ -390,7 +389,7 @@ export function AddressBook(props: {
             </div>
           </div>
         ) : (
-          <div className="empty">Vyberte kontakt</div>
+          <div className="empty">{tr('Vyberte kontakt')}</div>
         )}
       </div>
 

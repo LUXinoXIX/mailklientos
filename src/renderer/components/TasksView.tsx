@@ -3,16 +3,17 @@ import { Button, Checkbox, Input } from '@fluentui/react-components';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AppSettings, Task } from '../../core/settings';
 
+import { tr, locale } from '../../core/i18n';
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const todayIso = () => iso(new Date());
 export const dueLabel = (due?: string) => {
   if (!due) return '';
   const t = todayIso();
   const tm = iso(new Date(Date.now() + 86400000));
-  if (due < t) return `po termíne (${new Date(`${due}T00:00`).toLocaleDateString('sk-SK')})`;
-  if (due === t) return 'dnes';
-  if (due === tm) return 'zajtra';
-  return new Date(`${due}T00:00`).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  if (due < t) return tr('po termíne ({0})', new Date(`${due}T00:00`).toLocaleDateString(locale()));
+  if (due === t) return tr('dnes');
+  if (due === tm) return tr('zajtra');
+  return new Date(`${due}T00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
 };
 
 export function TasksView(props: {
@@ -36,16 +37,16 @@ export function TasksView(props: {
     const api = window.mailApi;
     if (!api || running.current) return;
     running.current = true;
-    setSync('Synchronizujem úlohy…');
+    setSync(tr('Synchronizujem úlohy…'));
     const before = latest.current.tasks ?? [];
     const r = await api.tasksSync(before);
     running.current = false;
-    if (!r.ok) return setSync(`Synchronizácia zlyhala: ${r.error}`);
+    if (!r.ok) return setSync(tr('Synchronizácia zlyhala: {0}', r.error));
     if (!r.data.accounts) return setSync('');
     // ak sa medzitým niečo zmenilo, synchronizovať znova neskôr
     if (latest.current.tasks !== before) return setSync('');
     if (JSON.stringify(r.data.tasks) !== JSON.stringify(before)) props.onSettings({ ...latest.current, tasks: r.data.tasks });
-    setSync(`Synchronizované so serverom ${new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })}`);
+    setSync(tr('Synchronizované so serverom {0}', new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })));
   };
   useEffect(() => {
     void runSync();
@@ -61,11 +62,11 @@ export function TasksView(props: {
     const tm = iso(new Date(Date.now() + 86400000));
     const open = tasks.filter((x) => !x.done).sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999'));
     return [
-      { name: 'Po termíne', list: open.filter((x) => x.due && x.due < t), warn: true },
-      { name: 'Dnes', list: open.filter((x) => x.due === t) },
-      { name: 'Zajtra', list: open.filter((x) => x.due === tm) },
-      { name: 'Neskôr', list: open.filter((x) => x.due && x.due > tm) },
-      { name: 'Bez termínu', list: open.filter((x) => !x.due) },
+      { name: tr('Po termíne'), list: open.filter((x) => x.due && x.due < t), warn: true },
+      { name: tr('Dnes'), list: open.filter((x) => x.due === t) },
+      { name: tr('Zajtra'), list: open.filter((x) => x.due === tm) },
+      { name: tr('Neskôr'), list: open.filter((x) => x.due && x.due > tm) },
+      { name: tr('Bez termínu'), list: open.filter((x) => !x.due) },
     ];
   }, [tasks]);
   const done = tasks.filter((x) => x.done);
@@ -79,11 +80,11 @@ export function TasksView(props: {
 
   const row = (t: Task) => (
     <div key={t.id} className={`task ${t.done ? 'done' : ''}`}>
-      <Checkbox checked={t.done} onChange={(_, d) => patch(t.id, { done: !!d.checked })} aria-label="Hotové" />
+      <Checkbox checked={t.done} onChange={(_, d) => patch(t.id, { done: !!d.checked })} aria-label={tr('Hotové')} />
       <div className="task-main">
-        <input className="task-title" value={t.title} onChange={(e) => patch(t.id, { title: e.target.value })} aria-label="Názov úlohy" />
+        <input className="task-title" value={t.title} onChange={(e) => patch(t.id, { title: e.target.value })} aria-label={tr('Názov úlohy')} />
         <div className="task-meta">
-          <input type="date" className="date-input small" value={t.due ?? ''} onChange={(e) => patch(t.id, { due: e.target.value || undefined })} aria-label="Termín" />
+          <input type="date" className="date-input small" value={t.due ?? ''} onChange={(e) => patch(t.id, { due: e.target.value || undefined })} aria-label={tr('Termín')} />
           {t.due && <span className={`muted small ${t.due < todayIso() && !t.done ? 'overdue' : ''}`}>{dueLabel(t.due)}</span>}
           {t.message && (
             <button className="link small" onClick={() => props.onOpenMessage(t.message!)}>
@@ -92,7 +93,7 @@ export function TasksView(props: {
           )}
         </div>
       </div>
-      <Button size="small" appearance="subtle" aria-label="Odstrániť úlohu" onClick={() => {
+      <Button size="small" appearance="subtle" aria-label={tr('Odstrániť úlohu')} onClick={() => {
         if (t.remote) void window.mailApi?.tasksDelete(t);
         save(tasks.filter((x) => x.id !== t.id));
       }}>×</Button>
@@ -102,9 +103,9 @@ export function TasksView(props: {
   return (
     <section className="tasks">
       <div className="tasks-add">
-        <Input className="grow" placeholder="Nová úloha… (Enter)" value={title} onChange={(_, d) => setTitle(d.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-        <input type="date" className="date-input" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Termín" />
-        <Button appearance="primary" onClick={add}>Pridať</Button>
+        <Input className="grow" placeholder={tr('Nová úloha… (Enter)')} value={title} onChange={(_, d) => setTitle(d.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+        <input type="date" className="date-input" value={due} onChange={(e) => setDue(e.target.value)} aria-label={tr('Termín')} />
+        <Button appearance="primary" onClick={add}>{tr('Pridať')}</Button>
       </div>
       {sync && <div className="muted small pad">{sync}</div>}
       <div className="tasks-list">
@@ -116,10 +117,10 @@ export function TasksView(props: {
             </div>
           ) : null,
         )}
-        {!tasks.some((x) => !x.done) && <div className="empty">Žiadne otvorené úlohy. Úlohu vytvoríte aj zo správy: Domov → Úloha.</div>}
+        {!tasks.some((x) => !x.done) && <div className="empty">{tr('Žiadne otvorené úlohy. Úlohu vytvoríte aj zo správy: Domov → Úloha.')}</div>}
         {done.length > 0 && (
           <>
-            <button className="link small pad" onClick={() => setShowDone(!showDone)}>{showDone ? 'Skryť hotové' : `Zobraziť hotové (${done.length})`}</button>
+            <button className="link small pad" onClick={() => setShowDone(!showDone)}>{showDone ? tr('Skryť hotové') : tr('Zobraziť hotové ({0})', done.length)}</button>
             {showDone && done.map(row)}
           </>
         )}

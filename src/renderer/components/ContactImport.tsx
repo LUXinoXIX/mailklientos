@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { csvToContacts, detectCsvFormat, FIELD_LABELS, guessField, parseCsv, parseVcf, planImport, type DupMode, type Field } from '../../core/contactsio';
 import type { Contact } from '../../core/ical';
 
+import { tr } from '../../core/i18n';
 export interface ImportTarget {
   id: string;
   label: string;
@@ -15,7 +16,7 @@ export interface ImportTarget {
   save: (list: Contact[], progress: (done: number) => void) => Promise<{ ok: number; failed: string[] }>;
 }
 
-const FORMAT_LABEL = { outlook: 'CSV z Outlooku', google: 'CSV z Google Kontaktov', generic: 'CSV (všeobecné)' } as const;
+const FORMAT_LABEL = { outlook: tr('CSV z Outlooku'), google: tr('CSV z Google Kontaktov'), generic: tr('CSV (všeobecné)') } as const;
 
 export function ContactImport(props: { targets: ImportTarget[]; defaultTarget: string; onClose: () => void; onDone: (msg: string) => void }) {
   const api = window.mailApi;
@@ -56,8 +57,8 @@ export function ContactImport(props: { targets: ImportTarget[]; defaultTarget: s
     setBusy({ done: 0, total: plan.save.length });
     const res = await tgt.save(plan.save, (done) => setBusy({ done, total: plan.save.length }));
     setBusy(null);
-    const parts = [`Import do „${tgt.label}“: nové ${plan.added}`, `doplnené ${plan.save.length - plan.added}`];
-    if (plan.skipped) parts.push(`preskočené ${plan.skipped}`);
+    const parts = [tr('Import do „{0}“: nové {1}', tgt.label, plan.added), tr('doplnené {0}', plan.save.length - plan.added)];
+    if (plan.skipped) parts.push(tr('preskočené {0}', plan.skipped));
     if (res.failed.length) parts.push(`nepodarilo sa ${res.failed.length} (${res.failed.slice(0, 3).join(', ')}${res.failed.length > 3 ? '…' : ''})`);
     props.onDone(parts.join(', ') + '.');
   }
@@ -69,27 +70,27 @@ export function ContactImport(props: { targets: ImportTarget[]; defaultTarget: s
     <Dialog open onOpenChange={(_, d) => !d.open && !busy && props.onClose()}>
       <DialogSurface style={{ maxWidth: 760 }}>
         <DialogBody>
-          <DialogTitle>Import kontaktov</DialogTitle>
+          <DialogTitle>{tr('Import kontaktov')}</DialogTitle>
           <DialogContent className="dialog-content ci">
             <div className="row gap" style={{ alignItems: 'center' }}>
-              <Button appearance={file ? 'secondary' : 'primary'} onClick={() => void pick()} disabled={!!busy}>{file ? 'Vybrať iný súbor…' : 'Vybrať súbor…'}</Button>
+              <Button appearance={file ? 'secondary' : 'primary'} onClick={() => void pick()} disabled={!!busy}>{file ? tr('Vybrať iný súbor…') : tr('Vybrať súbor…')}</Button>
               {file ? (
                 <span>
-                  <b>{file.filename}</b> <span className="ci-badge">{isVcf ? 'vCard (Apple, Android, Google, Outlook)' : FORMAT_LABEL[format!]}</span> · {incoming.length} kontaktov
+                  <b>{file.filename}</b> <span className="ci-badge">{isVcf ? 'vCard (Apple, Android, Google, Outlook)' : FORMAT_LABEL[format!]}</span> · {incoming.length}{' '}{tr('kontaktov')}
                 </span>
               ) : (
-                <span className="muted">vCard .vcf (Apple, Android, Google) alebo CSV (Outlook, Google, Excel)</span>
+                <span className="muted">{tr('vCard .vcf (Apple, Android, Google) alebo CSV (Outlook, Google, Excel)')}</span>
               )}
             </div>
             {err && <div className="pane-error">⚠ {err}</div>}
 
             {csv && (
               <section>
-                <div className="ci-h">Stĺpce zo súboru → údaje kontaktu {format !== 'generic' && <span className="muted small">(priradené automaticky, dajú sa zmeniť)</span>}</div>
+                <div className="ci-h">{tr('Stĺpce zo súboru → údaje kontaktu')}{' '}{format !== 'generic' && <span className="muted small">{tr('(priradené automaticky, dajú sa zmeniť)')}</span>}</div>
                 <div className="ci-map">
                   {headers.map((h, i) => (
                     <div key={i} className="ci-map-row">
-                      <span className="ci-col" title={h}>{h || `stĺpec ${i + 1}`}</span>
+                      <span className="ci-col" title={h}>{h || tr('stĺpec {0}', i + 1)}</span>
                       <span className="ci-ex muted small" title={csv[1]?.[i] ?? ''}>{csv[1]?.[i] ?? ''}</span>
                       <Select size="small" value={mapping[i] ?? 'skip'} onChange={(_, d) => setMapping((m) => headers.map((_, j) => (j === i ? (d.value as Field) : m[j] ?? 'skip')))}>
                         {(Object.keys(FIELD_LABELS) as Field[]).map((f) => <option key={f} value={f}>{FIELD_LABELS[f]}</option>)}
@@ -97,57 +98,56 @@ export function ContactImport(props: { targets: ImportTarget[]; defaultTarget: s
                     </div>
                   ))}
                 </div>
-                {mapWarn && <div className="pane-error">⚠ Priraď aspoň meno alebo e-mail, inak sa nič neimportuje.</div>}
+                {mapWarn && <div className="pane-error">{tr('⚠ Priraď aspoň meno alebo e-mail, inak sa nič neimportuje.')}</div>}
               </section>
             )}
 
             {file && (
               <div className="grid2 ci-opts">
                 <section>
-                  <div className="ci-h">Kam uložiť</div>
+                  <div className="ci-h">{tr('Kam uložiť')}</div>
                   <RadioGroup value={target} onChange={(_, d) => setTarget(d.value)}>
                     {props.targets.map((t) => (
-                      <Radio key={t.id} value={t.id} label={<span><span className="dot" style={{ background: t.color }} /> {t.label}{t.id !== 'local' ? ' (odošle sa na server)' : ''}</span>} />
+                      <Radio key={t.id} value={t.id} label={<span><span className="dot" style={{ background: t.color }} /> {t.label}{t.id !== 'local' ? tr(' (odošle sa na server)') : ''}</span>} />
                     ))}
                   </RadioGroup>
                 </section>
                 <section>
-                  <div className="ci-h">Rovnaký kontakt už existuje (rovnaký e-mail)</div>
+                  <div className="ci-h">{tr('Rovnaký kontakt už existuje (rovnaký e-mail)')}</div>
                   <RadioGroup value={dup} onChange={(_, d) => setDup(d.value as DupMode)}>
-                    <Radio value="merge" label="Zlúčiť – doplniť chýbajúce údaje" />
-                    <Radio value="skip" label="Preskočiť" />
-                    <Radio value="add" label="Pridať ako nový" />
+                    <Radio value="merge" label={tr('Zlúčiť – doplniť chýbajúce údaje')} />
+                    <Radio value="skip" label={tr('Preskočiť')} />
+                    <Radio value="add" label={tr('Pridať ako nový')} />
                   </RadioGroup>
                 </section>
               </div>
             )}
 
             {file && (
-              <div className="ci-sum">
-                Výsledok: <b>nové {plan.added}</b> · zlúčené {dup === 'merge' ? plan.merged : 0} · preskočené {plan.skipped}
-                {plan.noEmail > 0 && <> · bez e-mailu {plan.noEmail} (uložia sa s telefónom)</>}
+              <div className="ci-sum">{tr('Výsledok:')}{' '}<b>{tr('nové')}{' '}{plan.added}</b>{' '}{tr('· zlúčené')}{' '}{dup === 'merge' ? plan.merged : 0}{' '}{tr('· preskočené')}{' '}{plan.skipped}
+                {plan.noEmail > 0 && <>{' '}{tr('· bez e-mailu')}{' '}{plan.noEmail}{' '}{tr('(uložia sa s telefónom)')}</>}
               </div>
             )}
             {file && incoming.length > 0 && (
               <section>
-                <div className="ci-h">Ukážka</div>
+                <div className="ci-h">{tr('Ukážka')}</div>
                 <div className="ci-preview">
                   {incoming.slice(0, 5).map((c, i) => (
                     <div key={i} className="ci-prev-row">
-                      <b>{c.name || '(bez mena)'}</b>
-                      <span className="muted">{c.emails.join(', ') || 'bez e-mailu'}</span>
+                      <b>{c.name || tr('(bez mena)')}</b>
+                      <span className="muted">{c.emails.join(', ') || tr('bez e-mailu')}</span>
                       <span className="muted">{[c.phones[0], c.org].filter(Boolean).join(' · ')}</span>
                     </div>
                   ))}
-                  {incoming.length > 5 && <div className="muted small">… a ďalších {incoming.length - 5}</div>}
+                  {incoming.length > 5 && <div className="muted small">{tr('… a ďalších')}{' '}{incoming.length - 5}</div>}
                 </div>
               </section>
             )}
           </DialogContent>
           <DialogActions>
             {busy && <span className="row gap"><Spinner size="tiny" /> {busy.done} / {busy.total}</span>}
-            <Button onClick={props.onClose} disabled={!!busy}>Zrušiť</Button>
-            <Button appearance="primary" disabled={!file || !plan.save.length || !!busy} onClick={() => void run()}>Importovať</Button>
+            <Button onClick={props.onClose} disabled={!!busy}>{tr('Zrušiť')}</Button>
+            <Button appearance="primary" disabled={!file || !plan.save.length || !!busy} onClick={() => void run()}>{tr('Importovať')}</Button>
           </DialogActions>
         </DialogBody>
       </DialogSurface>
