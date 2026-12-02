@@ -1027,13 +1027,15 @@ function RepliedBar(props: { m: MessageFull }) {
   const [info, setInfo] = useState<ReplyInfo[] | null>(null);
   useEffect(() => {
     setInfo(null);
-    if (!m.messageId) return setInfo([]);
+    // hľadá sa len pri správach so značkou odpovedané / preposlané – inak by sa pri každom otvorení prehľadávali Odoslané
+    const marked = m.answered || (m.keywords ?? []).some((k) => k.toLowerCase() === '$forwarded');
+    if (!m.messageId || !marked) return setInfo([]);
     let alive = true;
     void window.mailApi?.replyInfo(m.accountId, m.messageId).then((r) => alive && setInfo(r.ok ? r.data : []));
     return () => {
       alive = false;
     };
-  }, [m.accountId, m.messageId]);
+  }, [m.accountId, m.messageId, m.answered, (m.keywords ?? []).join(" ")]);
   const when = (iso: string | null) =>
     iso ? tr('{0} o {1}', new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'numeric', year: 'numeric' }), new Date(iso).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })) : '';
   const open = (r: ReplyInfo) => void window.mailApi?.messageWindow(m.accountId, r.folder, r.uid);

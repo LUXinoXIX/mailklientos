@@ -42,15 +42,28 @@ import { tr, isLang } from '../core/i18n';
 /** Každá odpoveď ide ako { ok, data } alebo { ok:false, error, hint } – žiadne surové výnimky do UI. */
 function handle<A extends unknown[], T>(channel: string, fn: (...args: A) => Promise<T> | T) {
   ipcMain.handle(channel, async (_e, ...args): Promise<Result<T>> => {
+    const t0 = Date.now();
     try {
       return { ok: true, data: await fn(...(args as A)) };
     } catch (e) {
       const u = mail.toUserError(e);
       console.error(`[ipc ${channel}]`, e);
       return { ok: false, error: u.message, hint: u.hint, needsTrust: u.needsTrust };
+    } finally {
+      // pomalé operácie do záznamu chýb (diagnostika spomalení; bez obsahu správ – len kanál, priečinok a čas)
+      const ms = Date.now() - t0;
+      if (ms > 1500 && !SLOW_OK.test(channel)) diag.log(`pomalé: ${channel} ${slowArg(args)} ${ms} ms`);
     }
   });
 }
+
+/** kanály, ktoré čakajú na používateľa (dialógy, odosielanie, tlač) – tie sa nemerajú */
+const SLOW_OK = /pick|save|export|import|send|print|pdf|preview|open|backup|setLanguage|oauth|google|meeting|teams|lock|recover|test|trust/i;
+/** z argumentov len priečinok (reťazec bez @) – žiadne adresy ani texty */
+const slowArg = (args: unknown[]) => {
+  const f = args.find((a, i) => i > 0 && typeof a === 'string' && !a.includes('@') && a.length < 80);
+  return f ? `[${f}]` : '';
+};
 
 /** Jednoduché volanie bez návratovej hodnoty (vložené weby). */
 function on<A extends unknown[]>(channel: string, fn: (...args: A) => unknown) {
