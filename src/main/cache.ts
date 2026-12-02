@@ -125,7 +125,7 @@ function ftsWrite(d: DatabaseSync, id: number | bigint, m: { subject?: string; s
 /**
  * Uloží zoznam zo servera. Správy v rozsahu UID, ktoré server už nemá, sa z cache odstránia (zmazané inde).
  */
-export function storeList(account: string, folder: string, list: MessageSummary[], recipients?: Map<number, string>) {
+export function storeList(account: string, folder: string, list: MessageSummary[], recipients?: Map<number, string>, prune = true) {
   safe((d) => {
     d.exec('BEGIN');
     try {
@@ -155,7 +155,7 @@ export function storeList(account: string, folder: string, list: MessageSummary[
         ) as Row;
         ftsWrite(d, r.id, { subject: m.subject, sender: `${m.fromName} ${m.fromAddress}`, recipients: rc ?? '', body: r.body_text ?? '' });
       }
-      if (list.length) {
+      if (prune && list.length) {
         const minUid = Math.min(...list.map((m) => m.uid));
         const keep = new Set(list.map((m) => m.uid));
         const rows = d.prepare('SELECT id, uid FROM messages WHERE account = ? AND folder = ? AND uid >= ?').all(account, folder, minUid) as Row[];
@@ -172,6 +172,46 @@ export function storeList(account: string, folder: string, list: MessageSummary[
 function deleteRow(d: DatabaseSync, id: number | bigint) {
   d.prepare('DELETE FROM fts WHERE rowid = ?').run(id);
   d.prepare('DELETE FROM messages WHERE id = ?').run(id);
+}
+
+/** Uložené správy priečinka podľa UID (pre rýchle obnovenie zoznamu – zo servera sa berú len nové). */
+export function cachedByUids(account: string, folder: string, uids: number[]): Map<number, MessageSummary> {
+  return safe((d) => {
+    const out = new Map<number, MessageSummary>();
+    if (!uids.length) return out;
+    const min = Math.min(...uids);
+    const want = new Set(uids);
+    for (const r of d.prepare('SELECT * FROM messages WHERE account = ? AND folder = ? AND uid >= ?').all(account, folder, min) as Row[]) {
+      if (want.has(Number(r.uid))) out.set(Number(r.uid), toSummary(r));
+    }
+    return out;
+  }, new Map());
+}
+
+/** Okno posledných správ priečinka: zapíše len zmenené značky a zmaže správy, ktoré na serveri už nie sú (bez prepisu fulltextu). */
+export function syncWindow(account: string, folder: string, items: Array<{ uid: number; seen: boolean; flagged: boolean; answered: boolean; keywords: string[] }>) {
+  safe((d) => {
+    if (!items.length) return;
+    d.exec('BEGIN');
+    try {
+      const upd = d.prepare(
+        'UPDATE messages SET seen = ?, flagged = ?, answered = ?, keywords = ? WHERE account = ? AND folder = ? AND uid = ? AND (seen != ? OR flagged != ? OR answered != ? OR COALESCE(keywords, \'\') != ?)',
+      );
+      for (const m of items) {
+        const kw = m.keywords.join(' ');
+        const s = m.seen ? 1 : 0, f = m.flagged ? 1 : 0, a = m.answered ? 1 : 0;
+        upd.run(s, f, a, kw, account, folder, m.uid, s, f, a, kw);
+      }
+      const minUid = Math.min(...items.map((m) => m.uid));
+      const keep = new Set(items.map((m) => m.uid));
+      const rows = d.prepare('SELECT id, uid FROM messages WHERE account = ? AND folder = ? AND uid >= ?').all(account, folder, minUid) as Row[];
+      for (const r of rows) if (!keep.has(Number(r.uid))) deleteRow(d, r.id);
+      d.exec('COMMIT');
+    } catch (e) {
+      d.exec('ROLLBACK');
+      throw e;
+    }
+  }, undefined);
 }
 
 /** Posledné správy priečinka z cache (okamžite, aj offline). */

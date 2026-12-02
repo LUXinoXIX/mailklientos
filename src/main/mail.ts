@@ -172,6 +172,10 @@ const IDLE_MS = 5 * 60_000;
 
 const poolKey = (acc: AccountConfig, cred: Cred) => JSON.stringify([acc.imap, acc.username, cred.key]);
 
+// Druhé spojenie '#bg' na pozadí (počty neprečítaných, kvóta, hľadanie odpovedí…): kliky používateľa
+// (prepnutie priečinka, otvorenie správy) tak nečakajú za pomalými príkazmi na serveri.
+const BG = '#bg';
+
 function drop(id: string, p?: Pooled) {
   const cur = pool.get(id);
   if (!cur || (p && cur !== p)) return;
@@ -180,12 +184,13 @@ function drop(id: string, p?: Pooled) {
   void closeClient(cur.client);
 }
 
-async function pooledClient(acc: AccountConfig): Promise<Pooled> {
+async function pooledClient(acc: AccountConfig, slot = ''): Promise<Pooled> {
   const cred = await credFor(acc);
   const key = poolKey(acc, cred);
-  let p = pool.get(acc.id);
+  const pid = acc.id + slot;
+  let p = pool.get(pid);
   if (p && (p.key !== key || (p.ok && p.client.usable === false))) {
-    drop(acc.id, p);
+    drop(pid, p);
     p = undefined;
   }
   if (!p) {
@@ -199,15 +204,15 @@ async function pooledClient(acc: AccountConfig): Promise<Pooled> {
       entry.ok = true;
       return client;
     })();
-    client.on('close', () => drop(acc.id, entry));
-    pool.set(acc.id, entry);
+    client.on('close', () => drop(pid, entry));
+    pool.set(pid, entry);
     p = entry;
   }
   if (p.idle) clearTimeout(p.idle);
   try {
     await p.ready;
   } catch (e) {
-    drop(acc.id, p);
+    drop(pid, p);
     if (acc.auth === 'oauth') google.invalidate(acc.id);
     throw e;
   }
@@ -222,23 +227,33 @@ const isConnectionError = (e: unknown) => {
 
 export async function withImap<T>(acc: AccountConfig, fn: (c: Client) => Promise<T>, pwOverride?: string): Promise<T> {
   if (pwOverride) return withOneShot(acc, fn, pwOverride);
+  return withImapSlot(acc, fn, '');
+}
+
+/** Ako withImap, ale cez samostatné spojenie na pozadí (nebrzdí prácu používateľa). */
+export function withImapBg<T>(acc: AccountConfig, fn: (c: Client) => Promise<T>): Promise<T> {
+  return withImapSlot(acc, fn, BG);
+}
+
+async function withImapSlot<T>(acc: AccountConfig, fn: (c: Client) => Promise<T>, slot: string): Promise<T> {
+  const pid = acc.id + slot;
   for (let attempt = 0; ; attempt++) {
     let p: Pooled | undefined;
     try {
-      p = await pooledClient(acc);
+      p = await pooledClient(acc, slot);
       return await fn(p.client);
     } catch (e) {
       // spojenie medzičasom spadlo (uspatý počítač, server ho zavrel): skúsiť raz znova s novým
       if (p && attempt === 0 && p.ok && (isConnectionError(e) || p.client.usable === false)) {
-        drop(acc.id, p);
+        drop(pid, p);
         continue;
       }
       throw toUserError(e, acc.imap);
     } finally {
-      const cur = pool.get(acc.id);
+      const cur = pool.get(pid);
       if (cur) {
         if (cur.idle) clearTimeout(cur.idle);
-        cur.idle = setTimeout(() => drop(acc.id, cur), IDLE_MS);
+        cur.idle = setTimeout(() => drop(pid, cur), IDLE_MS);
       }
     }
   }
@@ -246,7 +261,7 @@ export async function withImap<T>(acc: AccountConfig, fn: (c: Client) => Promise
 
 /** Zavrie spojenia (pri ukončení aplikácie alebo zmene konta). */
 export function closeAllConnections(id?: string) {
-  for (const k of [...pool.keys()]) if (!id || k === id) drop(k);
+  for (const k of [...pool.keys()]) if (!id || k === id || k === id + BG) drop(k);
 }
 
 /** Komu na zobrazenie v zozname: mená (ak chýba meno, adresa); prázdne pole = bez príjemcu */
@@ -401,40 +416,76 @@ export async function listMessages(acc: AccountConfig, folder: string, limit = 5
         return [];
       }
       const from = Math.max(1, total - limit + 1);
-      const out: MessageSummary[] = [];
       const recipients = new Map<number, string>();
       const gm = isGmail(acc) ? { threadId: true } : {};
       const q = preview
         ? { uid: true, envelope: true, flags: true, internalDate: true, bodyStructure: true, headers: ['content-type', 'content-transfer-encoding'], bodyParts: [{ key: 'TEXT', maxLength: 3000 }], ...gm }
         : { uid: true, envelope: true, flags: true, internalDate: true, bodyStructure: true, ...gm };
-      for await (const m of c.fetch(`${from}:*`, q)) {
-        const f = addr(m.envelope?.from?.[0]);
-        const flags: Set<string> = m.flags ?? new Set();
+      // 1) lacné: len UID a značky správ v okne (žiadne hlavičky ani štruktúra)
+      const win: Array<{ uid: number; flags: Set<string> }> = [];
+      for await (const m of c.fetch(`${from}:*`, { uid: true, flags: true })) win.push({ uid: m.uid, flags: m.flags ?? new Set() });
+      // 2) z cache to, čo už poznáme; zo servera celé len nové (alebo bez náhľadu, keď je náhľad zapnutý)
+      const known = cache.cachedByUids(acc.id, folder, win.map((w) => w.uid));
+      const need = win.filter((w) => {
+        const k = known.get(w.uid);
+        return !k || (preview && k.preview == null) || (isGmail(acc) && !k.threadId);
+      });
+      const fresh = new Map<number, MessageSummary>();
+      if (need.length) {
+        const range = need.length === win.length ? `${from}:*` : need.map((w) => w.uid).join(',');
+        for await (const m of c.fetch(range, q, need.length === win.length ? undefined : { uid: true })) {
+          const f = addr(m.envelope?.from?.[0]);
+          const flags: Set<string> = m.flags ?? new Set();
+          fresh.set(m.uid, {
+            accountId: acc.id,
+            folder,
+            uid: m.uid,
+            subject: m.envelope?.subject || tr('(bez predmetu)'),
+            fromName: f.name,
+            fromAddress: f.address,
+            toNames: toDisplay(m.envelope?.to),
+            date: safeIso(m.envelope?.date, m.internalDate),
+            seen: flags.has('\\Seen'),
+            flagged: flags.has('\\Flagged'),
+            answered: flags.has('\\Answered'),
+            messageId: m.envelope?.messageId || undefined,
+            inReplyTo: m.envelope?.inReplyTo || undefined,
+            keywords: [...flags].filter((x) => !SYSTEM_FLAGS.has(x)),
+            hasAttachments: m.bodyStructure ? hasRealAttachments(m.bodyStructure) : undefined,
+            threadId: m.threadId ? String(m.threadId) : undefined,
+            // '' = správa bez textu (aby sa náhľad nesťahoval znova)
+            preview: preview ? previewFrom(m.headers ? m.headers.toString('latin1') : '', (m.bodyParts?.get('text') ?? m.bodyParts?.get('TEXT') ?? Buffer.alloc(0)) as Buffer) || '' : undefined,
+          });
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const rc = [...(m.envelope?.to ?? []), ...(m.envelope?.cc ?? [])].map((x: any) => `${x.name ?? ''} ${x.address ?? ''}`).join(' ');
+          recipients.set(m.uid, rc);
+        }
+      }
+      // 3) poskladať okno v poradí servera; známym správam aktualizovať značky
+      const out: MessageSummary[] = [];
+      for (const w of win) {
+        const n = fresh.get(w.uid);
+        if (n) {
+          out.push(n);
+          continue;
+        }
+        const k = known.get(w.uid);
+        if (!k) continue;
         out.push({
-          accountId: acc.id,
-          folder,
-          uid: m.uid,
-          subject: m.envelope?.subject || tr('(bez predmetu)'),
-          fromName: f.name,
-          fromAddress: f.address,
-          toNames: toDisplay(m.envelope?.to),
-          date: safeIso(m.envelope?.date, m.internalDate),
-          seen: flags.has('\\Seen'),
-          flagged: flags.has('\\Flagged'),
-          answered: flags.has('\\Answered'),
-          messageId: m.envelope?.messageId || undefined,
-          inReplyTo: m.envelope?.inReplyTo || undefined,
-          keywords: [...flags].filter((x) => !SYSTEM_FLAGS.has(x)),
-          hasAttachments: m.bodyStructure ? hasRealAttachments(m.bodyStructure) : undefined,
-          threadId: m.threadId ? String(m.threadId) : undefined,
-          preview: preview ? previewFrom(m.headers ? m.headers.toString('latin1') : '', (m.bodyParts?.get('text') ?? m.bodyParts?.get('TEXT') ?? Buffer.alloc(0)) as Buffer) || undefined : undefined,
+          ...k,
+          seen: w.flags.has('\\Seen'),
+          flagged: w.flags.has('\\Flagged'),
+          answered: w.flags.has('\\Answered'),
+          keywords: [...w.flags].filter((x) => !SYSTEM_FLAGS.has(x)),
         });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const rc = [...(m.envelope?.to ?? []), ...(m.envelope?.cc ?? [])].map((x: any) => `${x.name ?? ''} ${x.address ?? ''}`).join(' ');
-        recipients.set(m.uid, rc);
       }
       out.reverse();
-      cache.storeList(acc.id, folder, out, recipients);
+      if (fresh.size) cache.storeList(acc.id, folder, [...fresh.values()], recipients, false);
+      cache.syncWindow(
+        acc.id,
+        folder,
+        out.map((m) => ({ uid: m.uid, seen: m.seen, flagged: m.flagged, answered: !!m.answered, keywords: m.keywords ?? [] })),
+      );
       return out;
     } finally {
       lock.release();
@@ -951,7 +1002,7 @@ export async function ensureFolder(acc: AccountConfig, name: string): Promise<st
 
 /** Nájde UID správy podľa Message-ID v priečinku (po presune sa UID mení). */
 export async function findByMessageId(acc: AccountConfig, folder: string, messageId: string): Promise<number | null> {
-  return withImap(acc, async (c) => {
+  return withImapBg(acc, async (c) => {
     const lock = await c.getMailboxLock(folder);
     try {
       const uids: number[] = (await c.search({ header: { 'message-id': messageId } }, { uid: true })) || [];
@@ -1061,7 +1112,7 @@ export async function getAttachment(acc: AccountConfig, folder: string, uid: num
 
 /** Počet neprečítaných v Doručenej pošte (pre pás kont). */
 export async function unreadCount(acc: AccountConfig): Promise<number> {
-  return withImap(acc, async (c) => {
+  return withImapBg(acc, async (c) => {
     const st = await c.status('INBOX', { unseen: true });
     return Number(st?.unseen ?? 0);
   });
@@ -1069,7 +1120,7 @@ export async function unreadCount(acc: AccountConfig): Promise<number> {
 
 /** Obsadenosť schránky cez IMAP QUOTA (ak ju server podporuje). */
 export async function imapQuota(acc: AccountConfig): Promise<{ used: number; limit: number } | null> {
-  return withImap(acc, async (c) => {
+  return withImapBg(acc, async (c) => {
     const q = await c.getQuota('INBOX').catch((): null => null);
     if (!q?.storage) return null;
     return { used: Number(q.storage.used ?? q.storage.usage ?? 0), limit: Number(q.storage.limit ?? 0) };
@@ -1122,6 +1173,7 @@ export async function folderOp(
 
 /** Po odoslaní odpovede / preposlania označí pôvodnú správu (\\Answered, $Forwarded) na serveri aj v cache. */
 export async function markOrigin(acc: AccountConfig, origin: NonNullable<SendInput['origin']>): Promise<void> {
+  if (origin.messageId) forgetReplyInfo(acc.id, origin.messageId);
   const flag = origin.kind === 'reply' ? '\\Answered' : '$Forwarded';
   await withImap(acc, async (c) => {
     const lock = await c.getMailboxLock(origin.folder);
@@ -1139,10 +1191,25 @@ export async function markOrigin(acc: AccountConfig, origin: NonNullable<SendInp
 }
 
 /** Odpovede a preposlania správy z Odoslaných (podľa In-Reply-To a References). */
+// výsledky hľadania odpovedí (10 min) a cesta k Odoslaným (30 min) – aby sa pri každom otvorení správy nehľadalo znova
+const replyCache = new Map<string, { at: number; data: ReplyInfo[] }>();
+const sentPath = new Map<string, { at: number; path: string | null }>();
+export function forgetReplyInfo(accountId: string, messageId?: string) {
+  for (const k of [...replyCache.keys()]) if (k.startsWith(accountId + '|') && (!messageId || k.endsWith('|' + messageId))) replyCache.delete(k);
+}
+
 export async function replyInfo(acc: AccountConfig, messageId: string): Promise<ReplyInfo[]> {
   if (!messageId) return [];
-  return withImap(acc, async (c) => {
-    const sent = await findFolder(c, '\\Sent', /^(sent|odoslan|\[gmail\]\/sent|\[google mail\]\/sent)/i);
+  const ck = `${acc.id}|${messageId}`;
+  const hit = replyCache.get(ck);
+  if (hit && Date.now() - hit.at < 10 * 60_000) return hit.data;
+  const data = await withImapBg(acc, async (c) => {
+    let sp = sentPath.get(acc.id);
+    if (!sp || Date.now() - sp.at > 30 * 60_000) {
+      sp = { at: Date.now(), path: (await findFolder(c, '\\Sent', /^(sent|odoslan|\[gmail\]\/sent|\[google mail\]\/sent)/i)) ?? null };
+      sentPath.set(acc.id, sp);
+    }
+    const sent = sp.path;
     if (!sent) return [];
     const lock = await c.getMailboxLock(sent, { readOnly: true });
     try {
@@ -1166,6 +1233,8 @@ export async function replyInfo(acc: AccountConfig, messageId: string): Promise<
       lock.release();
     }
   });
+  replyCache.set(ck, { at: Date.now(), data });
+  return data;
 }
 
 
