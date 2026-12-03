@@ -8,7 +8,7 @@ import { findMeeting, MEETING_LABEL } from '../../core/meeting';
 import type { ImapAccountPublic } from '../../core/account';
 import type { FolderInfo, MessageFull, MessageSummary, OutboxItem, ReplyInfo } from '../../core/api';
 import { PIN_KEYWORD, type Category, type SavedSearch } from '../../core/settings';
-import { PreviewSmallIcon, SaveSmallIcon, AttachTinyIcon, AttachBadgeIcon, ReplyTinyIcon, ForwardTinyIcon, ArchiveIcon, DeleteIcon, FlagIcon, MarkReadIcon, MarkUnreadIcon, MoreIcon, PdfIcon, PinIcon, PrintIcon, DeleteSmallIcon, FlagSmallIcon, PinOutlineSmallIcon, ReadSmallIcon, SortIcon, UnreadSmallIcon, NewWindowSmallIcon, LockSmallIcon, VerifiedIcon, WarnIcon, PinSmallIcon, SearchSmallIcon, AttachIcon, FlagFilledIcon, FolderIcon, ForwardIcon, InboxIcon, ReplyAllIcon, ReplyIcon, SentIcon, TrashIcon } from '../icons';
+import { PreviewSmallIcon, SaveSmallIcon, AttachTinyIcon, AttachBadgeIcon, ReplyTinyIcon, ForwardTinyIcon, ArchiveIcon, DeleteIcon, FlagIcon, MarkReadIcon, MarkUnreadIcon, MoreIcon, PdfIcon, EmlIcon, PinIcon, PrintIcon, DeleteSmallIcon, FlagSmallIcon, PinOutlineSmallIcon, ReadSmallIcon, SortIcon, UnreadSmallIcon, NewWindowSmallIcon, LockSmallIcon, VerifiedIcon, WarnIcon, PinSmallIcon, SearchSmallIcon, AttachIcon, FlagFilledIcon, FolderIcon, ForwardIcon, InboxIcon, ReplyAllIcon, ReplyIcon, SentIcon, TrashIcon } from '../icons';
 import { accountColor } from '../theme';
 
 import { tr, locale } from '../../core/i18n';
@@ -723,6 +723,8 @@ export function ReadingPane(props: {
   onRespond?: (partstat: 'ACCEPTED' | 'TENTATIVE' | 'DECLINED') => Promise<{ ok: boolean; text: string } | void> | void;
   onBlockSender?: () => void;
   onPrint?: (pdf: boolean) => void;
+  /** uložiť správu ako .eml (celá s prílohami) */
+  onSaveEml?: () => void;
   onUnsubscribe?: () => void;
   onPopOut?: () => void;
   onAttachmentContext?: (index: number, x: number, y: number) => void;
@@ -783,6 +785,7 @@ export function ReadingPane(props: {
         <span className="ra-sep" />
         {props.onPrint && <Button size="small" appearance="subtle" icon={<PrintIcon />} onClick={() => props.onPrint!(false)} title={tr('Tlačiť (Ctrl+P)')} aria-label={tr('Tlačiť')} />}
         {props.onPrint && <Button size="small" appearance="subtle" icon={<PdfIcon />} onClick={() => props.onPrint!(true)} title={tr('Uložiť ako PDF')} aria-label={tr('Uložiť ako PDF')} />}
+        {props.onSaveEml && <Button size="small" appearance="subtle" icon={<EmlIcon />} onClick={props.onSaveEml} title={tr('Uložiť ako .eml (celá správa s prílohami)')} aria-label={tr('Uložiť správu ako .eml')} />}
         {props.onPopOut && <Button size="small" appearance="subtle" icon={<NewWindowSmallIcon />} onClick={props.onPopOut} title={tr('Otvoriť v samostatnom okne')} aria-label={tr('Otvoriť v samostatnom okne')} />}
         {props.onMore && <Button size="small" appearance="subtle" icon={<MoreIcon />} onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); props.onMore!(r.left, r.bottom); }} title={tr('Ďalšie akcie')} aria-label={tr('Ďalšie akcie')} />}
         {!props.onMore && props.onBlockSender && <Button size="small" appearance="subtle" onClick={props.onBlockSender} title={tr('Pridať odosielateľa medzi blokovaných v Zimbre')}>{tr('Blokovať')}</Button>}

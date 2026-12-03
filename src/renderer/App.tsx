@@ -2054,6 +2054,7 @@ export function App() {
                         : undefined
                     }
                     onPrint={(pdf) => void runIo(pdf ? 'pdf' : 'print')}
+                    onSaveEml={() => void runIo('eml')}
                     onAttachmentContext={(i, x, y) => {
                       const m = full.msg;
                       if (!m || !api) return;
