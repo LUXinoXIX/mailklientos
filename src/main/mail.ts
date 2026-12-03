@@ -805,7 +805,7 @@ export function isInlineImage(a: any, html: string | false | null | undefined): 
 }
 
 /** Prílohy pôvodnej správy pri preposlaní. */
-async function forwardedAttachments(acc: AccountConfig, f: { folder: string; uid: number; asAttachment?: boolean }) {
+async function forwardedAttachments(acc: AccountConfig, f: { folder: string; uid: number; asAttachment?: boolean; skip?: number[] }) {
   return withImap(acc, async (c) => {
     const lock = await c.getMailboxLock(f.folder);
     try {
@@ -817,11 +817,14 @@ async function forwardedAttachments(acc: AccountConfig, f: { folder: string; uid
         const name = (p.subject || 'sprava').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 80) || 'sprava';
         return [{ filename: `${name}.eml`, content: msg.source as Buffer, contentType: 'message/rfc822' }];
       }
+      const skip = new Set(f.skip ?? []);
       return (p.attachments ?? [])
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .filter((a: any) => !isInlineImage(a, p.html))
+        .map((a: any, index: number) => ({ a, index }))
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .map((a: any) => ({ filename: (a.filename as string) || 'priloha', content: a.content as Buffer, contentType: a.contentType }));
+        .filter(({ a, index }: { a: any; index: number }) => !skip.has(index) && !isInlineImage(a, p.html))
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .map(({ a }: { a: any }) => ({ filename: (a.filename as string) || 'priloha', content: a.content as Buffer, contentType: a.contentType }));
     } finally {
       lock.release();
     }

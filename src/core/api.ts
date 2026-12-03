@@ -119,7 +119,7 @@ export interface SendInput {
   /** Koncept, ktorý sa po odoslaní zmaže. */
   draft?: DraftRef;
   /** Preposlanie: prílohy pôvodnej správy sa pripoja. */
-  forward?: { folder: string; uid: number; /** celá pôvodná správa ako príloha .eml */ asAttachment?: boolean };
+  forward?: { folder: string; uid: number; /** celá pôvodná správa ako príloha .eml */ asAttachment?: boolean; /** prílohy pôvodnej správy (poradie), ktoré používateľ odobral */ skip?: number[] };
   /** pôvodná správa, na ktorú sa odpovedá / ktorá sa preposiela – po odoslaní sa označí (\\Answered / $Forwarded) */
   origin?: { accountId: string; folder: string; uid: number; messageId?: string; kind: 'reply' | 'forward' };
   /** Odosielateľ (identita/alias); prázdne = hlavná adresa konta */

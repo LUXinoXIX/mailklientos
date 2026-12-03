@@ -303,6 +303,8 @@ export const Composer = forwardRef<
   const [showBcc, setShowBcc] = useState(!!init.bcc);
   const [subject, setSubject] = useState(init.subject ?? '');
   const [files, setFiles] = useState<PickedFile[]>(init.files ?? []);
+  // prílohy preposielanej správy, ktoré používateľ odobral (poradie v pôvodnej správe)
+  const [fwSkip, setFwSkip] = useState<number[]>([]);
   const [priority, setPriority] = useState<'high' | 'normal' | 'low'>(init.importance ? 'high' : 'normal');
   const importance = priority === 'high';
   const [receipt, setReceipt] = useState(!!init.receipt);
@@ -404,7 +406,7 @@ export const Composer = forwardRef<
       priority,
       readReceipt: receipt,
       draft: draft.current ?? undefined,
-      forward: init.kind === 'forward' && init.original ? { folder: init.original.folder, uid: init.original.uid, asAttachment: init.forwardAsAttachment || undefined } : undefined,
+      forward: init.kind === 'forward' && init.original ? { folder: init.original.folder, uid: init.original.uid, asAttachment: init.forwardAsAttachment || undefined, skip: fwSkip.length ? fwSkip : undefined } : undefined,
       // preposlaná pozvánka na stretnutie: ako pozvánka (text/calendar REQUEST), aby si ju príjemca mohol pridať do kalendára
       ical:
         init.kind === 'forward' && !init.forwardAsAttachment && init.original?.invite && init.original.invite.method !== 'CANCEL' && init.original.invite.method !== 'REPLY'
@@ -418,7 +420,7 @@ export const Composer = forwardRef<
       security: security.sign || security.encrypt ? security : undefined,
       followUpDays: followUp || undefined,
     };
-  }, [to, cc, bcc, subject, files, priority, receipt, init, fromEmail, accountId, security, followUp]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [to, cc, bcc, subject, files, priority, receipt, init, fromEmail, accountId, security, followUp, fwSkip]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // priebežné ukladanie konceptu (každých 5 s, ak sa niečo zmenilo)
   useEffect(() => {
@@ -609,7 +611,7 @@ export const Composer = forwardRef<
     toggleReceipt: () => setReceipt((v) => !v),
   }));
 
-  const fwCount = init.kind !== 'forward' ? 0 : init.forwardAsAttachment ? 1 : init.original?.attachments.filter((a) => !a.inline).length ?? 0;
+  const fwCount = init.kind !== 'forward' ? 0 : init.forwardAsAttachment ? 1 : init.original?.attachments.filter((a, i) => !a.inline && !fwSkip.includes(a.index ?? i)).length ?? 0;
   const title = init.kind === 'new' ? tr('Nová správa') : init.kind === 'forward' ? (init.forwardAsAttachment ? tr('Poslať ďalej ako prílohu') : tr('Preposlať')) : init.kind === 'replyAll' ? tr('Odpovedať všetkým') : tr('Odpovedať');
 
   return (
@@ -743,12 +745,15 @@ export const Composer = forwardRef<
             )}
             {init.kind === 'forward' &&
               !init.forwardAsAttachment &&
-              init.original?.attachments.filter((a) => !a.inline).map((a, i) => (
+              init.original?.attachments.map((a, i) => ({ a, idx: a.index ?? i })).filter(({ a, idx }) => !a.inline && !fwSkip.includes(idx)).map(({ a, idx }, i) => (
                 <span key={`fw-${i}`} className="att-card" title={tr('{0} – príloha preposlanej správy', a.filename)}>
                   <span className={`att-ext ${extClass(a.filename)}`}>{extLabel(a.filename)}</span>
                   <span className="att-meta"><span className="att-name">{a.filename}</span><span className="att-size">{fmtSize(a.size)}</span></span>
-                  <button className="icon-x att-prev" aria-label={tr('Náhľad {0}', a.filename)} title={tr('Náhľad')} onClick={() => { const o = init.original!; showPreview(a.filename, async () => api?.previewAttachment(o.accountId, o.folder, o.uid, a.index ?? i), () => void api?.saveAttachment(o.accountId, o.folder, o.uid, a.index ?? i)); }}>
+                  <button className="icon-x att-prev" aria-label={tr('Náhľad {0}', a.filename)} title={tr('Náhľad')} onClick={() => { const o = init.original!; showPreview(a.filename, async () => api?.previewAttachment(o.accountId, o.folder, o.uid, idx), () => void api?.saveAttachment(o.accountId, o.folder, o.uid, idx)); }}>
                     <PreviewSmallIcon />
+                  </button>
+                  <button className="icon-x" aria-label={tr('Odobrať {0}', a.filename)} title={tr('Odobrať prílohu')} onClick={() => setFwSkip((x) => [...x, idx])}>
+                    <CloseSmallIcon />
                   </button>
                 </span>
               ))}
