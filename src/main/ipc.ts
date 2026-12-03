@@ -39,6 +39,7 @@ import * as google from './google';
 import type { CalEvent, Contact } from '../core/ical';
 
 import { tr, isLang } from '../core/i18n';
+import { takePendingJump } from './jumplist';
 /** Každá odpoveď ide ako { ok, data } alebo { ok:false, error, hint } – žiadne surové výnimky do UI. */
 function handle<A extends unknown[], T>(channel: string, fn: (...args: A) => Promise<T> | T) {
   ipcMain.handle(channel, async (_e, ...args): Promise<Result<T>> => {
@@ -419,6 +420,7 @@ export function registerIpc() {
   });
   handle('signatures:outlook', () => settings.outlookSignatures());
   handle('launcher:pick', () => settings.pickProgram(winOf()));
+  handle('app:takeJump', async () => takePendingJump());
   handle('app:setLanguage', async (l: string) => {
     if (!isLang(l)) throw new mail.UserError('?');
     settings.saveSettings({ ...settings.loadSettings(), language: l });

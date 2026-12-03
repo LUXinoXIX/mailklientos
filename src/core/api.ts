@@ -207,6 +207,8 @@ export interface MailApi {
   uiLang?: string;
   /** zmeniť jazyk rozhrania – uloží a reštartuje program */
   setLanguage(lang: string): Promise<Result<void>>;
+  /** akcia, s ktorou bol program spustený z ponuky ikony na paneli úloh (Windows) */
+  takeJump?(): Promise<Result<JumpAction | null>>;
   platform: string;
   // kontá
   listAccounts(): Promise<Result<{ accounts: AccountPublic[]; canStoreSecrets: boolean }>>;
@@ -448,7 +450,10 @@ export interface LockStatus extends LockOptions {
   recoveryAccounts: { id: string; name: string; email: string }[];
 }
 
+export type JumpAction = 'mail' | 'calendar' | 'contacts' | 'tasks' | 'new-mail' | 'new-event' | 'new-contact' | 'new-task';
+
 export type AppEvent =
+  | { type: 'jump'; action: JumpAction }
   | { type: 'lock-changed'; locked: boolean }
   | { type: 'settings-changed' }
   | { type: 'gpu-crash'; count: number }

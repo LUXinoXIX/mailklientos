@@ -20,7 +20,7 @@ const mondayOf = (d: Date) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
-export function CalendarView(props: { account: ImapAccountPublic; zimbra?: boolean; onStatus: (s: string) => void; onSettings: () => void; meet?: React.ComponentProps<typeof EventDialog>['meet'] }) {
+export function CalendarView(props: { account: ImapAccountPublic; zimbra?: boolean; onStatus: (s: string) => void; onSettings: () => void; meet?: React.ComponentProps<typeof EventDialog>['meet']; /** zmena čísla = nová udalosť (ponuka ikony na paneli úloh) */ autoNew?: number }) {
   const api = window.mailApi;
   const [view, setView] = useState<View>(() => (localStorage.getItem('calView') as View) || 'workweek');
   const [anchor, setAnchor] = useState(() => startOfDay(new Date()));
@@ -210,6 +210,13 @@ export function CalendarView(props: { account: ImapAccountPublic; zimbra?: boole
     const start = allDay ? startOfDay(d) : d;
     setEdit({ uid: '', summary: '', start: start.toISOString(), end: new Date(start.getTime() + (allDay ? DAY_MS : minutes * 60_000)).toISOString(), allDay });
   };
+
+  const autoDone = useRef(0);
+  useEffect(() => {
+    if (!props.autoNew || autoDone.current === props.autoNew || !cals?.length) return;
+    autoDone.current = props.autoNew;
+    newAt(new Date(Math.ceil(Date.now() / 1800000) * 1800000));
+  }, [props.autoNew, cals]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function saveEvent(e: CalEvent, calendarId: string, invite: boolean) {
     const r = await api!.calSave(props.account.id, calendarId, e, invite);

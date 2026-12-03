@@ -18,6 +18,7 @@ import { applyRenderingSwitches, log, watchProcesses } from './main/diagnostics'
 import { handleSquirrelEvent } from './main/squirrel';
 import { getMainWindow, setMainWindow } from './main/mainwin';
 import { attachContextMenu } from './main/contextmenu';
+import { APP_USER_MODEL_ID, applyWindowIdentity, jumpFromArgv, setPendingJump, setupJumpList } from './main/jumplist';
 
 import { tr, lang } from './core/i18n';
 // Dymový test v CI (MAILKLIENT_SMOKE=m365): dočasné dáta s ukážkovým kontom M365 a otvoreným pravým panelom.
@@ -40,6 +41,12 @@ applyRenderingSwitches();
 
 // Windows inštalátor Squirrel: pri inštalácii len vytvoriť zástupcov a skončiť.
 const squirrelEvent = handleSquirrelEvent();
+
+// Windows: identita programu ešte pred prvým oknom – musí sedieť so zástupcom v ponuke Štart,
+// inak je ikona na paneli úloh prázdna a pripnutie po zatvorení programu zmizne.
+if (process.platform === 'win32' && !squirrelEvent) app.setAppUserModelId(APP_USER_MODEL_ID);
+// spustenie z ponuky ikony na paneli úloh (napr. --jump=new-mail)
+setPendingJump(jumpFromArgv(process.argv));
 
 const boundsFile = () => path.join(app.getPath('userData'), 'msgwin.json');
 function savedBounds(): Electron.Rectangle | null {
@@ -82,6 +89,7 @@ const createWindow = (query?: Record<string, string>) => {
     title: view ? tr('Správa – Universum eMail') : compose ? tr('Nová správa – Universum eMail') : 'Universum eMail',
     show: false,
   });
+  applyWindowIdentity(win);
   // štartovací banner len pri hlavnom okne (nie pri okne písania a dymovom teste)
   const closeSplash = mainWin && !SMOKE && BrowserWindow.getAllWindows().length <= 1 ? showSplash() : null;
   win.once('ready-to-show', () => {
@@ -133,12 +141,18 @@ setComposeWindowFactory((q) => createWindow(q));
 if (!squirrelEvent && !app.requestSingleInstanceLock()) app.quit();
 
 // Druhé spustenie: zobraziť už otvorené okno.
-app.on('second-instance', () => {
+app.on('second-instance', (_e, argv) => {
+  const jump = jumpFromArgv(argv);
   const win = getMainWindow();
-  if (!win) return;
+  if (!win || win.isDestroyed()) {
+    if (jump) setPendingJump(jump);
+    if (app.isReady()) createWindow();
+    return;
+  }
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
+  if (jump) win.webContents.send('app:event', { type: 'jump', action: jump });
 });
 
 app.whenReady().then(() => {
@@ -211,8 +225,8 @@ app.whenReady().then(() => {
   }
   registerIpc();
   createWindow();
-  // Windows: ID aplikácie pre upozornenia (inak sa nezobrazia pri Squirrel inštalácii)
-  if (process.platform === 'win32') app.setAppUserModelId('com.squirrel.mailklient.MailKlient');
+  // Windows: kontextové menu ikony na paneli úloh (Pošta, Kalendár, Nová správa…)
+  setupJumpList();
   syncWatchers();
   startSnoozeTimer();
   startOutbox();

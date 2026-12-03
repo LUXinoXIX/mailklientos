@@ -6,6 +6,7 @@ const inv = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel,
 const api: MailApi = {
   uiLang: (process.argv.find((a) => a.startsWith('--ui-lang=')) ?? '').slice('--ui-lang='.length),
   setLanguage: (l) => inv('app:setLanguage', l),
+  takeJump: () => inv('app:takeJump'),
   platform: process.platform,
   listAccounts: () => inv('accounts:list'),
   saveAccount: (acc, password) => inv('accounts:save', acc, password),
