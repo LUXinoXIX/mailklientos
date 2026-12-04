@@ -1710,5 +1710,7 @@
 "Späť (Ctrl+Z)": "ביטול (Ctrl+Z)",
 "Znova (Ctrl+Y)": "ביצוע חוזר (Ctrl+Y)",
 "Uložiť koncept (Ctrl+S)": "שמירת טיוטה (Ctrl+S)",
-"Uložiť koncept": "שמירת טיוטה"
+"Uložiť koncept": "שמירת טיוטה",
+"Zavrieť všetky ({0})": "סגירת הכול ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "סגירת כל ההודעות שבכתיבה – הן יישמרו בטיוטות"
 }

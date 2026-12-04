@@ -1710,5 +1710,7 @@
 "Späť (Ctrl+Z)": "Скасувати (Ctrl+Z)",
 "Znova (Ctrl+Y)": "Повторити (Ctrl+Y)",
 "Uložiť koncept (Ctrl+S)": "Зберегти чернетку (Ctrl+S)",
-"Uložiť koncept": "Зберегти чернетку"
+"Uložiť koncept": "Зберегти чернетку",
+"Zavrieť všetky ({0})": "Закрити всі ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Закрити всі незавершені повідомлення – їх буде збережено в Чернетках"
 }

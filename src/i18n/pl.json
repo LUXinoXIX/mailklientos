@@ -1710,5 +1710,7 @@
 "Späť (Ctrl+Z)": "Cofnij (Ctrl+Z)",
 "Znova (Ctrl+Y)": "Ponów (Ctrl+Y)",
 "Uložiť koncept (Ctrl+S)": "Zapisz wersję roboczą (Ctrl+S)",
-"Uložiť koncept": "Zapisz wersję roboczą"
+"Uložiť koncept": "Zapisz wersję roboczą",
+"Zavrieť všetky ({0})": "Zamknij wszystkie ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Zamknij wszystkie rozpoczęte wiadomości – zostaną zapisane w Wersjach roboczych"
 }

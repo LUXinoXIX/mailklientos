@@ -1710,5 +1710,7 @@
 "Späť (Ctrl+Z)": "Zpět (Ctrl+Z)",
 "Znova (Ctrl+Y)": "Znovu (Ctrl+Y)",
 "Uložiť koncept (Ctrl+S)": "Uložit koncept (Ctrl+S)",
-"Uložiť koncept": "Uložit koncept"
+"Uložiť koncept": "Uložit koncept",
+"Zavrieť všetky ({0})": "Zavřít vše ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Zavřít všechny rozepsané zprávy – uloží se do Konceptů"
 }

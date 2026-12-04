@@ -1710,5 +1710,7 @@
 "Späť (Ctrl+Z)": "Rückgängig (Strg+Z)",
 "Znova (Ctrl+Y)": "Wiederholen (Strg+Y)",
 "Uložiť koncept (Ctrl+S)": "Entwurf speichern (Strg+S)",
-"Uložiť koncept": "Entwurf speichern"
+"Uložiť koncept": "Entwurf speichern",
+"Zavrieť všetky ({0})": "Alle schließen ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Alle angefangenen Nachrichten schließen – sie werden in den Entwürfen gespeichert"
 }

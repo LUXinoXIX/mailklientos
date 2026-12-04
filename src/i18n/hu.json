@@ -1710,5 +1710,7 @@
 "Späť (Ctrl+Z)": "Visszavonás (Ctrl+Z)",
 "Znova (Ctrl+Y)": "Mégis (Ctrl+Y)",
 "Uložiť koncept (Ctrl+S)": "Piszkozat mentése (Ctrl+S)",
-"Uložiť koncept": "Piszkozat mentése"
+"Uložiť koncept": "Piszkozat mentése",
+"Zavrieť všetky ({0})": "Az összes bezárása ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Az összes megkezdett üzenet bezárása – a Piszkozatokba kerülnek"
 }

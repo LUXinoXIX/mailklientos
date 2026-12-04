@@ -1710,5 +1710,7 @@
 "Späť (Ctrl+Z)": "Undo (Ctrl+Z)",
 "Znova (Ctrl+Y)": "Redo (Ctrl+Y)",
 "Uložiť koncept (Ctrl+S)": "Save draft (Ctrl+S)",
-"Uložiť koncept": "Save draft"
+"Uložiť koncept": "Save draft",
+"Zavrieť všetky ({0})": "Close all ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Close all unfinished messages – they will be saved to Drafts"
 }

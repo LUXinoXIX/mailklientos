@@ -2136,6 +2136,15 @@ export function App() {
                 </div>
                 {drafts.length > 0 && (
                   <div className="draft-tabs" role="tablist" aria-label={tr('Rozpísané správy')}>
+                    {drafts.length > 1 && (
+                      <button
+                        className="draft-closeall"
+                        title={tr('Zavrieť všetky rozpísané správy – uložia sa do Konceptov')}
+                        onClick={() => drafts.forEach((d) => composerRefs.current[d.key]?.close())}
+                      >
+                        {tr('Zavrieť všetky ({0})', drafts.length)}
+                      </button>
+                    )}
                     {drafts.map((d) => {
                       const st = composerStates[d.key];
                       const t = st?.subject?.trim() || (d.init.subject ?? '').trim() || tr('(bez predmetu)');

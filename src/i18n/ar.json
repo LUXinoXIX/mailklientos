@@ -1710,5 +1710,7 @@
 "Späť (Ctrl+Z)": "تراجع (Ctrl+Z)",
 "Znova (Ctrl+Y)": "إعادة (Ctrl+Y)",
 "Uložiť koncept (Ctrl+S)": "حفظ المسودة (Ctrl+S)",
-"Uložiť koncept": "حفظ المسودة"
+"Uložiť koncept": "حفظ المسودة",
+"Zavrieť všetky ({0})": "إغلاق الكل ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "إغلاق كل الرسائل غير المكتملة – سيتم حفظها في المسودات"
 }
