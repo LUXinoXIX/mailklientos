@@ -1708,5 +1708,7 @@
 "Pridať kontakt": "Add a contact",
 "Uložiť ako .eml (celá správa s prílohami)": "Save as .eml (whole message with attachments)",
 "Späť (Ctrl+Z)": "Undo (Ctrl+Z)",
-"Znova (Ctrl+Y)": "Redo (Ctrl+Y)"
+"Znova (Ctrl+Y)": "Redo (Ctrl+Y)",
+"Uložiť koncept (Ctrl+S)": "Save draft (Ctrl+S)",
+"Uložiť koncept": "Save draft"
 }

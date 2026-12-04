@@ -118,6 +118,8 @@ export interface SendInput {
   readReceipt?: boolean;
   /** Koncept, ktorý sa po odoslaní zmaže. */
   draft?: DraftRef;
+  /** stály identifikátor rozpísanej správy – pri uložení konceptu sa zmažú jej staršie verzie (aj tie, ktorých UID sa nezistilo) */
+  draftKey?: string;
   /** Preposlanie: prílohy pôvodnej správy sa pripoja. */
   forward?: { folder: string; uid: number; /** celá pôvodná správa ako príloha .eml */ asAttachment?: boolean; /** prílohy pôvodnej správy (poradie), ktoré používateľ odobral */ skip?: number[] };
   /** pôvodná správa, na ktorú sa odpovedá / ktorá sa preposiela – po odoslaní sa označí (\\Answered / $Forwarded) */

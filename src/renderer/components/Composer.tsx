@@ -14,7 +14,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import type { ImapAccountPublic } from '../../core/account';
 import type { DraftRef, MessageFull, OutboxItem, PickedFile, SendInput } from '../../core/api';
 import { signatureToHtml, type AppSettings } from '../../core/settings';
-import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, AttachIcon, PreviewSmallIcon, BulletsIcon, ImportantIcon, LowPriorityIcon, CloseSmallIcon, DeleteIcon, NewWindowIcon, IndentIcon, NumberingIcon, OutdentIcon, UndoIcon, RedoIcon } from '../icons';
+import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, AttachIcon, PreviewSmallIcon, BulletsIcon, ImportantIcon, LowPriorityIcon, CloseSmallIcon, DeleteIcon, NewWindowIcon, IndentIcon, NumberingIcon, OutdentIcon, UndoIcon, RedoIcon, SaveIcon } from '../icons';
 import { accountColor } from '../theme';
 import { RecipientField, formatAddress, splitAddresses, type Contact } from './RecipientField';
 import { BriefcasePicker } from './BriefcasePicker';
@@ -62,6 +62,8 @@ export interface ComposerHandle {
   park(): Promise<boolean>;
   /** zavrieť a nechať koncept v Konceptoch */
   close(): void;
+  /** uložiť koncept hneď (tlačidlo Uložiť, Ctrl+S) */
+  saveDraft(): void;
   insertTemplate(id: string): void;
   saveAsTemplate(): void;
   setSecurity(s: { sign?: 'pgp' | 'smime'; encrypt?: 'pgp' | 'smime' }): void;
@@ -326,6 +328,9 @@ export const Composer = forwardRef<
   const draft = useRef<DraftRef | null>(init.draft ?? null);
   const dirty = useRef(false);
   const saving = useRef<Promise<unknown>>(Promise.resolve());
+  // stály kľúč rozpísanej správy (hlavička X-Universum-Draft) a konto, v ktorom je uložený koncept
+  const draftKey = useRef(crypto.randomUUID());
+  const draftAcc = useRef<string>(accountId);
   const sig = useRef(init.html !== undefined ? '' : signatureHtml(props.settings, accountId, init.kind));
   const imageInput = useRef<HTMLInputElement>(null);
 
@@ -441,16 +446,37 @@ export const Composer = forwardRef<
       const input = buildInput();
       if (!input || (!input.text.trim() && !input.to && !input.subject)) return;
       dirty.current = false;
-      saving.current = saving.current.then(async () => {
-        const r = await api.saveDraft(accountId, { ...input, draft: undefined }, draft.current ?? undefined);
-        if (r.ok && r.data) {
-          draft.current = r.data;
-          setSavedAt(new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }));
-        }
-      });
+      void saveDraftNow(input);
     }, 5000);
     return () => window.clearInterval(t);
   }, [api, accountId, buildInput, sending]);
+
+  /**
+   * Uloží koncept (vždy po jednom – ďalšie uloženie čaká na predchádzajúce). Pri zmene odosielateľa sa koncept
+   * z pôvodného konta zmaže a uloží sa nový do nového konta. manual = tlačidlo Uložiť / Ctrl+S (ukáže chybu).
+   */
+  function saveDraftNow(input: SendInput | null = buildInput(), manual = false): Promise<boolean> {
+    const run = saving.current.then(async () => {
+      if (!api || !accountId || accountId === 'demo' || !input) return false;
+      let prev = draft.current ?? undefined;
+      if (prev && draftAcc.current && draftAcc.current !== accountId) {
+        await api.deleteDraft(draftAcc.current, prev);
+        prev = undefined;
+        draft.current = null;
+      }
+      const r = await api.saveDraft(accountId, { ...input, draft: undefined, draftKey: draftKey.current }, prev);
+      if (r.ok && r.data) {
+        draft.current = r.data;
+        draftAcc.current = accountId;
+        setSavedAt(new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }));
+        return true;
+      }
+      if (manual) setError(r.ok ? tr('Koncept sa nepodarilo uložiť (chýba priečinok Koncepty).') : tr('Koncept sa nepodarilo uložiť: {0}', r.error));
+      return false;
+    });
+    saving.current = run.catch(() => false);
+    return run.catch(() => false);
+  }
 
   useEffect(() => {
     props.onState({ importance, priority, receipt, savedAt, sending, security, followUp, subject });
@@ -511,6 +537,11 @@ export const Composer = forwardRef<
     setError(null);
     setSending(true);
     await saving.current;
+    // koncept z iného konta (zmenený odosielateľ) sa zmaže tu – po odoslaní by sa hľadal v novom konte
+    if (draft.current && draftAcc.current && draftAcc.current !== accountId) {
+      await api.deleteDraft(draftAcc.current, draft.current);
+      draft.current = null;
+    }
     const final = { ...input, draft: draft.current ?? undefined };
     // odoslanie ide cez frontu: 10 s na späťvzatie, alebo v naplánovaný čas
     const r = await api.outboxQueue(accountId, final, (at ?? new Date(Date.now() + 10_000)).toISOString(), at ? 'later' : 'undo');
@@ -529,14 +560,8 @@ export const Composer = forwardRef<
     if (!api || !accountId || accountId === 'demo') return false;
     const input = buildInput();
     if (!input) return false;
-    await saving.current;
-    const r = await api.saveDraft(accountId, { ...input, draft: undefined }, draft.current ?? undefined);
-    if (!r.ok || !r.data) {
-      setError(r.ok ? tr('Koncept sa nepodarilo uložiť (chýba priečinok Koncepty).') : r.error);
-      return false;
-    }
-    draft.current = r.data;
-    await api.composeWindow(accountId, r.data.folder, r.data.uid);
+    if (!(await saveDraftNow(input, true)) || !draft.current) return false;
+    await api.composeWindow(accountId, draft.current.folder, draft.current.uid);
     props.onClose(tr('Rozpísaná správa sa presunula do samostatného okna.'));
     return true;
   }
@@ -559,11 +584,7 @@ export const Composer = forwardRef<
   async function closeKeep() {
     if (!api || !accountId || accountId === 'demo' || isEmpty()) return props.onClose();
     const input = buildInput();
-    await saving.current;
-    if (input) {
-      const r = await api.saveDraft(accountId, { ...input, draft: undefined }, draft.current ?? undefined);
-      if (!r.ok) return setError(tr('Koncept sa nepodarilo uložiť: {0}', r.error));
-    }
+    if (input && !(await saveDraftNow(input, true))) return;
     props.onClose(tr('Rozpísaná správa je uložená v priečinku Koncepty.'));
   }
 
@@ -577,7 +598,7 @@ export const Composer = forwardRef<
 
   async function discard() {
     await saving.current;
-    if (draft.current && api) void api.deleteDraft(accountId, draft.current);
+    if (draft.current && api) void api.deleteDraft(draftAcc.current || accountId, draft.current);
     props.onClose(tr('Koncept zahodený.'));
   }
 
@@ -589,6 +610,7 @@ export const Composer = forwardRef<
   useImperativeHandle(ref, () => ({
     send: () => void send(),
     discard: () => void discard(),
+    saveDraft: () => void saveDraftNow(buildInput(), true),
     attach: () => void attach(),
     insertImage: () => imageInput.current?.click(),
     insertTable: () => editorRef.current?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: false }).run(),
@@ -626,6 +648,11 @@ export const Composer = forwardRef<
     <section
       className={`composer ${dragOver ? 'drag' : ''}`}
       onKeyDown={(e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          void saveDraftNow(buildInput(), true);
+          return;
+        }
         if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.fui-MenuPopover, .fui-DialogSurface')) {
           e.preventDefault();
           void closeKeep();
@@ -686,6 +713,7 @@ export const Composer = forwardRef<
           {receipt && <span className="pill">{tr('Potvrdenie o prečítaní')}</span>}
           {security.encrypt && <span className="pill sec">{tr('🔒 Šifrovať (')}{security.encrypt === 'pgp' ? 'PGP' : 'S/MIME'})</span>}
           {security.sign && <span className="pill sec">{tr('✓ Podpísať (')}{security.sign === 'pgp' ? 'PGP' : 'S/MIME'})</span>}
+          <Button appearance="subtle" icon={<SaveIcon />} onClick={() => void saveDraftNow(buildInput(), true)} title={kb(tr('Uložiť koncept (Ctrl+S)'))} aria-label={tr('Uložiť koncept')} />
           <Button appearance="subtle" icon={<DeleteIcon />} onClick={() => void discard()} title={tr('Zahodiť (zmaže aj koncept)')} aria-label={tr('Zahodiť')} />
           {!props.standalone && (
             <Button appearance="subtle" icon={<NewWindowIcon />} onClick={() => void popOut()} title={tr('Otvoriť v samostatnom okne')} aria-label={tr('Otvoriť v samostatnom okne')} />

@@ -19,6 +19,7 @@ export {
   Mail16Regular as UnreadSmallIcon,
   MailRead16Regular as ReadSmallIcon,
   DocumentPdf24Regular as PdfIcon,
+  Save24Regular as SaveIcon,
   DocumentArrowDown24Regular as EmlIcon,
   MoreHorizontal24Regular as MoreIcon,
   ArrowSort20Regular as SortIcon,

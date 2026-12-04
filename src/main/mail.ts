@@ -18,6 +18,7 @@ import * as secure from './securemail';
 import { parseEvents, parseMethod } from '../core/ical';
 
 import { tr } from '../core/i18n';
+import { log } from './diagnostics';
 /** Dátum správy ako ISO text; neplatný dátum (poškodená hlavička Date) nesmie zhodiť načítanie celého priečinka
     („Invalid time value“) – skúsi sa ďalší zdroj (čas doručenia na server), inak null. */
 export function safeIso(...ds: unknown[]): string | null {
@@ -755,9 +756,28 @@ async function findFolder(c: Client, use: string, names: RegExp): Promise<string
 }
 
 /** Uloží koncept do Konceptov (IMAP APPEND) a zmaže predchádzajúcu verziu. */
+const DRAFT_HEADER = 'X-Universum-Draft';
+
+/**
+ * Uloží koncept a zmaže jeho predchádzajúce verzie. Každá verzia nesie hlavičku X-Universum-Draft s kľúčom
+ * rozpísanej správy, takže sa nájdu a zmažú aj staršie verzie, pri ktorých server nevrátil UID (bez UIDPLUS),
+ * alebo ktorých mazanie predtým zlyhalo – v Konceptoch tak ostane jediná verzia.
+ */
 export async function saveDraft(acc: AccountConfig, input: SendInput, prev?: DraftRef): Promise<DraftRef | null> {
+  const base = buildMail(acc, input);
+  const key = (input.draftKey || '').replace(/[^\w-]/g, '').slice(0, 64);
+  const domain = (base.from as { address?: string }).address?.split('@')[1] || 'universum';
+  const messageId = `<draft-${crypto.randomUUID()}@${domain}>`;
   // MailComposer vie data: obrázky previesť len pri odosielaní, preto ich tu nechávame v HTML
-  const raw: Buffer = await new MailComposer({ ...buildMail(acc, input), attachDataUrls: true, date: new Date() }).compile().build();
+  const raw: Buffer = await new MailComposer({
+    ...base,
+    headers: { ...(base.headers as Record<string, string> | undefined), ...(key ? { [DRAFT_HEADER]: key } : {}) },
+    messageId,
+    attachDataUrls: true,
+    date: new Date(),
+  })
+    .compile()
+    .build();
   return withImap(acc, async (c) => {
     let folder = await findFolder(c, '\\Drafts', /^(drafts|koncept|draft|inbox[./]drafts)/i);
     if (!folder) {
@@ -765,18 +785,50 @@ export async function saveDraft(acc: AccountConfig, input: SendInput, prev?: Dra
       folder = 'Drafts';
     }
     const res = await c.append(folder, raw, ['\\Seen', '\\Draft']);
-    if (prev) await deleteDraftIn(c, prev, isGmail(acc));
-    return res?.uid ? { folder, uid: Number(res.uid) } : null;
+    let uid = res?.uid ? Number(res.uid) : 0;
+    const stale = new Set<number>();
+    if (prev && prev.folder === folder) stale.add(prev.uid);
+    const lock = await c.getMailboxLock(folder);
+    try {
+      // posledné verzie v Konceptoch: nová verzia (ak server nevrátil UID) a staré verzie tej istej správy
+      const box = c.mailbox;
+      const exists = box && typeof box === 'object' ? box.exists : 0;
+      if (exists > 0 && (key || !uid)) {
+        const keys = new Set(key ? [key] : []);
+        const seen: { uid: number; key: string }[] = [];
+        for await (const m of c.fetch(`${Math.max(1, exists - 299)}:*`, { uid: true, envelope: true, headers: [DRAFT_HEADER] })) {
+          if (!uid && m.envelope?.messageId === messageId) uid = m.uid;
+          const h = m.headers ? m.headers.toString('utf8') : '';
+          const k = /x-universum-draft:\s*([\w-]+)/i.exec(h)?.[1] ?? '';
+          // pri úprave konceptu otvoreného z priečinka zdedíme jeho kľúč, aby sa zmazali aj jeho staršie verzie
+          if (prev && m.uid === prev.uid && k) keys.add(k);
+          seen.push({ uid: m.uid, key: k });
+        }
+        for (const m of seen) if (m.key && keys.has(m.key)) stale.add(m.uid);
+      }
+      if (uid) stale.delete(uid);
+      if (stale.size) await removeDrafts(c, folder, [...stale], isGmail(acc));
+    } catch (e) {
+      log('koncept: upratanie starších verzií', String(e));
+    } finally {
+      lock.release();
+    }
+    return uid ? { folder, uid } : null;
   });
 }
 
-async function deleteDraftIn(c: Client, d: DraftRef, gmail = false) {
-  // Gmail by zmazaný koncept len „archivoval“ (ostal by vo Všetkých správach) – staré verzie preto do Koša
+/** Zmaže verzie konceptu (zámok priečinka už drží volajúci). Gmail: do Koša, inak by ostali vo Všetkých správach. */
+async function removeDrafts(c: Client, folder: string, uids: number[], gmail: boolean) {
   const trash = gmail ? await findSpecial(c, '\\Trash', /^\[(gmail|google mail)\]\/(trash|kôš|bin)/i) : undefined;
+  const range = uids.join(',');
+  if (trash && trash !== folder) await c.messageMove(range, trash, { uid: true });
+  else await c.messageDelete(range, { uid: true });
+}
+
+async function deleteDraftIn(c: Client, d: DraftRef, gmail = false) {
   const lock = await c.getMailboxLock(d.folder);
   try {
-    if (trash) await c.messageMove(String(d.uid), trash, { uid: true });
-    else await c.messageDelete(String(d.uid), { uid: true });
+    await removeDrafts(c, d.folder, [d.uid], gmail);
   } catch {
     /* koncept už neexistuje */
   } finally {
