@@ -1712,5 +1712,9 @@
 "Uložiť koncept (Ctrl+S)": "Save draft (Ctrl+S)",
 "Uložiť koncept": "Save draft",
 "Zavrieť všetky ({0})": "Close all ({0})",
-"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Close all unfinished messages – they will be saved to Drafts"
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Close all unfinished messages – they will be saved to Drafts",
+"Odstrániť duplicitné koncepty…": "Remove duplicate drafts…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "Of several versions of the same unfinished message (same subject and recipients) only the newest will be kept; the others will be permanently deleted. Continue?",
+"Hľadám duplicitné koncepty…": "Looking for duplicate drafts…",
+"Odstránené duplicitné koncepty: {0}": "Duplicate drafts removed: {0}"
 }

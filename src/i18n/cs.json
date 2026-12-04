@@ -1712,5 +1712,9 @@
 "Uložiť koncept (Ctrl+S)": "Uložit koncept (Ctrl+S)",
 "Uložiť koncept": "Uložit koncept",
 "Zavrieť všetky ({0})": "Zavřít vše ({0})",
-"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Zavřít všechny rozepsané zprávy – uloží se do Konceptů"
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Zavřít všechny rozepsané zprávy – uloží se do Konceptů",
+"Odstrániť duplicitné koncepty…": "Odstranit duplicitní koncepty…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "Z více verzí téže rozepsané zprávy (stejný předmět a příjemci) zůstane jen nejnovější, ostatní se trvale odstraní. Pokračovat?",
+"Hľadám duplicitné koncepty…": "Hledám duplicitní koncepty…",
+"Odstránené duplicitné koncepty: {0}": "Odstraněné duplicitní koncepty: {0}"
 }

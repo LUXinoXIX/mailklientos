@@ -784,6 +784,18 @@ export function App() {
       },
       { divider: true },
       { label: tr('Označiť všetko ako prečítané'), onClick: () => void api.folderOp(accountId, 'markRead', f.path).then((r) => (r.ok ? (setMailTick((t) => t + 1), done(tr('Všetky správy v priečinku sú prečítané.'))) : setStatus(r.error))) },
+      ...(f.specialUse === '\\Drafts' || /^(drafts|koncept|draft)/i.test(f.name)
+        ? [
+            {
+              label: tr('Odstrániť duplicitné koncepty…'),
+              onClick: () => {
+                if (!window.confirm(tr('Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?'))) return;
+                setStatus(tr('Hľadám duplicitné koncepty…'));
+                void api.folderOp(accountId, 'dedupeDrafts', f.path).then((r) => (r.ok ? (setMailTick((t) => t + 1), done(tr('Odstránené duplicitné koncepty: {0}', r.data))) : setStatus(r.error)));
+              },
+            },
+          ]
+        : []),
       {
         label: tr('Vyprázdniť priečinok…'),
         disabled: !trashLike,

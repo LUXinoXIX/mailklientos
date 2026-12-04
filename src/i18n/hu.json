@@ -1712,5 +1712,9 @@
 "Uložiť koncept (Ctrl+S)": "Piszkozat mentése (Ctrl+S)",
 "Uložiť koncept": "Piszkozat mentése",
 "Zavrieť všetky ({0})": "Az összes bezárása ({0})",
-"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Az összes megkezdett üzenet bezárása – a Piszkozatokba kerülnek"
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Az összes megkezdett üzenet bezárása – a Piszkozatokba kerülnek",
+"Odstrániť duplicitné koncepty…": "Ismétlődő piszkozatok törlése…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "Ugyanannak a megkezdett üzenetnek több változatából (azonos tárgy és címzettek) csak a legújabb marad meg, a többi véglegesen törlődik. Folytatja?",
+"Hľadám duplicitné koncepty…": "Ismétlődő piszkozatok keresése…",
+"Odstránené duplicitné koncepty: {0}": "Törölt ismétlődő piszkozatok: {0}"
 }

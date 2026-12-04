@@ -1712,5 +1712,9 @@
 "Uložiť koncept (Ctrl+S)": "שמירת טיוטה (Ctrl+S)",
 "Uložiť koncept": "שמירת טיוטה",
 "Zavrieť všetky ({0})": "סגירת הכול ({0})",
-"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "סגירת כל ההודעות שבכתיבה – הן יישמרו בטיוטות"
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "סגירת כל ההודעות שבכתיבה – הן יישמרו בטיוטות",
+"Odstrániť duplicitné koncepty…": "הסרת טיוטות כפולות…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "מכמה גרסאות של אותה הודעה שבכתיבה (אותו נושא ואותם נמענים) תישאר רק החדשה ביותר, והשאר יימחקו לצמיתות. להמשיך?",
+"Hľadám duplicitné koncepty…": "מחפש טיוטות כפולות…",
+"Odstránené duplicitné koncepty: {0}": "טיוטות כפולות שהוסרו: {0}"
 }

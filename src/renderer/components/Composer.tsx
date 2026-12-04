@@ -435,7 +435,7 @@ export const Composer = forwardRef<
     };
   }, [to, cc, bcc, subject, files, priority, receipt, init, fromEmail, accountId, security, followUp, fwSkip]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // priebežné ukladanie konceptu (každých 5 s, ak sa niečo zmenilo)
+  // priebežné ukladanie konceptu (každých 30 s, ak sa niečo zmenilo; hneď cez Uložiť / Ctrl+S a pri zavretí)
   useEffect(() => {
     dirty.current = true;
   }, [to, cc, bcc, subject, files, fromEmail]);
@@ -447,7 +447,7 @@ export const Composer = forwardRef<
       if (!input || (!input.text.trim() && !input.to && !input.subject)) return;
       dirty.current = false;
       void saveDraftNow(input);
-    }, 5000);
+    }, 30000);
     return () => window.clearInterval(t);
   }, [api, accountId, buildInput, sending]);
 

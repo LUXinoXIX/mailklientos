@@ -1185,7 +1185,7 @@ export async function imapQuota(acc: AccountConfig): Promise<{ used: number; lim
 /** Priečinky: nový, premenovať, odstrániť, všetko prečítané, vyprázdniť. */
 export async function folderOp(
   acc: AccountConfig,
-  op: 'create' | 'rename' | 'delete' | 'markRead' | 'empty',
+  op: 'create' | 'rename' | 'delete' | 'markRead' | 'empty' | 'dedupeDrafts',
   path: string,
   name?: string,
 ): Promise<string> {
@@ -1212,7 +1212,8 @@ export async function folderOp(
     }
     const lock = await c.getMailboxLock(path);
     try {
-      if (!c.mailbox || !c.mailbox.exists) return path;
+      if (!c.mailbox || !c.mailbox.exists) return op === 'dedupeDrafts' ? '0' : path;
+      if (op === 'dedupeDrafts') return String(await dedupeDrafts(c, acc, path));
       if (op === 'markRead') await c.messageFlagsAdd('1:*', ['\\Seen']);
       else {
         await c.messageDelete('1:*');
@@ -1225,6 +1226,35 @@ export async function folderOp(
   });
 }
 
+
+/**
+ * Koncepty: z verzií tej istej rozpísanej správy (rovnaká hlavička X-Universum-Draft, inak rovnaký predmet
+ * a príjemcovia) nechá len najnovšiu. Pre koncepty nahromadené staršími verziami programu. Vráti počet zmazaných.
+ */
+async function dedupeDrafts(c: Client, acc: AccountConfig, path: string): Promise<number> {
+  const groups = new Map<string, number[]>();
+  for await (const m of c.fetch('1:*', { uid: true, envelope: true, headers: [DRAFT_HEADER] })) {
+    const h = m.headers ? m.headers.toString('utf8') : '';
+    const k = /x-universum-draft:\s*([\w-]+)/i.exec(h)?.[1];
+    const to = (m.envelope?.to ?? []).map((a: { address?: string }) => (a.address ?? '').toLowerCase()).sort().join(',');
+    const subj = (m.envelope?.subject ?? '').trim().toLowerCase();
+    // bez predmetu aj príjemcov sa verzie nedajú spoľahlivo spárovať – nechajú sa
+    if (!k && !subj && !to) continue;
+    const key = k ? `k:${k}` : `s:${subj}|${to}`;
+    const g = groups.get(key);
+    if (g) g.push(m.uid);
+    else groups.set(key, [m.uid]);
+  }
+  const stale: number[] = [];
+  for (const uids of groups.values()) {
+    if (uids.length < 2) continue;
+    const newest = Math.max(...uids);
+    for (const u of uids) if (u !== newest) stale.push(u);
+  }
+  for (let i = 0; i < stale.length; i += 500) await removeDrafts(c, path, stale.slice(i, i + 500), isGmail(acc));
+  if (stale.length) cache.removeFolder(acc.id, path);
+  return stale.length;
+}
 
 /** Po odoslaní odpovede / preposlania označí pôvodnú správu (\\Answered, $Forwarded) na serveri aj v cache. */
 export async function markOrigin(acc: AccountConfig, origin: NonNullable<SendInput['origin']>): Promise<void> {

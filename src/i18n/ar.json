@@ -1712,5 +1712,9 @@
 "Uložiť koncept (Ctrl+S)": "حفظ المسودة (Ctrl+S)",
 "Uložiť koncept": "حفظ المسودة",
 "Zavrieť všetky ({0})": "إغلاق الكل ({0})",
-"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "إغلاق كل الرسائل غير المكتملة – سيتم حفظها في المسودات"
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "إغلاق كل الرسائل غير المكتملة – سيتم حفظها في المسودات",
+"Odstrániť duplicitné koncepty…": "إزالة المسودات المكررة…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "من بين عدة نسخ للرسالة غير المكتملة نفسها (الموضوع والمستلمون أنفسهم) ستبقى الأحدث فقط، وستُحذف البقية نهائيًا. هل تريد المتابعة؟",
+"Hľadám duplicitné koncepty…": "جارٍ البحث عن المسودات المكررة…",
+"Odstránené duplicitné koncepty: {0}": "المسودات المكررة المحذوفة: {0}"
 }

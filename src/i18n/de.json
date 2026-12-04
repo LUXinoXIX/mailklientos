@@ -1712,5 +1712,9 @@
 "Uložiť koncept (Ctrl+S)": "Entwurf speichern (Strg+S)",
 "Uložiť koncept": "Entwurf speichern",
 "Zavrieť všetky ({0})": "Alle schließen ({0})",
-"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Alle angefangenen Nachrichten schließen – sie werden in den Entwürfen gespeichert"
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Alle angefangenen Nachrichten schließen – sie werden in den Entwürfen gespeichert",
+"Odstrániť duplicitné koncepty…": "Doppelte Entwürfe entfernen…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "Von mehreren Versionen derselben angefangenen Nachricht (gleicher Betreff und Empfänger) bleibt nur die neueste, die anderen werden endgültig gelöscht. Fortfahren?",
+"Hľadám duplicitné koncepty…": "Suche doppelte Entwürfe…",
+"Odstránené duplicitné koncepty: {0}": "Doppelte Entwürfe entfernt: {0}"
 }
