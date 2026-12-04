@@ -803,8 +803,8 @@ export function ReadingPane(props: {
             )}
           </div>
           <Recipients label={tr('Komu')} value={m.to} />
-          {(m.answered || m.keywords?.includes('$Forwarded')) && <RepliedBar m={m} />}
           {m.cc && <Recipients label={tr('Kópia')} value={m.cc} />}
+          {(m.answered || m.keywords?.includes('$Forwarded')) && <RepliedBar m={m} />}
           <div className="muted read-date">{m.date ? new Date(m.date).toLocaleString(locale()) : ''}</div>
         </div>
       </div>
@@ -1009,7 +1009,14 @@ function Recipients(props: { label: string; value: string }) {
       <span className="read-rcpt-list">
         {shown.map((a, i) => (
           <span key={i} className="read-rcpt-item" title={a.name ? `${a.name} <${a.email}>` : a.email}>
-            {open && a.name ? `${a.name} <${a.email}>` : a.name || a.email}
+            {/* adresa sa ukáže vždy, okrem zbaleného dlhého zoznamu (tam len mená, adresa v tooltipe) */}
+            {a.name && a.name !== a.email && (open || !many) ? (
+              <>
+                {a.name} <span className="read-rcpt-addr">&lt;{a.email}&gt;</span>
+              </>
+            ) : (
+              a.name || a.email
+            )}
             {i < shown.length - 1 ? '; ' : ''}
           </span>
         ))}
