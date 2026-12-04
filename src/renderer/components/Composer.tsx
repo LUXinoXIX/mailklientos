@@ -14,7 +14,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import type { ImapAccountPublic } from '../../core/account';
 import type { DraftRef, MessageFull, OutboxItem, PickedFile, SendInput } from '../../core/api';
 import { signatureToHtml, type AppSettings } from '../../core/settings';
-import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, AttachIcon, PreviewSmallIcon, BulletsIcon, ImportantIcon, LowPriorityIcon, CloseSmallIcon, DeleteIcon, NewWindowIcon, IndentIcon, NumberingIcon, OutdentIcon } from '../icons';
+import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, AttachIcon, PreviewSmallIcon, BulletsIcon, ImportantIcon, LowPriorityIcon, CloseSmallIcon, DeleteIcon, NewWindowIcon, IndentIcon, NumberingIcon, OutdentIcon, UndoIcon, RedoIcon } from '../icons';
 import { accountColor } from '../theme';
 import { RecipientField, formatAddress, splitAddresses, type Contact } from './RecipientField';
 import { BriefcasePicker } from './BriefcasePicker';
@@ -158,7 +158,7 @@ export const readAsDataUrl = (f: File) =>
     r.readAsDataURL(f);
   });
 
-function Tb(props: { label: string; active?: boolean; onClick: () => void; children: React.ReactNode; style?: React.CSSProperties }) {
+function Tb(props: { label: string; active?: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <Tooltip content={props.label} relationship="label">
       <button
@@ -166,6 +166,7 @@ function Tb(props: { label: string; active?: boolean; onClick: () => void; child
         className={`tb ${props.active ? 'on' : ''}`}
         aria-label={props.label}
         aria-pressed={props.active}
+        disabled={props.disabled}
         onMouseDown={(e) => e.preventDefault()}
         onClick={props.onClick}
         style={props.style}
@@ -185,6 +186,13 @@ export function FormatBar({ editor, onImage, table = true }: { editor: Editor; o
   const chain = () => editor.chain().focus();
   return (
     <div className="fmt" role="toolbar" aria-label={tr('Formátovanie textu')}>
+      <Tb label={kb(tr('Späť (Ctrl+Z)'))} disabled={!editor.can().undo()} onClick={() => chain().undo().run()}>
+        <UndoIcon />
+      </Tb>
+      <Tb label={kb(tr('Znova (Ctrl+Y)'))} disabled={!editor.can().redo()} onClick={() => chain().redo().run()}>
+        <RedoIcon />
+      </Tb>
+      <span className="fmt-sep" />
       <Select size="small" aria-label={tr('Písmo')} value={FONTS.includes(font) ? font : 'Aptos'} onChange={(_, d) => chain().setFontFamily(d.value).run()} className="fmt-font">
         {FONTS.map((f) => <option key={f} value={f}>{f}</option>)}
       </Select>

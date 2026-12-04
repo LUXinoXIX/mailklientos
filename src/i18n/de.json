@@ -1706,5 +1706,7 @@
 "Napísať novú správu": "Neue Nachricht schreiben",
 "Pridať udalosť do kalendára": "Termin zum Kalender hinzufügen",
 "Pridať kontakt": "Kontakt hinzufügen",
-"Uložiť ako .eml (celá správa s prílohami)": "Als .eml speichern (ganze Nachricht mit Anhängen)"
+"Uložiť ako .eml (celá správa s prílohami)": "Als .eml speichern (ganze Nachricht mit Anhängen)",
+"Späť (Ctrl+Z)": "Rückgängig (Strg+Z)",
+"Znova (Ctrl+Y)": "Wiederholen (Strg+Y)"
 }
