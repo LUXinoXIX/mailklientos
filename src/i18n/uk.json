@@ -1700,5 +1700,21 @@
 "Grafit (tmavá)": "Графіт (темна)",
 "Polnočná modrá (tmavá)": "Опівнічна синя (темна)",
 "Papier": "Папір",
-"Vysoký kontrast": "Висока контрастність"
+"Vysoký kontrast": "Висока контрастність",
+"Otvoriť poštu": "Відкрити пошту",
+"Otvoriť kontakty": "Відкрити контакти",
+"Napísať novú správu": "Написати нове повідомлення",
+"Pridať udalosť do kalendára": "Додати подію до календаря",
+"Pridať kontakt": "Додати контакт",
+"Uložiť ako .eml (celá správa s prílohami)": "Зберегти як .eml (усе повідомлення з вкладеннями)",
+"Späť (Ctrl+Z)": "Скасувати (Ctrl+Z)",
+"Znova (Ctrl+Y)": "Повторити (Ctrl+Y)",
+"Uložiť koncept (Ctrl+S)": "Зберегти чернетку (Ctrl+S)",
+"Uložiť koncept": "Зберегти чернетку",
+"Zavrieť všetky ({0})": "Закрити всі ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Закрити всі незавершені повідомлення – їх буде збережено в Чернетках",
+"Odstrániť duplicitné koncepty…": "Видалити дублікати чернеток…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "З кількох версій того самого незавершеного повідомлення (та сама тема й одержувачі) залишиться лише найновіша, решту буде видалено назавжди. Продовжити?",
+"Hľadám duplicitné koncepty…": "Шукаю дублікати чернеток…",
+"Odstránené duplicitné koncepty: {0}": "Видалено дублікатів чернеток: {0}"
 }

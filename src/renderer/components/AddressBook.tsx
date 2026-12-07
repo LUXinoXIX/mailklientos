@@ -49,6 +49,8 @@ export function AddressBook(props: {
   onStatus: (s: string) => void;
   /** zmena kontaktov → obnoviť dopĺňanie adries */
   onChanged: () => void;
+  /** zmena čísla = nový kontakt (ponuka ikony na paneli úloh) */
+  autoNew?: number;
 }) {
   const api = window.mailApi;
   const [sources, setSources] = useState<Source[]>([]);
@@ -224,6 +226,10 @@ export function AddressBook(props: {
 
   const newContact = (src = view !== 'all' && writable.some((s) => s.id === view) ? view : LOCAL, base?: Contact) =>
     setEdit({ src, bookId: srcOf(src)?.books[0]?.id, c: { uid: '', name: base?.name ?? '', emails: base?.emails.length ? [...base.emails] : [''], phones: base?.phones.length ? [...base.phones] : [''], org: base?.org, title: base?.title, note: base?.note } });
+
+  useEffect(() => {
+    if (props.autoNew) newContact();
+  }, [props.autoNew]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const composeTo = (e: Entry, email: string) => {
     const acc = e.items.find((i) => i.src !== LOCAL && i.src !== 'recent' && !i.src.startsWith('gal:'))?.src ?? (galId || props.defaultAccountId);

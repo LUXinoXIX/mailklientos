@@ -19,6 +19,8 @@ export {
   Mail16Regular as UnreadSmallIcon,
   MailRead16Regular as ReadSmallIcon,
   DocumentPdf24Regular as PdfIcon,
+  Save24Regular as SaveIcon,
+  DocumentArrowDown24Regular as EmlIcon,
   MoreHorizontal24Regular as MoreIcon,
   ArrowSort20Regular as SortIcon,
   ArrowUp24Regular as PrevIcon,
@@ -106,6 +108,8 @@ import {
   ArrowReply16Filled,
   ArrowForward16Filled,
   ArrowLeft20Regular,
+  ArrowUndo20Regular,
+  ArrowRedo20Regular,
 } from '@fluentui/react-icons';
 const flip = (C: FluentIcon): FluentIcon => {
   const F = ((p: Parameters<FluentIcon>[0]) => createElement(C, { ...p, className: [p.className, 'rtl-flip'].filter(Boolean).join(' ') })) as FluentIcon;
@@ -120,3 +124,5 @@ export const ForwardIcon = flip(ArrowForward24Regular);
 export const ReplyTinyIcon = flip(ArrowReply16Filled);
 export const ForwardTinyIcon = flip(ArrowForward16Filled);
 export const BackIcon = flip(ArrowLeft20Regular);
+export const UndoIcon = flip(ArrowUndo20Regular);
+export const RedoIcon = flip(ArrowRedo20Regular);

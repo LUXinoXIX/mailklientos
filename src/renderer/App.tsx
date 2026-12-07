@@ -2,7 +2,7 @@
 import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, FluentProvider, Input, Tooltip } from '@fluentui/react-components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isGmail, isImap, isM365, type AccountPublic, type ImapAccountPublic, type M365Account } from '../core/account';
-import type { FolderInfo, MailApi, MessageFull, MessageSummary, OutboxItem } from '../core/api';
+import type { FolderInfo, JumpAction, MailApi, MessageFull, MessageSummary, OutboxItem } from '../core/api';
 import { DEFAULT_SETTINGS, PIN_KEYWORD, categoriesOf, SEARCH_FIELDS, type SearchField, type AppSettings, type QuickStep, type SavedSearch, type Task } from '../core/settings';
 import { ALL, AccountRail } from './components/AccountRail';
 import { AccountDialog } from './components/AccountDialog';
@@ -247,6 +247,8 @@ export function App() {
         else setStatus(tr('Správa „{0}“ sa odošle {1}.', ev.item.subject || tr('(bez predmetu)'), new Date(ev.item.sendAt).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })));
       } else if (ev.type === 'contacts-changed') {
         setRecentTick((t) => t + 1);
+      } else if (ev.type === 'jump') {
+        setPendingJump(ev.action);
       } else if (ev.type === 'open-message') {
         pendingOpen.current = { accountId: ev.accountId, uid: ev.uid };
         setActiveId(ev.accountId);
@@ -316,10 +318,33 @@ export function App() {
         if (st === 'summary' && r.data.summary?.enabled !== false) setActiveId(SUMMARY);
         else if (st === 'all') setActiveId(ALL);
         else if (activeId === SUMMARY) setActiveId(localStorage.getItem('lastAccount') ?? '');
+        // spustené z ponuky ikony na paneli úloh (Windows)
+        void api.takeJump?.().then((j) => j.ok && j.data && setPendingJump(j.data));
       }
     });
   }, [loadAccounts, api]); // eslint-disable-line react-hooks/exhaustive-deps
   const startupDone = useRef(false);
+  // ponuka ikony na paneli úloh (Windows): otvoriť časť programu alebo rovno vytvoriť položku
+  const [pendingJump, setPendingJump] = useState<JumpAction | null>(null);
+  const [autoNew, setAutoNew] = useState<{ kind: 'event' | 'contact' | 'task'; n: number } | null>(null);
+  const [jumpCompose, setJumpCompose] = useState<string | null>(null);
+  useEffect(() => {
+    if (!pendingJump || !loaded || POP_COMPOSE || POP_VIEW) return;
+    const a = pendingJump;
+    setPendingJump(null);
+    const target = activeImap && activeImap.id !== DEMO_ID ? activeImap : imapAccounts.find((x) => x.id !== DEMO_ID);
+    if (!target) return;
+    const mod: ImapModule =
+      a === 'calendar' || a === 'new-event' ? 'calendar' : a === 'contacts' || a === 'new-contact' ? 'contacts' : a === 'tasks' || a === 'new-task' ? 'tasks' : 'mail';
+    setActiveId(target.id);
+    setSelection({ accountId: target.id, folder: 'INBOX' });
+    setImapModule((x) => ({ ...x, [target.id]: mod }));
+    // nová správa až po prepnutí konta (zmena konta inak rozpísanú správu odloží ako kartu)
+    if (a === 'new-mail') setJumpCompose(target.id);
+    else if (a === 'new-event') setAutoNew({ kind: 'event', n: Date.now() });
+    else if (a === 'new-contact') setAutoNew({ kind: 'contact', n: Date.now() });
+    else if (a === 'new-task') setAutoNew({ kind: 'task', n: Date.now() });
+  }, [pendingJump, loaded, imapAccounts]); // eslint-disable-line react-hooks/exhaustive-deps
   const summaryEnabled = settings.summary?.enabled !== false;
   const toggleAllInboxes = () => {
     const on = settings.showAllInboxes === false;
@@ -534,6 +559,13 @@ export function App() {
     if (composeView) setCompose(null);
     setRibbonTab((t) => (t === 'message' || t === 'insert' ? 'home' : t));
   }, [navKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // nová správa z ponuky ikony na paneli úloh – musí bežať až po efekte vyššie
+  useEffect(() => {
+    if (!jumpCompose) return;
+    setJumpCompose(null);
+    setRibbonTab('message');
+    setCompose({ init: { kind: 'new', accountId: jumpCompose }, key: Date.now() });
+  }, [jumpCompose]);
 
   async function open(m: MessageSummary) {
     if (composeView) {
@@ -752,6 +784,18 @@ export function App() {
       },
       { divider: true },
       { label: tr('Označiť všetko ako prečítané'), onClick: () => void api.folderOp(accountId, 'markRead', f.path).then((r) => (r.ok ? (setMailTick((t) => t + 1), done(tr('Všetky správy v priečinku sú prečítané.'))) : setStatus(r.error))) },
+      ...(f.specialUse === '\\Drafts' || /^(drafts|koncept|draft)/i.test(f.name)
+        ? [
+            {
+              label: tr('Odstrániť duplicitné koncepty…'),
+              onClick: () => {
+                if (!window.confirm(tr('Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?'))) return;
+                setStatus(tr('Hľadám duplicitné koncepty…'));
+                void api.folderOp(accountId, 'dedupeDrafts', f.path).then((r) => (r.ok ? (setMailTick((t) => t + 1), done(tr('Odstránené duplicitné koncepty: {0}', r.data))) : setStatus(r.error)));
+              },
+            },
+          ]
+        : []),
       {
         label: tr('Vyprázdniť priečinok…'),
         disabled: !trashLike,
@@ -2022,6 +2066,7 @@ export function App() {
                         : undefined
                     }
                     onPrint={(pdf) => void runIo(pdf ? 'pdf' : 'print')}
+                    onSaveEml={() => void runIo('eml')}
                     onAttachmentContext={(i, x, y) => {
                       const m = full.msg;
                       if (!m || !api) return;
@@ -2103,6 +2148,15 @@ export function App() {
                 </div>
                 {drafts.length > 0 && (
                   <div className="draft-tabs" role="tablist" aria-label={tr('Rozpísané správy')}>
+                    {drafts.length > 1 && (
+                      <button
+                        className="draft-closeall"
+                        title={tr('Zavrieť všetky rozpísané správy – uložia sa do Konceptov')}
+                        onClick={() => drafts.forEach((d) => composerRefs.current[d.key]?.close())}
+                      >
+                        {tr('Zavrieť všetky ({0})', drafts.length)}
+                      </button>
+                    )}
                     {drafts.map((d) => {
                       const st = composerStates[d.key];
                       const t = st?.subject?.trim() || (d.init.subject ?? '').trim() || tr('(bez predmetu)');
@@ -2143,11 +2197,12 @@ export function App() {
                 </div>
               ) : (
                 curImapModule === 'tasks' ? (
-                  <TasksView settings={settings} onSettings={saveSettings} onOpenMessage={openTaskMessage} />
+                  <TasksView settings={settings} onSettings={saveSettings} onOpenMessage={openTaskMessage} autoNew={autoNew?.kind === 'task' ? autoNew.n : 0} />
                 ) : activeImap && activeImap.id !== DEMO_ID && curImapModule === 'calendar' ? (
-                  <CalendarView key={activeImap.id} account={activeImap} zimbra={!!zimbraOk[activeImap.id]} onStatus={setStatus} onSettings={() => editAccount(activeImap)} meet={meetProps} />
+                  <CalendarView key={activeImap.id} account={activeImap} zimbra={!!zimbraOk[activeImap.id]} onStatus={setStatus} onSettings={() => editAccount(activeImap)} meet={meetProps} autoNew={autoNew?.kind === 'event' ? autoNew.n : 0} />
                 ) : curImapModule === 'contacts' ? (
                   <AddressBook
+                    autoNew={autoNew?.kind === 'contact' ? autoNew.n : 0}
                     accounts={bookAccounts}
                     zimbraOk={zimbraOk}
                     recent={recentContacts}

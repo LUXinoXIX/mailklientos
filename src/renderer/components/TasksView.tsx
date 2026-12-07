@@ -20,11 +20,17 @@ export function TasksView(props: {
   settings: AppSettings;
   onSettings: (s: AppSettings) => void;
   onOpenMessage: (m: NonNullable<Task['message']>) => void;
+  /** zmena čísla = pripraviť novú úlohu (ponuka ikony na paneli úloh) */
+  autoNew?: number;
 }) {
   const tasks = props.settings.tasks ?? [];
   const [title, setTitle] = useState('');
   const [due, setDue] = useState('');
   const [showDone, setShowDone] = useState(false);
+  const titleInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (props.autoNew) titleInput.current?.focus();
+  }, [props.autoNew]);
   const save = (list: Task[]) => props.onSettings({ ...props.settings, tasks: list });
   const patch = (id: string, p: Partial<Task>) => save(tasks.map((t) => (t.id === id ? { ...t, ...p, dirty: true } : t)));
   const [sync, setSync] = useState<string>('');
@@ -103,7 +109,7 @@ export function TasksView(props: {
   return (
     <section className="tasks">
       <div className="tasks-add">
-        <Input className="grow" placeholder={tr('Nová úloha… (Enter)')} value={title} onChange={(_, d) => setTitle(d.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+        <Input ref={titleInput} className="grow" placeholder={tr('Nová úloha… (Enter)')} value={title} onChange={(_, d) => setTitle(d.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
         <input type="date" className="date-input" value={due} onChange={(e) => setDue(e.target.value)} aria-label={tr('Termín')} />
         <Button appearance="primary" onClick={add}>{tr('Pridať')}</Button>
       </div>

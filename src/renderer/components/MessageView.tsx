@@ -166,6 +166,10 @@ export function MessageView(props: {
         onReplyAll={() => reply('replyAll')}
         onForward={(mode) => forwardAs(mode)}
         onPrint={(pdf) => void api?.printMessage(ref.accountId, ref.folder, ref.uid, pdf)}
+        onSaveEml={async () => {
+          const r = await api?.exportEml(ref.accountId, ref.folder, ref.uid, msg?.subject ?? '');
+          if (r) setStatus(r.ok ? (r.data ? tr('Správa uložená: {0}', r.data) : '') : r.error);
+        }}
         onUnsubscribe={
           msg?.unsubscribe
             ? async () => {

@@ -273,6 +273,8 @@ body { overflow: hidden; }
 .tb:hover { background: var(--colorNeutralBackground1Hover); }
 .tb.on { background: var(--colorBrandBackground2); color: var(--colorBrandForeground1); }
 .tb.wide { font-size: 12px; }
+.tb:disabled { opacity: 0.4; cursor: default; }
+.tb:disabled:hover { background: transparent; }
 .swatches { display: grid; grid-template-columns: repeat(6, 24px); gap: 6px; padding: 8px; }
 .swatches .swatch { width: 24px; height: 24px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.15); cursor: pointer; }
 .swatch-reset { grid-column: 1 / -1; border: 0; background: none; text-align: start; padding: 4px 0 0; cursor: pointer; font: inherit; font-size: 12px; color: var(--colorBrandForeground1); }
@@ -612,6 +614,8 @@ body.resizing webview, body.resizing iframe { pointer-events: none; }
 .draft-tabs { display: flex; gap: 6px; padding: 6px 10px; background: var(--colorNeutralBackground3); border-top: 1px solid var(--colorNeutralStroke2); overflow-x: auto; flex: none; justify-content: flex-end; }
 .draft-tab { display: flex; align-items: center; gap: 8px; min-width: 150px; max-width: 240px; padding: 6px 6px 6px 12px; border: 1px solid var(--colorNeutralStroke2); border-radius: 6px; background: var(--colorNeutralBackground2); font-size: 13px; cursor: pointer; color: var(--colorNeutralForeground2); }
 .draft-tab:hover { background: var(--colorNeutralBackground1); }
+.draft-closeall { flex: none; margin-inline-end: auto; padding: 6px 12px; border: 1px solid var(--colorNeutralStroke1); border-radius: 6px; background: var(--colorNeutralBackground1); color: var(--colorNeutralForeground1); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; position: sticky; inset-inline-start: 0; z-index: 1; }
+.draft-closeall:hover { background: var(--colorNeutralBackground1Hover); border-color: var(--colorNeutralStroke1Hover); }
 .draft-tab.on { background: var(--colorNeutralBackground1); color: var(--colorNeutralForeground1); border-color: var(--colorBrandStroke1); box-shadow: inset 0 -2px 0 var(--colorBrandBackground); }
 .draft-tab .pen { font-size: 13px; }
 .draft-tab .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

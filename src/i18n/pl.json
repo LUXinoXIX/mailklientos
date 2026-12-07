@@ -1700,5 +1700,21 @@
 "Grafit (tmavá)": "Grafit (ciemny)",
 "Polnočná modrá (tmavá)": "Granat nocy (ciemny)",
 "Papier": "Papier",
-"Vysoký kontrast": "Wysoki kontrast"
+"Vysoký kontrast": "Wysoki kontrast",
+"Otvoriť poštu": "Otwórz pocztę",
+"Otvoriť kontakty": "Otwórz kontakty",
+"Napísať novú správu": "Napisz nową wiadomość",
+"Pridať udalosť do kalendára": "Dodaj wydarzenie do kalendarza",
+"Pridať kontakt": "Dodaj kontakt",
+"Uložiť ako .eml (celá správa s prílohami)": "Zapisz jako .eml (cała wiadomość z załącznikami)",
+"Späť (Ctrl+Z)": "Cofnij (Ctrl+Z)",
+"Znova (Ctrl+Y)": "Ponów (Ctrl+Y)",
+"Uložiť koncept (Ctrl+S)": "Zapisz wersję roboczą (Ctrl+S)",
+"Uložiť koncept": "Zapisz wersję roboczą",
+"Zavrieť všetky ({0})": "Zamknij wszystkie ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Zamknij wszystkie rozpoczęte wiadomości – zostaną zapisane w Wersjach roboczych",
+"Odstrániť duplicitné koncepty…": "Usuń zduplikowane wersje robocze…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "Z kilku wersji tej samej rozpoczętej wiadomości (ten sam temat i odbiorcy) zostanie tylko najnowsza, pozostałe zostaną trwale usunięte. Kontynuować?",
+"Hľadám duplicitné koncepty…": "Szukam zduplikowanych wersji roboczych…",
+"Odstránené duplicitné koncepty: {0}": "Usunięte zduplikowane wersje robocze: {0}"
 }

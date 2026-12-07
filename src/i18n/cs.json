@@ -1700,5 +1700,21 @@
 "Grafit (tmavá)": "Grafit (tmavá)",
 "Polnočná modrá (tmavá)": "Půlnoční modrá (tmavá)",
 "Papier": "Papír",
-"Vysoký kontrast": "Vysoký kontrast"
+"Vysoký kontrast": "Vysoký kontrast",
+"Otvoriť poštu": "Otevřít poštu",
+"Otvoriť kontakty": "Otevřít kontakty",
+"Napísať novú správu": "Napsat novou zprávu",
+"Pridať udalosť do kalendára": "Přidat událost do kalendáře",
+"Pridať kontakt": "Přidat kontakt",
+"Uložiť ako .eml (celá správa s prílohami)": "Uložit jako .eml (celá zpráva s přílohami)",
+"Späť (Ctrl+Z)": "Zpět (Ctrl+Z)",
+"Znova (Ctrl+Y)": "Znovu (Ctrl+Y)",
+"Uložiť koncept (Ctrl+S)": "Uložit koncept (Ctrl+S)",
+"Uložiť koncept": "Uložit koncept",
+"Zavrieť všetky ({0})": "Zavřít vše ({0})",
+"Zavrieť všetky rozpísané správy – uložia sa do Konceptov": "Zavřít všechny rozepsané zprávy – uloží se do Konceptů",
+"Odstrániť duplicitné koncepty…": "Odstranit duplicitní koncepty…",
+"Z viacerých verzií tej istej rozpísanej správy (rovnaký predmet a príjemcovia) ostane len najnovšia, ostatné sa natrvalo odstránia. Pokračovať?": "Z více verzí téže rozepsané zprávy (stejný předmět a příjemci) zůstane jen nejnovější, ostatní se trvale odstraní. Pokračovat?",
+"Hľadám duplicitné koncepty…": "Hledám duplicitní koncepty…",
+"Odstránené duplicitné koncepty: {0}": "Odstraněné duplicitní koncepty: {0}"
 }

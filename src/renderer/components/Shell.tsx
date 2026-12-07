@@ -305,6 +305,7 @@ export function Ribbon(props: {
           <>
             <ToolbarButton appearance="primary" disabled={c.state.sending} onClick={() => c.run((h) => h.send())}>{tr('Odoslať')}</ToolbarButton>
             <SendLaterMenu onPick={(d) => c.run((h) => h.sendLater(d))} />
+            <ToolbarButton onClick={() => c.run((h) => h.saveDraft())}>{tr('Uložiť koncept')}</ToolbarButton>
             <ToolbarButton onClick={() => c.run((h) => h.discard())}>{tr('Zahodiť')}</ToolbarButton>
             <ToolbarButton onClick={() => c.run((h) => h.popOut())}>{tr('Samostatné okno')}</ToolbarButton>
             <ToolbarDivider />

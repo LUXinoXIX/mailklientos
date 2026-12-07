@@ -118,8 +118,10 @@ export interface SendInput {
   readReceipt?: boolean;
   /** Koncept, ktorý sa po odoslaní zmaže. */
   draft?: DraftRef;
+  /** stály identifikátor rozpísanej správy – pri uložení konceptu sa zmažú jej staršie verzie (aj tie, ktorých UID sa nezistilo) */
+  draftKey?: string;
   /** Preposlanie: prílohy pôvodnej správy sa pripoja. */
-  forward?: { folder: string; uid: number; /** celá pôvodná správa ako príloha .eml */ asAttachment?: boolean };
+  forward?: { folder: string; uid: number; /** celá pôvodná správa ako príloha .eml */ asAttachment?: boolean; /** prílohy pôvodnej správy (poradie), ktoré používateľ odobral */ skip?: number[] };
   /** pôvodná správa, na ktorú sa odpovedá / ktorá sa preposiela – po odoslaní sa označí (\\Answered / $Forwarded) */
   origin?: { accountId: string; folder: string; uid: number; messageId?: string; kind: 'reply' | 'forward' };
   /** Odosielateľ (identita/alias); prázdne = hlavná adresa konta */
@@ -207,6 +209,8 @@ export interface MailApi {
   uiLang?: string;
   /** zmeniť jazyk rozhrania – uloží a reštartuje program */
   setLanguage(lang: string): Promise<Result<void>>;
+  /** akcia, s ktorou bol program spustený z ponuky ikony na paneli úloh (Windows) */
+  takeJump?(): Promise<Result<JumpAction | null>>;
   platform: string;
   // kontá
   listAccounts(): Promise<Result<{ accounts: AccountPublic[]; canStoreSecrets: boolean }>>;
@@ -238,7 +242,7 @@ export interface MailApi {
   /** Odoslať a prijať: znovu pripojiť sledovanie pošty, odoslať správy čakajúce po chybe */
   sendReceive(): Promise<Result<{ retried: number }>>;
   /** priečinky: nový podpriečinok, premenovať, odstrániť, označiť všetko ako prečítané, vyprázdniť */
-  folderOp(accountId: string, op: 'create' | 'rename' | 'delete' | 'markRead' | 'empty', path: string, name?: string): Promise<Result<string>>;
+  folderOp(accountId: string, op: 'create' | 'rename' | 'delete' | 'markRead' | 'empty' | 'dedupeDrafts', path: string, name?: string): Promise<Result<string>>;
   getMessage(accountId: string, folder: string, uid: number): Promise<Result<MessageFull>>;
   /** posledné správy z lokálnej cache (okamžite, offline) */
   listCached(accountId: string, folder: string, limit?: number): Promise<Result<MessageSummary[]>>;
@@ -448,7 +452,10 @@ export interface LockStatus extends LockOptions {
   recoveryAccounts: { id: string; name: string; email: string }[];
 }
 
+export type JumpAction = 'mail' | 'calendar' | 'contacts' | 'tasks' | 'new-mail' | 'new-event' | 'new-contact' | 'new-task';
+
 export type AppEvent =
+  | { type: 'jump'; action: JumpAction }
   | { type: 'lock-changed'; locked: boolean }
   | { type: 'settings-changed' }
   | { type: 'gpu-crash'; count: number }
