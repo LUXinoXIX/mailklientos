@@ -53,7 +53,7 @@ export function applyWindowIdentity(win: BrowserWindow) {
       appIconPath: process.execPath,
       appIconIndex: 0,
       relaunchCommand: `"${l.program}" ${l.args('')}`.trim(),
-      relaunchDisplayName: 'Universum eMail',
+      relaunchDisplayName: 'Orbita',
     });
   } catch (e) {
     log('panel úloh: identita okna', String(e));

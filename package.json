@@ -2,7 +2,7 @@
   "name": "mailklient",
   "productName": "MailKlient",
   "version": "1.0.12",
-  "description": "Universum eMail – e-mailový klient (IMAP, Zimbra, Microsoft 365)",
+  "description": "Orbita – e-mailový klient (IMAP, Zimbra, Microsoft 365)",
   "main": ".vite/build/main.js",
   "private": true,
   "license": "MIT",

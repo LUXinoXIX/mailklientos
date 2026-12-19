@@ -86,7 +86,7 @@ const createWindow = (query?: Record<string, string>) => {
     ...(sb ? { x: sb.x + 40, y: sb.y + 40, width: sb.width, height: sb.height } : {}),
     minWidth: view ? 480 : compose ? 640 : 960,
     minHeight: view ? 400 : 600,
-    title: view ? tr('Správa – Universum eMail') : compose ? tr('Nová správa – Universum eMail') : 'Universum eMail',
+    title: view ? tr('Správa – Orbita') : compose ? tr('Nová správa – Orbita') : 'Orbita',
     show: false,
   });
   applyWindowIdentity(win);
@@ -161,19 +161,19 @@ app.whenReady().then(() => {
   // Windows/Linux: žiadne predvolené menu Electronu (okno má vlastný ribbon).
   // macOS: horné menu je nutné – bez neho nefungujú Cmd+C/V/X/A/Z, Cmd+Q, Cmd+W, Cmd+M.
   if (process.platform === 'darwin') {
-    app.setAboutPanelOptions({ applicationName: 'Universum eMail', applicationVersion: app.getVersion(), copyright: 'VIAIMAGIA.COM · Claude (Anthropic)' });
+    app.setAboutPanelOptions({ applicationName: 'Orbita', applicationVersion: app.getVersion(), copyright: 'VIAIMAGIA.COM · Claude (Anthropic)' });
     Menu.setApplicationMenu(
       Menu.buildFromTemplate([
         {
-          label: tr('Universum eMail'),
+          label: tr('Orbita'),
           submenu: [
-            { role: 'about', label: tr('O programe Universum eMail') },
+            { role: 'about', label: tr('O programe Orbita') },
             { type: 'separator' },
-            { role: 'hide', label: tr('Skryť Universum eMail') },
+            { role: 'hide', label: tr('Skryť Orbitu') },
             { role: 'hideOthers', label: tr('Skryť ostatné') },
             { role: 'unhide', label: tr('Zobraziť všetko') },
             { type: 'separator' },
-            { role: 'quit', label: tr('Ukončiť Universum eMail') },
+            { role: 'quit', label: tr('Ukončiť Orbitu') },
           ],
         },
         {

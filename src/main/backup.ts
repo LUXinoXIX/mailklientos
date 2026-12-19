@@ -77,8 +77,8 @@ export async function exportBackup(win: BrowserWindow | null, parts: BackupParts
   if (parts.calendars) data.calendars = readJson('calendars.json');
   const opts: Electron.SaveDialogOptions = {
     title: tr('Exportovať nastavenia'),
-    defaultPath: path.join(app.getPath('documents'), `Universum-nastavenia-${new Date().toISOString().slice(0, 10)}.json`),
-    filters: [{ name: tr('Nastavenia Universum eMail'), extensions: ['json'] }],
+    defaultPath: path.join(app.getPath('documents'), `Orbita-nastavenia-${new Date().toISOString().slice(0, 10)}.json`),
+    filters: [{ name: tr('Nastavenia programu Orbita'), extensions: ['json'] }],
   };
   const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
   if (r.canceled || !r.filePath) return null;
@@ -90,7 +90,7 @@ export async function pickBackup(win: BrowserWindow | null): Promise<BackupInfo 
   const opts: Electron.OpenDialogOptions = {
     title: tr('Importovať nastavenia'),
     properties: ['openFile'],
-    filters: [{ name: tr('Nastavenia Universum eMail'), extensions: ['json'] }],
+    filters: [{ name: tr('Nastavenia programu Orbita'), extensions: ['json'] }],
   };
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
   if (r.canceled || !r.filePaths[0]) return null;
@@ -100,7 +100,7 @@ export async function pickBackup(win: BrowserWindow | null): Promise<BackupInfo 
   } catch {
     throw new UserError(tr('Súbor sa nedá prečítať (nie je to JSON).'));
   }
-  if (data?.format !== 'universum-email-backup' || !data.settings) throw new UserError(tr('Toto nie je súbor s nastaveniami Universum eMail.'));
+  if (data?.format !== 'universum-email-backup' || !data.settings) throw new UserError(tr('Toto nie je súbor s nastaveniami programu Orbita.'));
   const token = crypto.randomUUID();
   pending.set(token, data);
   const mine = loadAccounts();

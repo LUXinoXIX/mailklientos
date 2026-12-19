@@ -111,7 +111,7 @@ function LockScreen(props: { st: LockStatus; onChange: () => void }) {
         </div>
         {step === 'unlock' && (
           <>
-            <h1>{tr('Universum eMail je zamknutý')}</h1>
+            <h1>{tr('Program Orbita je zamknutý')}</h1>
             <input
               ref={input}
               type="password"

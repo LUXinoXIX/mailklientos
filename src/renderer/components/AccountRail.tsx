@@ -271,7 +271,7 @@ export function AccountRail(props: {
   return (
     <div className="acc-wrap">
     <nav className="acc-rail" aria-label={tr('Kontá')}>
-      <div className="acc-logo" title={tr('Universum eMail')} aria-hidden="true">
+      <div className="acc-logo" title={tr('Orbita')} aria-hidden="true">
         <AppMailIcon />
       </div>
       <Tooltip content={tr('Rozbaliť zoznam kont')} relationship="label" positioning="after">

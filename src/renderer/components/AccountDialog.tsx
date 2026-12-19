@@ -243,7 +243,7 @@ function GmailAuth(props: {
             <div className="gmail-client col gap">
               <ol className="small steps">
                 <li>
-                  {tr('Otvor')}{' '}<a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/projectcreate'); }}>{tr('Google Cloud')}</a>{' '}{tr('a vytvor projekt (napr. „Universum eMail“).')}
+                  {tr('Otvor')}{' '}<a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/projectcreate'); }}>{tr('Google Cloud')}</a>{' '}{tr('a vytvor projekt (napr. „Orbita“).')}
                 </li>
                 <li>
                   V <a href="#" onClick={(e) => { e.preventDefault(); open('https://console.cloud.google.com/apis/library'); }}>{tr('knižnici rozhraní')}</a>{' '}{tr('zapni')}{' '}<b>{tr('Gmail API')}</b>, <b>{tr('CalDAV API')}</b> a <b>{tr('CardDAV API')}</b>.
@@ -285,7 +285,7 @@ function GmailAuth(props: {
             <li>{tr('V Google konte zapni')}{' '}<a href="#" onClick={(e) => { e.preventDefault(); open('https://myaccount.google.com/signinoptions/twosv'); }}>{tr('dvojstupňové overenie')}</a>{' '}{tr('(ak ešte nie je).')}
             </li>
             <li>
-              {tr('Otvor')}{' '}<a href="#" onClick={(e) => { e.preventDefault(); open('https://myaccount.google.com/apppasswords'); }}>{tr('Heslá aplikácií')}</a>{tr(', zadaj názov „Universum eMail“ a daj Vytvoriť.')}
+              {tr('Otvor')}{' '}<a href="#" onClick={(e) => { e.preventDefault(); open('https://myaccount.google.com/apppasswords'); }}>{tr('Heslá aplikácií')}</a>{tr(', zadaj názov „Orbita“ a daj Vytvoriť.')}
             </li>
             <li>{tr('Skopíruj 16 písmen sem (medzery nevadia). Pri firemnom Google Workspace to musí povoliť správca.')}</li>
           </ol>

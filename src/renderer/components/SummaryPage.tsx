@@ -663,7 +663,7 @@ export function SummaryPage(props: {
           </div>
         )}
       </div>
-      {appVer && <div className="sum-appver">{tr('Universum eMail')}{' '}{appVer}</div>}
+      {appVer && <div className="sum-appver">{tr('Orbita')}{' '}{appVer}</div>}
     </section>
   );
 }

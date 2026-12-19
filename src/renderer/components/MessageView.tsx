@@ -46,7 +46,7 @@ export function MessageView(props: {
       setMsg(r.data);
       setState({ loading: false });
       props.onTitle?.(r.data.subject);
-      if (props.standalone) document.title = `${r.data.subject} – Universum eMail`;
+      if (props.standalone) document.title = `${r.data.subject} – Orbita`;
       if (!r.data.seen) {
         const f = await api.setFlags(ref.accountId, ref.folder, [ref.uid], { seen: true });
         if (f.ok) {

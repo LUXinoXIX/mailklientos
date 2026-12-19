@@ -143,7 +143,7 @@ function SendLaterMenu(props: { onPick: (d: Date) => void }) {
             <input type="datetime-local" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label={tr('Dátum a čas odoslania')} />
             <Button size="small" disabled={!custom} onClick={() => custom && props.onPick(new Date(custom))}>{tr('Naplánovať')}</Button>
           </div>
-          <div className="muted small pad">{tr('Universum eMail musí byť v tom čase spustený.')}</div>
+          <div className="muted small pad">{tr('Program Orbita musí byť v tom čase spustený.')}</div>
         </MenuList>
       </MenuPopover>
     </Menu>

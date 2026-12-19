@@ -182,7 +182,7 @@ async function checkFollowUps() {
         keep.push(f);
         continue;
       }
-      if (Notification.isSupported()) new Notification(hideNotificationContent() ? { title: tr('Universum eMail'), body: tr('Pripomenutie: správa bez odpovede') } : { title: tr('Bez odpovede'), body: tr('{0} zatiaľ neodpovedal(a) na „{1}“.', f.to, f.subject) }).show();
+      if (Notification.isSupported()) new Notification(hideNotificationContent() ? { title: tr('Orbita'), body: tr('Pripomenutie: správa bez odpovede') } : { title: tr('Bez odpovede'), body: tr('{0} zatiaľ neodpovedal(a) na „{1}“.', f.to, f.subject) }).show();
       emit({ type: 'followup', subject: f.subject, to: f.to, accountId: f.accountId });
     } catch (e) {
       log('pripomenutie: kontrola zlyhala', String((e as Error).message));
@@ -224,10 +224,10 @@ export function setupTray(showMain: () => void) {
     log('tray: nepodarilo sa vytvoriť', String(e));
     return;
   }
-  tray.setToolTip('Universum eMail');
+  tray.setToolTip('Orbita');
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: tr('Otvoriť Universum eMail'), click: showMain },
+      { label: tr('Otvoriť Orbitu'), click: showMain },
       { label: tr('Zamknúť'), click: () => lockNow() },
       { type: 'separator' },
       { label: tr('Ukončiť'), click: () => { quitting = true; app.quit(); } },
@@ -238,7 +238,7 @@ export function setupTray(showMain: () => void) {
 
 /** Počet neprečítaných: popis ikony pri hodinách a odznak na paneli úloh (obrázok z rozhrania). */
 export function setUnread(total: number, badgeDataUrl?: string) {
-  tray?.setToolTip(total ? tr('Universum eMail – {0} neprečítaných', total) : 'Universum eMail');
+  tray?.setToolTip(total ? tr('Orbita – {0} neprečítaných', total) : 'Orbita');
   const w = getMainWindow();
   if (w && process.platform === 'win32') {
     w.setOverlayIcon(total && badgeDataUrl ? nativeImage.createFromDataURL(badgeDataUrl) : null, total ? tr('{0} neprečítaných', total) : '');

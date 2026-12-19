@@ -233,7 +233,7 @@ export function App() {
         setOutboxTick((t) => t + 1);
       } else if (ev.type === 'update') {
         if (ev.state === 'ready') setUpdateReady(ev.version || tr('nová verzia'));
-        else if (ev.state === 'downloading') setStatus(tr('Sťahujem novú verziu programu Universum eMail na pozadí…'));
+        else if (ev.state === 'downloading') setStatus(tr('Sťahujem novú verziu programu Orbita na pozadí…'));
       } else if (ev.type === 'followup') {
         setFollowupEv(ev);
       } else if (ev.type === 'progress') {
@@ -1765,7 +1765,7 @@ export function App() {
             <div className="banner warn">{tr('Schránka na serveri je takmer plná – nové správy nemusia byť doručené. Odstráňte staré správy alebo veľké prílohy (aj z koša).')}</div>
           )}
           {updateReady && (
-            <div className="banner">{tr('Je pripravená nová verzia programu Universum eMail.')}{' '}
+            <div className="banner">{tr('Je pripravená nová verzia programu Orbita.')}{' '}
               <button className="link" onClick={() => void api?.updateInstall()}>{tr('Reštartovať a aktualizovať')}</button>{' '}
               <button className="link" onClick={() => setUpdateReady(null)}>{tr('Neskôr')}</button>
             </div>

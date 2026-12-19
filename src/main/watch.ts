@@ -41,7 +41,7 @@ function notify(acc: AccountConfig, items: Array<{ uid: number; from: string; su
   if (win && !win.isFocused()) win.flashFrame(true);
   if (hideNotificationContent()) {
     // zamknutý program: bez odosielateľa a predmetu
-    const n = new Notification({ title: tr('Universum eMail'), body: items.length > 1 ? tr('Nová pošta ({0})', items.length) : tr('Nová pošta') });
+    const n = new Notification({ title: tr('Orbita'), body: items.length > 1 ? tr('Nová pošta ({0})', items.length) : tr('Nová pošta') });
     n.on('click', () => {
       const w = mainWindow();
       if (w) {
