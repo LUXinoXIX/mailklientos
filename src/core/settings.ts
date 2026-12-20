@@ -128,6 +128,8 @@ export interface AppSettings {
   uiFont?: 'auto' | 'inter' | 'system';
   /** veľkosť zobrazenia celého okna (ako v prehliadači), 0,8–1,75 */
   uiZoom?: number;
+  /** tlačidlá, výber a zvýraznenie vo farbe aktívneho konta (predvolene zapnuté) */
+  accountAccent?: boolean;
   /** šírky stĺpcov v px (priečinky, zoznam správ, pravý panel) */
   paneWidths?: { folders?: number; list?: number; right?: number };
 }

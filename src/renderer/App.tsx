@@ -45,7 +45,7 @@ import { DEMO_ID, demoAccount, demoFolders, demoMessages } from './mock';
 
 /** kľúč modulu pri voľbe „Všetky“ kontá (Pošta / Úlohy / Kontakty) */
 const ALL_MODULES = '__all__';
-import { accountColor, BUILTIN_THEMES, getTheme, INTER_FONT, SYSTEM_FONT, themeById, themeVars, type ThemeKey } from './theme';
+import { accountAccent, accountColor, BUILTIN_THEMES, getTheme, INTER_FONT, SYSTEM_FONT, themeById, themeVars, type ThemeKey } from './theme';
 
 import { tr, locale, isRtl } from '../core/i18n';
 declare global {
@@ -293,6 +293,8 @@ export function App() {
   const active: AccountPublic | null = railAccounts.find((a) => a.id === activeId) ?? null;
   const activeKey = active ? active.id : imapAccounts.length > 1 && activeId === ALL ? ALL : railAccounts[0]?.id ?? ALL;
   const activeAcc = railAccounts.find((a) => a.id === activeKey) ?? null;
+  // farby podľa konta: akcent témy (tlačidlá, výber, zvýraznený priečinok) vo farbe aktívneho konta
+  const themeEff = activeAcc && settings.accountAccent !== false ? accountAccent(themeDef, accountColor(activeAcc.color)) : themeDef;
   const activeImap = activeAcc && isImap(activeAcc) ? activeAcc : null;
   const activeM365 = activeAcc && isM365(activeAcc) ? activeAcc : null;
   const colorOf = useCallback((id: string) => accountColor(railAccounts.find((a) => a.id === id)?.color), [railAccounts]);
@@ -1571,8 +1573,8 @@ export function App() {
   if (POP_COMPOSE) {
     const imapOnly = accounts.filter(isImap);
     return (
-      <FluentProvider theme={getTheme(themeDef, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
-        <div className={`app theme-${theme} pop-compose`} style={themeVars(themeDef)}>
+      <FluentProvider theme={getTheme(themeEff, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
+        <div className={`app theme-${theme} pop-compose`} style={themeVars(themeEff)}>
           {popInit && imapOnly.length ? (
             <Composer
               init={popInit}
@@ -1606,8 +1608,8 @@ export function App() {
 
   if (POP_VIEW) {
     return (
-      <FluentProvider theme={getTheme(themeDef, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
-        <div className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''} pop-view`} style={themeVars(themeDef)}>
+      <FluentProvider theme={getTheme(themeEff, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
+        <div className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''} pop-view`} style={themeVars(themeEff)}>
           <MessageView start={POP_VIEW} standalone color={colorOf(POP_VIEW.accountId)} categories={categoriesOf(settings)} />
         </div>
       </FluentProvider>
@@ -1620,10 +1622,10 @@ export function App() {
   return (
     // Pozor: className FluentProvidera sa kopíruje aj na kontajnery vyskakovacích prvkov (tooltip, menu, dialóg)
     // pripojené k <body>. Trieda .app (celé okno, pozadie) tam spôsobovala zakrytie celého okna = blikanie.
-    <FluentProvider theme={getTheme(themeDef, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
+    <FluentProvider theme={getTheme(themeEff, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
       <div
         className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''} ${orbita ? 'skin-orbita' : ''}`}
-        style={{ ...themeVars(themeDef), ['--headFont' as string]: settings.uiFont === 'system' ? SYSTEM_FONT : `'Plus Jakarta Sans', ${INTER_FONT}` }}
+        style={{ ...themeVars(themeEff), ['--headFont' as string]: settings.uiFont === 'system' ? SYSTEM_FONT : `'Plus Jakarta Sans', ${INTER_FONT}` }}
       >
         {lockDlg && <LockSettings onClose={() => setLockDlg(false)} />}
         {briefcase && (
@@ -1675,6 +1677,8 @@ export function App() {
           theme={theme}
           onTheme={(id) => setTheme(id as ThemeKey)}
           onEditThemes={() => openDialog({ kind: 'themes' })}
+          accountAccent={settings.accountAccent}
+          onAccountAccent={(v) => saveSettings({ ...settings, accountAccent: v ? undefined : false })}
           font={settings.uiFont}
           onFont={(f) => saveSettings({ ...settings, uiFont: f === 'auto' ? undefined : f })}
           zoom={settings.uiZoom}

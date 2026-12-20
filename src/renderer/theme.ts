@@ -41,6 +41,11 @@ export const luminance = (h: string) => {
 export const onColor = (bg: string) => (luminance(bg) > 0.6 ? '#1b1b1b' : '#ffffff');
 
 /** Fluent potrebuje 16 odtieňov značkovej farby (10 najtmavší … 160 najsvetlejší, 80 = akcent). */
+/** akcent témy podľa farby konta; v tmavej téme mierne zosvetlený, aby nebol zakalený */
+export function accountAccent(t: ThemeDef, color: string): ThemeDef {
+  return { ...t, accent: t.dark ? mixHex(color, '#ffffff', 0.18) : color };
+}
+
 export function brandRamp(accent: string): BrandVariants {
   const base = hex(accent);
   const out: Record<number, string> = {};
@@ -96,6 +101,8 @@ export function getTheme(key: ThemeKey | ThemeDef, custom: ThemeDef[] = [], font
     borderRadiusXLarge: `${t.radius + 4}px`,
     // téma Orbita: pribalené písma značky (Inter na text)
     ...(f === 'inter' ? { fontFamilyBase: INTER_FONT } : f === 'system' ? { fontFamilyBase: SYSTEM_FONT } : {}),
+    // svetlý akcent (napr. vlastná farba konta): tmavý text na tlačidlách
+    ...(luminance(t.dark ? brandRamp(t.accent)[70] : t.accent) > 0.55 ? { colorNeutralForegroundOnBrand: '#1b1b1b', colorNeutralForegroundInverted: '#1b1b1b' } : {}),
   };
   cache.set(ck, theme);
   return theme;
