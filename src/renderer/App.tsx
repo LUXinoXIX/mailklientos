@@ -1,5 +1,5 @@
 // Rozloženie C: pás kont úplne vľavo → pás modulov podľa konta → obsah (IMAP klient alebo vložený Outlook) → pravý panel.
-import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, FluentProvider, Input, MenuItem, Tooltip } from '@fluentui/react-components';
+import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, FluentProvider, Input, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip } from '@fluentui/react-components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isGmail, isImap, isM365, type AccountPublic, type ImapAccountPublic, type M365Account } from '../core/account';
 import type { FolderInfo, JumpAction, MailApi, MessageFull, MessageSummary, OutboxItem } from '../core/api';
@@ -45,7 +45,7 @@ import { DEMO_ID, demoAccount, demoFolders, demoMessages } from './mock';
 
 /** kľúč modulu pri voľbe „Všetky“ kontá (Pošta / Úlohy / Kontakty) */
 const ALL_MODULES = '__all__';
-import { accountColor, getTheme, themeById, themeVars, type ThemeKey } from './theme';
+import { accountColor, BUILTIN_THEMES, getTheme, INTER_FONT, SYSTEM_FONT, themeById, themeVars, type ThemeKey } from './theme';
 
 import { tr, locale, isRtl } from '../core/i18n';
 declare global {
@@ -100,6 +100,8 @@ const IS_TAURI = '__TAURI_INTERNALS__' in window;
 /** Dymový test v CI: pravý panel otvorený, aby bolo vidieť aj vložené weby. */
 const SMOKE_MODE = new URLSearchParams(window.location.search).get('smoke') ?? '';
 const SMOKE = SMOKE_MODE === 'm365';
+/** kroky veľkosti zobrazenia (ako v prehliadači) */
+export const ZOOMS = [0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.5, 1.75];
 // samostatné okno písania (koncept otvorený z hlavného okna)
 const POP = new URLSearchParams(window.location.search);
 const POP_COMPOSE =
@@ -375,7 +377,11 @@ export function App() {
   const saveSettings = (s: AppSettings) => {
     setSettings(s);
     void api?.saveSettings(s);
-  };
+  };  // veľkosť zobrazenia okna (platí pre každé okno programu)
+  useEffect(() => {
+    api?.setZoom?.(settings.uiZoom ?? 1);
+  }, [settings.uiZoom]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   // pri zmene konta: výber priečinka
   useEffect(() => {
@@ -1222,6 +1228,13 @@ export function App() {
 
   // klávesové skratky ako v Outlooku
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  function zoomBy(d: number) {
+    const cur = settings.uiZoom ?? 1;
+    const i = ZOOMS.findIndex((z) => Math.abs(z - cur) < 0.01);
+    const next = d === 0 ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, (i < 0 ? ZOOMS.indexOf(1) : i) + d))]!;
+    saveSettings({ ...settings, uiZoom: next === 1 ? undefined : next });
+    setStatus(tr('Veľkosť zobrazenia: {0} %', Math.round(next * 100)));
+  }
   keys.current = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement | null;
     const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
@@ -1229,6 +1242,10 @@ export function App() {
     const k = e.key.toLowerCase();
     if (ctrl && e.key === 'Enter' && composeView) return e.preventDefault(), composerRef.current?.send();
     if (ctrl && k === 'e') return e.preventDefault(), document.querySelector<HTMLInputElement>('.topbar-search input')?.focus();
+    // veľkosť zobrazenia ako v prehliadači: Ctrl + / Ctrl − / Ctrl 0
+    if (ctrl && !e.altKey && (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd')) return e.preventDefault(), zoomBy(1);
+    if (ctrl && !e.altKey && (e.key === '-' || e.code === 'NumpadSubtract')) return e.preventDefault(), zoomBy(-1);
+    if (ctrl && !e.altKey && (e.key === '0' || e.code === 'Numpad0')) return e.preventDefault(), zoomBy(0);
     if (typing || dialog.kind !== 'none' || activeTab) return;
     if (e.key === 'Enter' && current && !ctrl) return e.preventDefault(), openFull(current, e.shiftKey);
     if (ctrl && e.shiftKey && k === 'n') return e.preventDefault(), void api?.newWindow();
@@ -1554,7 +1571,7 @@ export function App() {
   if (POP_COMPOSE) {
     const imapOnly = accounts.filter(isImap);
     return (
-      <FluentProvider theme={getTheme(themeDef)} dir={isRtl() ? 'rtl' : 'ltr'}>
+      <FluentProvider theme={getTheme(themeDef, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
         <div className={`app theme-${theme} pop-compose`} style={themeVars(themeDef)}>
           {popInit && imapOnly.length ? (
             <Composer
@@ -1589,7 +1606,7 @@ export function App() {
 
   if (POP_VIEW) {
     return (
-      <FluentProvider theme={getTheme(themeDef)} dir={isRtl() ? 'rtl' : 'ltr'}>
+      <FluentProvider theme={getTheme(themeDef, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
         <div className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''} pop-view`} style={themeVars(themeDef)}>
           <MessageView start={POP_VIEW} standalone color={colorOf(POP_VIEW.accountId)} categories={categoriesOf(settings)} />
         </div>
@@ -1603,8 +1620,11 @@ export function App() {
   return (
     // Pozor: className FluentProvidera sa kopíruje aj na kontajnery vyskakovacích prvkov (tooltip, menu, dialóg)
     // pripojené k <body>. Trieda .app (celé okno, pozadie) tam spôsobovala zakrytie celého okna = blikanie.
-    <FluentProvider theme={getTheme(themeDef)} dir={isRtl() ? 'rtl' : 'ltr'}>
-      <div className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''} ${orbita ? 'skin-orbita' : ''}`} style={themeVars(themeDef)}>
+    <FluentProvider theme={getTheme(themeDef, [], settings.uiFont)} dir={isRtl() ? 'rtl' : 'ltr'}>
+      <div
+        className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''} ${orbita ? 'skin-orbita' : ''}`}
+        style={{ ...themeVars(themeDef), ['--headFont' as string]: settings.uiFont === 'system' ? SYSTEM_FONT : `'Plus Jakarta Sans', ${INTER_FONT}` }}
+      >
         {lockDlg && <LockSettings onClose={() => setLockDlg(false)} />}
         {briefcase && (
           <BriefcasePicker
@@ -1651,6 +1671,14 @@ export function App() {
           onOpenLog={() => void api?.openLog()}
           pinned={!!settings.accountListPinned}
           onPin={(v) => saveSettings({ ...settings, accountListPinned: v })}
+          themes={[...BUILTIN_THEMES, ...(settings.customThemes ?? [])].map((t) => ({ id: t.id, name: t.name }))}
+          theme={theme}
+          onTheme={(id) => setTheme(id as ThemeKey)}
+          onEditThemes={() => openDialog({ kind: 'themes' })}
+          font={settings.uiFont}
+          onFont={(f) => saveSettings({ ...settings, uiFont: f === 'auto' ? undefined : f })}
+          zoom={settings.uiZoom}
+          onZoom={(z) => saveSettings({ ...settings, uiZoom: z === 1 ? undefined : z })}
           onMenuOpen={setMenuOverlay}
         />
         <div className={`workspace ${summaryOn ? 'with-summary' : ''}`}>
@@ -1717,7 +1745,21 @@ export function App() {
                   <MenuItem onClick={() => openDialog({ kind: 'signatures' })}>{tr('Podpisy…')}</MenuItem>
                   <MenuItem onClick={() => openDialog({ kind: 'templates' })}>{tr('Šablóny…')}</MenuItem>
                   <MenuItem onClick={() => openDialog({ kind: 'organize', tab: 'rules' })}>{tr('Pravidlá…')}</MenuItem>
-                  <MenuItem onClick={() => openDialog({ kind: 'themes' })}>{tr('Témy…')}</MenuItem>
+                  <Menu>
+                    <MenuTrigger disableButtonEnhancement>
+                      <MenuItem>{tr('Vzhľad (téma)')}</MenuItem>
+                    </MenuTrigger>
+                    <MenuPopover>
+                      <MenuList>
+                        {[...BUILTIN_THEMES, ...(settings.customThemes ?? [])].map((t) => (
+                          <MenuItem key={t.id} icon={t.id === theme ? <span aria-hidden="true">✓</span> : <span />} onClick={() => setTheme(t.id as ThemeKey)}>
+                            {t.name}
+                          </MenuItem>
+                        ))}
+                        <MenuItem onClick={() => openDialog({ kind: 'themes' })}>{tr('Vlastné témy…')}</MenuItem>
+                      </MenuList>
+                    </MenuPopover>
+                  </Menu>
                 </>
               }
             />

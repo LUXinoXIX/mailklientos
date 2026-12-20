@@ -207,6 +207,8 @@ export interface GoogleGrant {
 export interface MailApi {
   /** jazyk rozhrania tohto okna (z hlavného procesu) */
   uiLang?: string;
+  /** veľkosť zobrazenia tohto okna (ako Ctrl +/− v prehliadači) */
+  setZoom?(factor: number): void;
   /** zmeniť jazyk rozhrania – uloží a reštartuje program */
   setLanguage(lang: string): Promise<Result<void>>;
   /** akcia, s ktorou bol program spustený z ponuky ikony na paneli úloh (Windows) */

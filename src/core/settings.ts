@@ -124,6 +124,10 @@ export interface AppSettings {
   listSort?: { by: 'date' | 'from' | 'subject' | 'flag' | 'unread' | 'category'; dir: 'desc' | 'asc' };
   /** téma Orbita: zobraziť aj ribbon (predvolene skrytý, namiesto neho hľadanie a tlačidlá s ikonami) */
   orbitaRibbon?: boolean;
+  /** písmo rozhrania: auto (Orbita = Inter, ostatné témy systémové), inter, system */
+  uiFont?: 'auto' | 'inter' | 'system';
+  /** veľkosť zobrazenia celého okna (ako v prehliadači), 0,8–1,75 */
+  uiZoom?: number;
   /** šírky stĺpcov v px (priečinky, zoznam správ, pravý panel) */
   paneWidths?: { folders?: number; list?: number; right?: number };
 }
@@ -337,9 +341,15 @@ export interface SummarySettings {
   /** čo otvoriť po spustení (predvolene Súhrn) */
   startup?: 'summary' | 'all' | 'last';
   /** poradie a viditeľnosť dlaždíc */
-  tiles?: { id: SummaryTile; on: boolean; /** vlastný názov dlaždice */ title?: string }[];
+  tiles?: { id: SummaryTile; on: boolean; /** vlastný názov dlaždice */ title?: string; /** šírka v stĺpcoch (1–4) */ size?: number }[];
+  /** počet stĺpcov mriežky dlaždíc (2–4); bez nastavenia: Orbita 3, inak podľa šírky okna */
+  columns?: number;
+  /** Orbita: riadok veľkých čísel hore (predvolene zapnutý) */
+  stats?: boolean;
   /** vstavaná tapeta (id) alebo vlastný obrázok (data URL, zmenšený) */
   wallpaper?: string;
+  /** pozadie Súhrnu v téme Orbita: 'none' (predvolené) | id tapety | 'custom' */
+  orbitaWall?: string;
   customImage?: string;
   /** vlastný obrázok je tmavý (zistené pri nahratí) */
   customDark?: boolean;

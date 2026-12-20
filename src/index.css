@@ -1063,7 +1063,7 @@ body.app-locked webview, body.app-locked .m365-webs { visibility: hidden !import
 .skin-orbita { --ob-r: 14px; --ob-shadow: 0 1px 2px rgba(20, 34, 60, .06), 0 4px 14px rgba(20, 34, 60, .05); background: var(--appBg); font-family: var(--fontFamilyBase); }
 .skin-orbita.dark { --ob-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 6px 18px rgba(0, 0, 0, .25); }
 .skin-orbita .workspace { background: var(--appBg); }
-.skin-orbita h1, .skin-orbita h2, .skin-orbita .list-title, .skin-orbita .read-subject, .skin-orbita .ob-acc-name { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); letter-spacing: -.01em; }
+.skin-orbita h1, .skin-orbita h2, .skin-orbita .list-title, .skin-orbita .ob-acc-name { font-family: var(--headFont); }
 
 /* pás kont: bez štítkov, väčšie zaoblené dlaždice, nové logo */
 .skin-orbita .acc-rail { background: var(--accRailBg); border-inline-end: 0; width: 68px; gap: 8px; padding-top: 12px; }
@@ -1088,7 +1088,7 @@ body.app-locked webview, body.app-locked .m365-webs { visibility: hidden !import
 .ob-bar .fui-Button { border-radius: 10px; }
 .ob-spacer { flex: 1; }
 .ob-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; }
-.ob-title b { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 16px; }
+.ob-title b { font-family: var(--headFont); font-size: 16px; }
 .ob-kind { display: inline-block; margin-inline-start: 8px; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--colorBrandForeground1); background: var(--colorBrandBackground2); vertical-align: 2px; }
 .ob-on { background: var(--colorNeutralBackground1) !important; }
 
@@ -1113,7 +1113,7 @@ body.app-locked webview, body.app-locked .m365-webs { visibility: hidden !import
 .skin-orbita .mail { background: transparent; }
 .skin-orbita .accounts { background: transparent; border: 0; padding: 0 12px 76px; display: flex; flex-direction: column; }
 .skin-orbita .pane-head { border: 0; padding: 4px 4px 12px; margin: 0; }
-.ob-acc-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; }
+.ob-acc-name { font-size: 15px; font-weight: 650; display: flex; align-items: center; }
 .ob-acc-mail { font-size: 13px; color: var(--colorNeutralForeground2); }
 .skin-orbita .pane-head-text { flex: 1; }
 .ob-acc-set { flex: none; }
@@ -1129,9 +1129,9 @@ body.app-locked webview, body.app-locked .m365-webs { visibility: hidden !import
 
 .skin-orbita .list { background: var(--colorNeutralBackground1); border: 0; border-radius: var(--ob-r); box-shadow: var(--ob-shadow); margin: 0 6px 12px 0; overflow: hidden; }
 .skin-orbita .list-head { border-bottom: 0; padding: 14px 16px 6px; }
-.skin-orbita .list-title { font-size: 19px; font-weight: 700; }
+.skin-orbita .list-title { font-size: 18px; font-weight: 650; }
 .skin-orbita .reading { border-radius: var(--ob-r); box-shadow: var(--ob-shadow); margin: 0 16px 12px 6px; padding: 18px 24px; }
-.skin-orbita .read-subject { font-size: 24px; font-weight: 700; }
+.skin-orbita .read-subject { font-family: var(--fontFamilyBase); font-size: 20px; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
 .skin-orbita .read-head { border-bottom: 0; }
 .skin-orbita .attachment { border-radius: 10px; }
 .skin-orbita .statusbar { background: transparent; border-top: 0; color: var(--colorNeutralForeground3); }
@@ -1195,7 +1195,7 @@ body.app-locked webview, body.app-locked .m365-webs { visibility: hidden !import
 .skin-orbita .m365 { margin: 10px 12px 10px 0; gap: 10px; background: transparent; }
 .ob-m365-bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--colorNeutralBackground1); border-radius: var(--ob-r); box-shadow: var(--ob-shadow); border: 0 !important; min-height: 52px; }
 .ob-m365-head { display: flex; flex-direction: column; min-width: 0; max-width: 240px; padding: 0 8px 0 4px; border-inline-end: 1px solid var(--colorNeutralStroke2); }
-.ob-m365-head .ob-acc-name { font-family: 'Plus Jakarta Sans', inherit; font-weight: 700; font-size: 15px; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.ob-m365-head .ob-acc-name { font-family: var(--headFont); font-weight: 650; font-size: 15px; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
 .ob-m365-head .ob-acc-mail { font-size: 12px; color: var(--colorNeutralForeground3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ob-m365-bar .m365-tabs { gap: 4px; flex: 1 1 auto; min-width: 0; }
 .ob-m365-bar .m365-tab { border-radius: 10px; box-shadow: none !important; border: 0; }
@@ -1219,20 +1219,20 @@ body.app-locked webview, body.app-locked .m365-webs { visibility: hidden !import
 .ob-summary .sum-head .sum-date, .ob-summary .sum-head .grow { display: none; }
 .ob-sum-date { grid-column: 1; font-size: 13px; color: var(--colorNeutralForeground3); }
 .ob-sum-date::first-letter { text-transform: uppercase; }
-.ob-summary .sum-head { border: 0; padding: 0; }
-.ob-summary .sum-hello { grid-column: 1; font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 30px; font-weight: 700; color: var(--colorNeutralForeground1); text-shadow: none; letter-spacing: -.01em; }
+.ob-summary .sum-head { border: 0; padding: 0; box-shadow: none; }
+.ob-summary .sum-hello { grid-column: 1; font-family: var(--headFont); font-size: 28px; font-weight: 650; color: var(--colorNeutralForeground1); text-shadow: none; }
 .ob-summary .sum-edit-btn { grid-column: 2; grid-row: 1 / span 2; align-self: center; border: 1px solid var(--colorNeutralStroke1) !important; background: var(--colorNeutralBackground1); border-radius: 10px; }
 .ob-summary .sum-card { background: var(--colorNeutralBackground1); border: 0; border-radius: var(--ob-r); box-shadow: var(--ob-shadow); padding: 16px 18px; }
-.ob-summary .sum-h { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.ob-summary .sum-h { font-family: var(--headFont); font-size: 15px; font-weight: 650; margin-bottom: 10px; }
 .ob-summary .sum-row { border-top-color: var(--colorNeutralStroke2); }
 .ob-summary .sum-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-.ob-summary .sum-today { grid-column: span 2; }
+
 .ob-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .ob-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 18px; border: 0; border-radius: var(--ob-r); background: var(--colorNeutralBackground1); box-shadow: var(--ob-shadow); color: inherit; font: inherit; text-align: start; min-width: 0; }
 button.ob-stat { cursor: pointer; }
 button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--colorBrandStroke1, var(--colorBrandBackground)); }
 .ob-stat-l { font-size: 13px; color: var(--colorNeutralForeground3); font-weight: 600; }
-.ob-stat-n { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+.ob-stat-n { font-family: var(--headFont); font-size: 38px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
 .ob-stat-s { font-size: 12.5px; color: var(--colorNeutralForeground2); display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
 .ob-stat-s > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .ob-stat-s i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -1251,7 +1251,7 @@ button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--col
 .ob-summary .sum-pill { background: var(--colorNeutralBackground3); }
 .ob-summary .sum-late { color: #C4314B; }
 .ob-summary .sum-appver { color: var(--colorNeutralForeground3); text-shadow: none; }
-@media (max-width: 1000px) { .ob-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ob-summary .sum-today { grid-column: auto; } }
+@media (max-width: 1000px) { .ob-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mail-frame.paper { border-radius: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
 .skin-orbita .cal-side { padding-bottom: 76px; box-sizing: border-box; }
 
@@ -1271,3 +1271,18 @@ button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--col
 .gal-list { max-height: 300px; overflow: auto; display: flex; flex-direction: column; }
 .gal-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
 .gal-item:hover, .gal-item:focus-visible { background: var(--colorNeutralBackground1Hover); }
+
+/* Orbita – Súhrn s obrázkom na pozadí */
+.ob-summary.ob-has-wall .sum-card, .ob-summary.ob-has-wall .ob-stat { background: color-mix(in srgb, var(--colorNeutralBackground1) var(--sumOp, 85%), transparent); backdrop-filter: blur(var(--sumBlur, 14px)) saturate(1.3); -webkit-backdrop-filter: blur(var(--sumBlur, 14px)) saturate(1.3); }
+.ob-summary.ob-wall-dark .sum-hello, .ob-summary.ob-wall-dark .ob-sum-date, .ob-summary.ob-wall-dark .sum-appver { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+.ob-summary.ob-wall-light .sum-hello, .ob-summary.ob-wall-light .ob-sum-date { color: #fff; text-shadow: 0 1px 5px rgba(0, 0, 0, .5); }
+.ob-summary.ob-has-wall .sum-edit-btn { background: color-mix(in srgb, var(--colorNeutralBackground1) 85%, transparent); }
+/* Súhrn – rozloženie: pevné stĺpce, šírka dlaždíc, vyplnenie medzier */
+.sum-grid.sum-cols { grid-auto-flow: row dense; }
+@media (max-width: 900px) { .sum-grid.sum-cols { grid-template-columns: minmax(0, 1fr) !important; } .sum-grid.sum-cols > .sum-card { grid-column: auto !important; } }
+.sum-size { display: inline-flex; gap: 3px; margin-inline-start: auto; }
+.sum-size button { display: inline-flex; gap: 2px; align-items: center; height: 22px; padding: 0 5px; border-radius: 6px; border: 1px solid rgba(127, 127, 127, .35); background: transparent; cursor: pointer; }
+.sum-size button i { width: 6px; height: 10px; border-radius: 2px; background: currentColor; opacity: .55; }
+.sum-size button.on { border-color: var(--colorBrandStroke1, var(--colorBrandBackground)); color: var(--colorBrandForeground1); }
+.sum-size button.on i { opacity: 1; }
+.sum-card .sum-h { display: flex; align-items: center; gap: 6px; }

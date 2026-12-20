@@ -207,10 +207,15 @@ export function SummaryPage(props: {
     return [...t, ...DEFAULT_TILES.filter((d) => !t.some((x) => x.id === d.id))];
   }, [s.tiles]);
   const ob = props.orbita;
-  const wallId = s.wallpaper ?? 'sonoma';
+  // Orbita: pozadie len ak si ho používateľ zvolí (vlastné nastavenie, aby sa nezapla stará tapeta)
+  const obWall = ob ? s.orbitaWall ?? 'none' : null;
+  const wallOn = !ob || obWall !== 'none';
+  const wallId = ob ? obWall! : s.wallpaper ?? 'sonoma';
   const custom = wallId === 'custom' && s.customImage;
-  const dark = ob ? ob.dark : s.dark ?? (custom ? !!s.customDark : (WALLS[wallId] ?? WALLS.sonoma!).dark);
-  const opacity = s.opacity ?? 0.7;
+  const wallDark = custom ? !!s.customDark : (WALLS[wallId] ?? WALLS.sonoma!).dark;
+  const dark = ob ? ob.dark : s.dark ?? wallDark;
+  const opacity = s.opacity ?? (ob ? 0.85 : 0.7);
+  const pickWall = (id: string) => props.onSettings(ob ? { ...s, orbitaWall: id } : { ...s, wallpaper: id });
   const cardStyle: React.CSSProperties | undefined = ob ? undefined : {
     background: dark ? `rgba(22, 24, 32, ${opacity})` : `rgba(255, 255, 255, ${opacity})`,
     backdropFilter: s.blur === false ? undefined : 'blur(14px) saturate(1.4)',
@@ -435,6 +440,12 @@ export function SummaryPage(props: {
     }
   };
 
+  // rozloženie: pevný počet stĺpcov (Orbita predvolene 3) a šírka dlaždíc
+  const cols = s.columns ?? (ob ? 3 : 0);
+  const sizeOf = (t: { id: SummaryTile; size?: number }) => t.size ?? (ob && t.id === 'today' ? 2 : 1);
+  const setSize = (id: SummaryTile, size: number) => props.onSettings({ ...s, tiles: tiles.map((x) => (x.id === id ? { ...x, size } : x)) });
+  const maxSize = cols || 2;
+  const statsOn = ob && s.stats !== false;
   const tileName = (id: SummaryTile) => tiles.find((t) => t.id === id)?.title?.trim() || TILE_LABEL[id];
   const renameTile = (id: SummaryTile, title: string, keepEmpty = false) => props.onSettings({ ...s, tiles: tiles.map((x) => (x.id === id ? { ...x, title: title === '' && !keepEmpty ? undefined : title } : x)) });
   /** presun dlaždice ťahaním: from → pred/za dlaždicu to */
@@ -457,8 +468,12 @@ export function SummaryPage(props: {
   };
 
   return (
-    <section className={`summary ${dark ? 'dark' : ''} ${ob ? 'ob-summary' : ''}`} aria-label={tr('Súhrn')}>
-      {ob ? null : custom ? <div className="sum-wall sum-img" style={{ backgroundImage: `url(${s.customImage})` }} /> : <Wallpaper id={WALLS[wallId] ? wallId : 'sonoma'} />}
+    <section
+      className={`summary ${dark ? 'dark' : ''} ${ob ? 'ob-summary' : ''} ${ob && wallOn ? `ob-has-wall ${wallDark ? 'ob-wall-dark' : 'ob-wall-light'}` : ''}`}
+      style={ob && wallOn ? ({ '--sumOp': `${Math.round(opacity * 100)}%`, '--sumBlur': s.blur === false ? '0px' : '14px' } as React.CSSProperties) : undefined}
+      aria-label={tr('Súhrn')}
+    >
+      {!wallOn ? null : custom ? <div className="sum-wall sum-img" style={{ backgroundImage: `url(${s.customImage})` }} /> : <Wallpaper id={WALLS[wallId] ? wallId : 'sonoma'} />}
       <div className="sum-content">
         <div className="sum-head">
           {ob && <span className="ob-sum-date">{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</span>}
@@ -485,8 +500,20 @@ export function SummaryPage(props: {
                 </Button>
               </section>
               <section>
+                <div className="sum-h">{tr('Rozloženie')}</div>
+                <div className="sum-dim small">{tr('Stĺpce dlaždíc')}</div>
+                <RadioGroup layout="horizontal" value={String(s.columns ?? (ob ? 3 : 0))} onChange={(_, d) => props.onSettings({ ...s, columns: Number(d.value) || undefined })}>
+                  {!ob && <Radio value="0" label={tr('Podľa okna')} />}
+                  <Radio value="2" label="2" />
+                  <Radio value="3" label="3" />
+                  <Radio value="4" label="4" />
+                </RadioGroup>
+                {ob && <Checkbox label={tr('Veľké čísla hore (neprečítané, stretnutia, úlohy, vlajky)')} checked={s.stats !== false} onChange={(_, d) => props.onSettings({ ...s, stats: !!d.checked })} />}
+                <div className="sum-dim small">{tr('Poradie zmeníš potiahnutím dlaždice za ⠿ alebo šípkami v zozname. Šírku dlaždice nastavíš ikonkami v jej hlavičke.')}</div>
+              </section>
+              <section>
                 <div className="sum-h">{tr('Dlaždice')}</div>
-                {tiles.map((t, i) => (
+                {tiles.map((t, i) => (ob && t.id === 'accounts') ? null : (
                   <div key={t.id} className="sum-tile-set">
                     <Checkbox checked={t.on} onChange={(_, d) => props.onSettings({ ...s, tiles: tiles.map((x) => (x.id === t.id ? { ...x, on: !!d.checked } : x)) })} aria-label={tr('Zobraziť {0}', tileName(t.id))} />
                     <input className="sum-input grow" value={t.title ?? ''} placeholder={TILE_LABEL[t.id]} onChange={(ev) => renameTile(t.id, ev.target.value)} aria-label={tr('Názov dlaždice {0}', TILE_LABEL[t.id])} title={tr('Vlastný názov – prázdne = pôvodný')} />
@@ -495,16 +522,22 @@ export function SummaryPage(props: {
                   </div>
                 ))}
               </section>
-              {!ob && <section>
+              <section>
                 <div className="sum-h">{tr('Pozadie')}</div>
                 <div className="sum-walls">
-                  {Object.entries(WALLS).map(([id, w]) => (
-                    <button key={id} className={`sum-wall-pick ${wallId === id ? 'on' : ''}`} onClick={() => props.onSettings({ ...s, wallpaper: id })} title={w.name}>
+                  {ob && (
+                    <button className={`sum-wall-pick ${!wallOn ? 'on' : ''}`} onClick={() => pickWall('none')} title={tr('Farba témy Orbita')}>
+                      <span style={{ background: 'var(--appBg)' }} />
+                      {tr('Orbita')}
+                    </button>
+                  )}
+                  {Object.entries(WALLS).filter(([id]) => !(ob && id === 'plain')).map(([id, w]) => (
+                    <button key={id} className={`sum-wall-pick ${wallOn && wallId === id ? 'on' : ''}`} onClick={() => pickWall(id)} title={w.name}>
                       <span style={{ background: `linear-gradient(135deg, ${w.bg[0]}, ${w.bg[1]}, ${w.bg[2]})` }} />
                       {w.name}
                     </button>
                   ))}
-                  <button className={`sum-wall-pick ${wallId === 'custom' ? 'on' : ''}`} onClick={() => (s.customImage ? props.onSettings({ ...s, wallpaper: 'custom' }) : fileRef.current?.click())} title={tr('Vlastný obrázok')}>
+                  <button className={`sum-wall-pick ${wallOn && wallId === 'custom' ? 'on' : ''}`} onClick={() => (s.customImage ? pickWall('custom') : fileRef.current?.click())} title={tr('Vlastný obrázok')}>
                     <span style={s.customImage ? { backgroundImage: `url(${s.customImage})`, backgroundSize: 'cover' } : undefined}>{s.customImage ? '' : '+'}</span>{tr('Vlastný')}
                   </button>
                 </div>
@@ -521,14 +554,14 @@ export function SummaryPage(props: {
                     try {
                       setImgErr('');
                       const r = await prepareImage(f);
-                      props.onSettings({ ...s, wallpaper: 'custom', customImage: r.url, customDark: r.dark, dark: undefined });
+                      props.onSettings(ob ? { ...s, orbitaWall: 'custom', customImage: r.url, customDark: r.dark } : { ...s, wallpaper: 'custom', customImage: r.url, customDark: r.dark, dark: undefined });
                     } catch (e) {
                       setImgErr((e as Error).message);
                     }
                   }}
                 />
                 {imgErr && <div className="pane-error">{imgErr}</div>}
-              </section>}
+              </section>
               <section>
                 <div className="sum-h">{tr('Kalendár z odkazu (iCal)')}</div>
                 <Checkbox label={tr('Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami')} checked={!!s.feedsWide} onChange={(_, d) => props.onSettings({ ...s, feedsWide: !!d.checked })} />
@@ -638,22 +671,22 @@ export function SummaryPage(props: {
                   </button>
                 ))}
               </section>
-              {!ob && <section>
+              {(!ob || wallOn) && <section>
                 <div className="sum-h">{tr('Čitateľnosť blokov')}</div>
                 <div className="sum-dim small">{tr('Nepriehľadnosť:')}{' '}{Math.round(opacity * 100)} %</div>
                 <Slider min={30} max={100} step={5} value={Math.round(opacity * 100)} onChange={(_, d) => props.onSettings({ ...s, opacity: d.value / 100 })} aria-label={tr('Nepriehľadnosť blokov')} />
                 <Checkbox label={tr('Rozmazať pozadie (matné sklo)')} checked={s.blur !== false} onChange={(_, d) => props.onSettings({ ...s, blur: !!d.checked })} />
-                <RadioGroup layout="horizontal" value={s.dark === undefined ? 'auto' : s.dark ? 'dark' : 'light'} onChange={(_, d) => props.onSettings({ ...s, dark: d.value === 'auto' ? undefined : d.value === 'dark' })}>
+                {!ob && <RadioGroup layout="horizontal" value={s.dark === undefined ? 'auto' : s.dark ? 'dark' : 'light'} onChange={(_, d) => props.onSettings({ ...s, dark: d.value === 'auto' ? undefined : d.value === 'dark' })}>
                   <Radio value="auto" label={tr('Podľa pozadia')} />
                   <Radio value="light" label={tr('Svetlé')} />
                   <Radio value="dark" label={tr('Tmavé')} />
-                </RadioGroup>
+                </RadioGroup>}
               </section>}
             </div>
           </div>
         )}
 
-        {ob && !edit && (() => {
+        {statsOn && !edit && (() => {
           const meet = todayEv.filter((e) => !e.allDay);
           const next = meet.find((e) => Date.parse(e.end) > now.getTime());
           const late = props.tasks.filter((t) => !t.done && t.due && t.due < today).length;
@@ -694,12 +727,12 @@ export function SummaryPage(props: {
           );
         })()}
 
-        <div className="sum-grid">
+        <div className={`sum-grid ${cols ? 'sum-cols' : ''}`} style={cols ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}>
           {tiles.filter((t) => t.on && !(t.id === 'feeds' && wideFeeds) && !(ob && t.id === 'accounts')).map((t) => (
             <div
               key={t.id}
               className={`sum-card sum-${t.id} ${edit ? 'sum-drag' : ''} ${dragOver === t.id ? 'sum-drop' : ''}`}
-              style={cardStyle}
+              style={{ ...cardStyle, gridColumn: sizeOf(t) > 1 ? `span ${Math.min(sizeOf(t), maxSize)}` : undefined }}
               draggable={edit}
               onDragStart={(ev) => {
                 ev.dataTransfer.setData('text/x-sum-tile', t.id);
@@ -725,6 +758,15 @@ export function SummaryPage(props: {
                   <input className="sum-title-edit" value={t.title ?? TILE_LABEL[t.id]} onChange={(ev) => renameTile(t.id, ev.target.value, true)} onBlur={(ev) => !ev.target.value.trim() && renameTile(t.id, '')} draggable={false} onDragStart={(ev) => ev.preventDefault()} aria-label={tr('Názov dlaždice')} />
                 ) : (
                   tileName(t.id)
+                )}
+                {edit && (
+                  <span className="sum-size" role="group" aria-label={tr('Šírka dlaždice')}>
+                    {Array.from({ length: maxSize }, (_, k) => k + 1).map((n) => (
+                      <button key={n} className={sizeOf(t) === n ? 'on' : ''} onClick={() => setSize(t.id, n)} title={n === maxSize ? tr('Cez celú šírku') : tr('Šírka: {0} z {1} stĺpcov', n, maxSize)} aria-pressed={sizeOf(t) === n}>
+                        {Array.from({ length: n }, (_, j) => <i key={j} />)}
+                      </button>
+                    ))}
+                  </span>
                 )}
                 {t.id === 'feeds' && feeds.length > 1 && (
                   <button className="sum-wide-btn" title={tr('Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami')} onClick={() => props.onSettings({ ...s, feedsWide: true })}>⇔</button>

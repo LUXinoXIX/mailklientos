@@ -1765,5 +1765,20 @@
 "zmeniť": "módosítás",
 "{0} po termíne": "{0} lejárt",
 "ďalšie o {0}": "következő: {0}",
-"Šablóny…": "Sablonok…"
+"Šablóny…": "Sablonok…",
+"Farba témy Orbita": "Az Orbita téma színe",
+"Vzhľad (téma)": "Megjelenés (téma)",
+"Šírka dlaždice": "Csempe szélessége",
+"Cez celú šírku": "Teljes szélesség",
+"Šírka: {0} z {1} stĺpcov": "Szélesség: {0} / {1} oszlop",
+"Rozloženie": "Elrendezés",
+"Stĺpce dlaždíc": "Csempeoszlopok",
+"Podľa okna": "Ablakhoz igazítva",
+"Veľké čísla hore (neprečítané, stretnutia, úlohy, vlajky)": "Nagy számok felül (olvasatlan, megbeszélések, feladatok, jelölők)",
+"Poradie zmeníš potiahnutím dlaždice za ⠿ alebo šípkami v zozname. Šírku dlaždice nastavíš ikonkami v jej hlavičke.": "A sorrendet a csempe ⠿ jelnél fogva húzva vagy a lista nyilaival módosíthatja. A szélességet a fejléc ikonjaival állíthatja.",
+"Podľa témy (Orbita: Inter)": "Téma szerint (Orbita: Inter)",
+"Systémové (Segoe UI / San Francisco)": "Rendszer (Segoe UI / San Francisco)",
+"Veľkosť zobrazenia": "Nagyítás",
+"Väčšie / menšie: Ctrl + / Ctrl −": "Nagyobb / kisebb: Ctrl + / Ctrl −",
+"Veľkosť zobrazenia: {0} %": "Nagyítás: {0} %"
 }

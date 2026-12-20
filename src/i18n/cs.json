@@ -1765,5 +1765,20 @@
 "zmeniť": "změnit",
 "{0} po termíne": "{0} po termínu",
 "ďalšie o {0}": "další v {0}",
-"Šablóny…": "Šablony…"
+"Šablóny…": "Šablony…",
+"Farba témy Orbita": "Barva motivu Orbita",
+"Vzhľad (téma)": "Vzhled (motiv)",
+"Šírka dlaždice": "Šířka dlaždice",
+"Cez celú šírku": "Přes celou šířku",
+"Šírka: {0} z {1} stĺpcov": "Šířka: {0} z {1} sloupců",
+"Rozloženie": "Rozložení",
+"Stĺpce dlaždíc": "Sloupce dlaždic",
+"Podľa okna": "Podle okna",
+"Veľké čísla hore (neprečítané, stretnutia, úlohy, vlajky)": "Velká čísla nahoře (nepřečtené, schůzky, úkoly, příznaky)",
+"Poradie zmeníš potiahnutím dlaždice za ⠿ alebo šípkami v zozname. Šírku dlaždice nastavíš ikonkami v jej hlavičke.": "Pořadí změníte přetažením dlaždice za ⠿ nebo šipkami v seznamu. Šířku nastavíte ikonkami v její hlavičce.",
+"Podľa témy (Orbita: Inter)": "Podle motivu (Orbita: Inter)",
+"Systémové (Segoe UI / San Francisco)": "Systémové (Segoe UI / San Francisco)",
+"Veľkosť zobrazenia": "Velikost zobrazení",
+"Väčšie / menšie: Ctrl + / Ctrl −": "Větší / menší: Ctrl + / Ctrl −",
+"Veľkosť zobrazenia: {0} %": "Velikost zobrazení: {0} %"
 }

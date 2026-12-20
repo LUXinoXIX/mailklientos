@@ -1765,5 +1765,20 @@
 "zmeniť": "change",
 "{0} po termíne": "{0} overdue",
 "ďalšie o {0}": "next at {0}",
-"Šablóny…": "Templates…"
+"Šablóny…": "Templates…",
+"Farba témy Orbita": "Orbita theme colour",
+"Vzhľad (téma)": "Appearance (theme)",
+"Šírka dlaždice": "Tile width",
+"Cez celú šírku": "Full width",
+"Šírka: {0} z {1} stĺpcov": "Width: {0} of {1} columns",
+"Rozloženie": "Layout",
+"Stĺpce dlaždíc": "Tile columns",
+"Podľa okna": "Fit window",
+"Veľké čísla hore (neprečítané, stretnutia, úlohy, vlajky)": "Big numbers on top (unread, meetings, tasks, flags)",
+"Poradie zmeníš potiahnutím dlaždice za ⠿ alebo šípkami v zozname. Šírku dlaždice nastavíš ikonkami v jej hlavičke.": "Change the order by dragging a tile by ⠿ or with the arrows in the list. Set a tile’s width with the icons in its header.",
+"Podľa témy (Orbita: Inter)": "By theme (Orbita: Inter)",
+"Systémové (Segoe UI / San Francisco)": "System (Segoe UI / San Francisco)",
+"Veľkosť zobrazenia": "Zoom",
+"Väčšie / menšie: Ctrl + / Ctrl −": "Larger / smaller: Ctrl + / Ctrl −",
+"Veľkosť zobrazenia: {0} %": "Zoom: {0} %"
 }

@@ -1765,5 +1765,20 @@
 "zmeniť": "змінити",
 "{0} po termíne": "{0} прострочено",
 "ďalšie o {0}": "наступна о {0}",
-"Šablóny…": "Шаблони…"
+"Šablóny…": "Шаблони…",
+"Farba témy Orbita": "Колір теми Orbita",
+"Vzhľad (téma)": "Вигляд (тема)",
+"Šírka dlaždice": "Ширина плитки",
+"Cez celú šírku": "На всю ширину",
+"Šírka: {0} z {1} stĺpcov": "Ширина: {0} з {1} стовпців",
+"Rozloženie": "Розкладка",
+"Stĺpce dlaždíc": "Стовпці плиток",
+"Podľa okna": "За вікном",
+"Veľké čísla hore (neprečítané, stretnutia, úlohy, vlajky)": "Великі числа вгорі (непрочитані, зустрічі, завдання, позначки)",
+"Poradie zmeníš potiahnutím dlaždice za ⠿ alebo šípkami v zozname. Šírku dlaždice nastavíš ikonkami v jej hlavičke.": "Порядок змінюйте перетягуванням плитки за ⠿ або стрілками у списку. Ширину задайте значками в її заголовку.",
+"Podľa témy (Orbita: Inter)": "За темою (Orbita: Inter)",
+"Systémové (Segoe UI / San Francisco)": "Системний (Segoe UI / San Francisco)",
+"Veľkosť zobrazenia": "Масштаб",
+"Väčšie / menšie: Ctrl + / Ctrl −": "Більше / менше: Ctrl + / Ctrl −",
+"Veľkosť zobrazenia: {0} %": "Масштаб: {0} %"
 }
