@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
+import { contextBridge, ipcRenderer, webFrame, webUtils, type IpcRendererEvent } from 'electron';
 import type { AppEvent, MailApi, WebEvent } from './core/api';
 
 const inv = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args);
@@ -6,6 +6,7 @@ const inv = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel,
 const api: MailApi = {
   uiLang: (process.argv.find((a) => a.startsWith('--ui-lang=')) ?? '').slice('--ui-lang='.length),
   setLanguage: (l) => inv('app:setLanguage', l),
+  setZoom: (f) => webFrame.setZoomFactor(Math.min(1.75, Math.max(0.8, f))),
   takeJump: () => inv('app:takeJump'),
   platform: process.platform,
   listAccounts: () => inv('accounts:list'),

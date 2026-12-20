@@ -56,9 +56,18 @@ export function brandRamp(accent: string): BrandVariants {
 
 const cache = new Map<string, Theme>();
 /** Fluent téma z definície: pozadia, text, okraje a zaoblenie podľa témy. */
-export function getTheme(key: ThemeKey | ThemeDef, custom: ThemeDef[] = []): Theme {
+/** písmo rozhrania podľa voľby (auto = Orbita Inter, ostatné témy pôvodné Fluent) */
+export const SYSTEM_FONT = "'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif";
+export const INTER_FONT = "'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif";
+export function uiFontOf(t: ThemeDef, font?: 'auto' | 'inter' | 'system'): 'inter' | 'system' | null {
+  if (font === 'inter' || font === 'system') return font;
+  return t.skin === 'orbita' ? 'inter' : null;
+}
+
+export function getTheme(key: ThemeKey | ThemeDef, custom: ThemeDef[] = [], font?: 'auto' | 'inter' | 'system'): Theme {
   const t = typeof key === 'string' ? themeById(key, custom) : key;
-  const ck = JSON.stringify(t);
+  const f = uiFontOf(t, font);
+  const ck = JSON.stringify(t) + (f ?? '');
   const hit = cache.get(ck);
   if (hit) return hit;
   const base = t.dark ? createDarkTheme(brandRamp(t.accent)) : createLightTheme(brandRamp(t.accent));
@@ -86,7 +95,7 @@ export function getTheme(key: ThemeKey | ThemeDef, custom: ThemeDef[] = []): The
     borderRadiusLarge: `${t.radius + 2}px`,
     borderRadiusXLarge: `${t.radius + 4}px`,
     // téma Orbita: pribalené písma značky (Inter na text)
-    ...(t.skin === 'orbita' ? { fontFamilyBase: "'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" } : {}),
+    ...(f === 'inter' ? { fontFamilyBase: INTER_FONT } : f === 'system' ? { fontFamilyBase: SYSTEM_FONT } : {}),
   };
   cache.set(ck, theme);
   return theme;

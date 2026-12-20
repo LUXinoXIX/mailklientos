@@ -124,6 +124,10 @@ export interface AppSettings {
   listSort?: { by: 'date' | 'from' | 'subject' | 'flag' | 'unread' | 'category'; dir: 'desc' | 'asc' };
   /** téma Orbita: zobraziť aj ribbon (predvolene skrytý, namiesto neho hľadanie a tlačidlá s ikonami) */
   orbitaRibbon?: boolean;
+  /** písmo rozhrania: auto (Orbita = Inter, ostatné témy systémové), inter, system */
+  uiFont?: 'auto' | 'inter' | 'system';
+  /** veľkosť zobrazenia celého okna (ako v prehliadači), 0,8–1,75 */
+  uiZoom?: number;
   /** šírky stĺpcov v px (priečinky, zoznam správ, pravý panel) */
   paneWidths?: { folders?: number; list?: number; right?: number };
 }

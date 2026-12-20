@@ -60,6 +60,10 @@ export function AccountRail(props: {
   theme?: string;
   onTheme?: (id: string) => void;
   onEditThemes?: () => void;
+  font?: 'auto' | 'inter' | 'system';
+  onFont?: (f: 'auto' | 'inter' | 'system') => void;
+  zoom?: number;
+  onZoom?: (z: number) => void;
 }) {
   const [drag, setDrag] = useState<string | null>(null);
   const totalUnread = Object.values(props.unread).reduce((a, b) => a + b, 0);
@@ -131,6 +135,44 @@ export function AccountRail(props: {
                       </MenuItem>
                     ))}
                     {props.onEditThemes && <MenuItem onClick={props.onEditThemes}>{tr('Vlastné témy…')}</MenuItem>}
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+            )}
+            {props.onFont && (
+              <Menu>
+                <MenuTrigger disableButtonEnhancement>
+                  <MenuItem>{tr('Písmo')}</MenuItem>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {([
+                      ['auto', tr('Podľa témy (Orbita: Inter)')],
+                      ['inter', 'Inter'],
+                      ['system', tr('Systémové (Segoe UI / San Francisco)')],
+                    ] as const).map(([id, label]) => (
+                      <MenuItem key={id} icon={(props.font ?? 'auto') === id ? <span aria-hidden="true">✓</span> : <span />} onClick={() => props.onFont!(id)}>
+                        {label}
+                      </MenuItem>
+                    ))}
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+            )}
+            {props.onZoom && (
+              <Menu>
+                <MenuTrigger disableButtonEnhancement>
+                  <MenuItem secondaryContent={`${Math.round((props.zoom ?? 1) * 100)} %`}>{tr('Veľkosť zobrazenia')}</MenuItem>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {[0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.5, 1.75].map((z) => (
+                      <MenuItem key={z} icon={Math.abs((props.zoom ?? 1) - z) < 0.01 ? <span aria-hidden="true">✓</span> : <span />} secondaryContent={z === 1 ? 'Ctrl+0' : undefined} onClick={() => props.onZoom!(z)}>
+                        {Math.round(z * 100)} %
+                      </MenuItem>
+                    ))}
+                    <MenuDivider />
+                    <MenuItem disabled>{tr('Väčšie / menšie: Ctrl + / Ctrl −')}</MenuItem>
                   </MenuList>
                 </MenuPopover>
               </Menu>
