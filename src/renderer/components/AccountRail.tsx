@@ -60,6 +60,8 @@ export function AccountRail(props: {
   theme?: string;
   onTheme?: (id: string) => void;
   onEditThemes?: () => void;
+  accountAccent?: boolean;
+  onAccountAccent?: (v: boolean) => void;
   font?: 'auto' | 'inter' | 'system';
   onFont?: (f: 'auto' | 'inter' | 'system') => void;
   zoom?: number;
@@ -134,6 +136,14 @@ export function AccountRail(props: {
                         {t.name}
                       </MenuItem>
                     ))}
+                    {props.onAccountAccent && (
+                      <>
+                        <MenuDivider />
+                        <MenuItem icon={props.accountAccent !== false ? <span aria-hidden="true">✓</span> : <span />} onClick={() => props.onAccountAccent!(props.accountAccent === false)}>
+                          {tr('Farby podľa konta')}
+                        </MenuItem>
+                      </>
+                    )}
                     {props.onEditThemes && <MenuItem onClick={props.onEditThemes}>{tr('Vlastné témy…')}</MenuItem>}
                   </MenuList>
                 </MenuPopover>
