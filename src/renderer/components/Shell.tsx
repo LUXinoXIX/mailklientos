@@ -4,13 +4,13 @@ import {
   Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Input, Menu, MenuDivider, MenuGroupHeader, MenuItem, MenuItemCheckbox, MenuItemRadio, MenuList, MenuPopover, MenuTrigger, SearchBox, Select, Tab, TabList, Toolbar, ToolbarButton,
   ToolbarDivider, Tooltip,
 } from '@fluentui/react-components';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { FolderInfo } from '../../core/api';
 import {
   ArchiveIcon, AttachIcon, CalendarIcon, SignatureIcon, CloudIcon, ComposeIcon, ContactsIcon, DeleteIcon, ExcelIcon, FlagIcon, ForwardIcon, MailIcon,
   MarkReadIcon, MarkUnreadIcon, MoveIcon, PanelIcon, PowerPointIcon, ReplyAllIcon, ReplyIcon, SettingsIcon, SyncIcon,
   SendReceiveIcon, HomeIcon, AllInboxIcon, GlobeIcon, EditSmallIcon, TasksIcon, TeamsIcon, WordIcon, TagIcon, LoopIcon, TemplateIcon, FileIcon, LockIcon, ServerIcon, CopilotIcon, PlannerIcon, OneNoteIcon, SharePointIcon, FormsIcon, PinIcon, SnoozeIcon, QuickStepIcon, RulesIcon, ConversationIcon, SearchSmallIcon,
-  CalendarSmallIcon, TasksSmallIcon,
+  CalendarSmallIcon, TasksSmallIcon, MoreIcon,
 } from '../icons';
 import { BUILTIN_THEMES, onColor, type ThemeDef, type ThemeKey } from '../theme';
 import { SEARCH_FIELDS, type Category, type QuickStep, type SearchField, type Signature, type Template } from '../../core/settings';
@@ -60,7 +60,27 @@ export function TopBar(props: {
             onChange={(_, d) => props.onSearch!(d.value)}
             appearance="filled-lighter"
           />
-          {so && (
+          {so && <SearchOptions so={so} />}
+        </div>
+      ) : (
+        <div />
+      )}
+      <div className="topbar-tools">
+        <Tooltip content={props.rightOpen ? tr('Skryť pravý panel') : tr('Pravý panel: weby a programy')} relationship="label">
+          <button className={`topbar-btn ${props.rightOpen ? 'on' : ''}`} onClick={props.onToggleRight} aria-pressed={props.rightOpen}>
+            <PanelIcon /> <span>{tr('Pravý panel')}</span>
+          </button>
+        </Tooltip>
+      </div>
+    </header>
+  );
+}
+
+type SearchOpts = NonNullable<Parameters<typeof TopBar>[0]['searchOptions']>;
+
+/** Šípka vedľa poľa hľadania: nedávne hľadania, kde hľadať, server, priečinok hľadania. */
+function SearchOptions({ so }: { so: SearchOpts }) {
+  return (
             <Menu
               positioning="below-end"
               checkedValues={{ field: [so.field], server: so.serverAuto ? ['on'] : [] }}
@@ -99,18 +119,93 @@ export function TopBar(props: {
                 </MenuList>
               </MenuPopover>
             </Menu>
-          )}
+  );
+}
+
+/**
+ * Téma Orbita: namiesto farebného pruhu a ribbonu jeden riadok – veľké pole hľadania (Ctrl+K),
+ * tlačidlá s ikonami a ponuka ⋯ (vrátane zapnutia ribbonu).
+ */
+export function OrbitaBar(props: {
+  search?: string;
+  onSearch?: (v: string) => void;
+  searchOptions?: SearchOpts;
+  /** vľavo namiesto hľadania (vložený Outlook / webmail) */
+  title?: ReactNode;
+  onSendReceive?: () => void;
+  onRefresh?: () => void;
+  rightOpen: boolean;
+  onToggleRight: () => void;
+  ribbon: boolean;
+  onToggleRibbon: () => void;
+  /** doplnky vpravo (napr. pás s automatickou odpoveďou) */
+  extra?: ReactNode;
+  menu?: ReactNode;
+  /** počas písania bez ribbonu: zobraziť / skryť možnosti správy */
+  composeOptions?: { on: boolean; toggle: () => void };
+}) {
+  const so = props.searchOptions;
+  useEffect(() => {
+    if (!props.onSearch) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.querySelector<HTMLInputElement>('.ob-search input')?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [props.onSearch]);
+  return (
+    <header className="ob-bar">
+      {props.onSearch ? (
+        <div className="ob-searchwrap">
+          <SearchBox
+            className="ob-search"
+            placeholder={so && so.field !== 'all' ? tr('Hľadať: {0}', SEARCH_FIELDS.find((x) => x.id === so.field)?.label.toLowerCase()) : tr('Hľadať v pošte, kontaktoch a kalendári')}
+            value={props.search ?? ''}
+            onChange={(_, d) => props.onSearch!(d.value)}
+            contentAfter={<kbd className="ob-kbd">{kb('Ctrl K')}</kbd>}
+          />
+          {so && <SearchOptions so={so} />}
         </div>
       ) : (
-        <div />
+        <div className="ob-title">{props.title}</div>
       )}
-      <div className="topbar-tools">
-        <Tooltip content={props.rightOpen ? tr('Skryť pravý panel') : tr('Pravý panel: weby a programy')} relationship="label">
-          <button className={`topbar-btn ${props.rightOpen ? 'on' : ''}`} onClick={props.onToggleRight} aria-pressed={props.rightOpen}>
-            <PanelIcon /> <span>{tr('Pravý panel')}</span>
-          </button>
+      {props.onSendReceive && (
+        <Button icon={<SendReceiveIcon />} onClick={props.onSendReceive} className="ob-btn">
+          {tr('Odoslať a prijať')}
+        </Button>
+      )}
+      {props.composeOptions && (
+        <Button appearance={props.composeOptions.on ? 'secondary' : 'subtle'} icon={<SettingsIcon />} onClick={props.composeOptions.toggle} aria-pressed={props.composeOptions.on} className="ob-btn-flat">
+          {tr('Možnosti správy')}
+        </Button>
+      )}
+      <div className="ob-spacer" />
+      {props.extra}
+      {props.onRefresh && (
+        <Tooltip content={tr('Obnoviť')} relationship="label">
+          <Button appearance="subtle" icon={<SyncIcon />} onClick={props.onRefresh} aria-label={tr('Obnoviť')} />
         </Tooltip>
-      </div>
+      )}
+      <Tooltip content={props.rightOpen ? tr('Skryť pravý panel') : tr('Pravý panel: weby a programy')} relationship="label">
+        <Button appearance={props.rightOpen ? 'secondary' : 'subtle'} className={props.rightOpen ? 'ob-on' : ''} icon={<PanelIcon />} onClick={props.onToggleRight} aria-pressed={props.rightOpen} aria-label={tr('Pravý panel')} />
+      </Tooltip>
+      <Menu positioning="below-end">
+        <MenuTrigger disableButtonEnhancement>
+          <Tooltip content={tr('Ďalšie')} relationship="label">
+            <Button appearance="subtle" icon={<MoreIcon />} aria-label={tr('Ďalšie')} />
+          </Tooltip>
+        </MenuTrigger>
+        <MenuPopover>
+          <MenuList>
+            {props.menu}
+            {props.menu && <MenuDivider />}
+            <MenuItem onClick={props.onToggleRibbon} secondaryContent={props.ribbon ? '✓' : undefined}>{tr('Zobraziť pás s nástrojmi (ribbon)')}</MenuItem>
+          </MenuList>
+        </MenuPopover>
+      </Menu>
     </header>
   );
 }
@@ -626,9 +721,9 @@ export const M365_PERSONAL_MODULES: ModuleDef<M365Module>[] = [
   { key: 'forms', label: 'Forms', icon: <FormsIcon /> },
 ];
 
-export function ModuleRail<K extends string>(props: { modules: ModuleDef<K>[]; active: K | null; color: string; onSelect: (k: K) => void; /** otvoriť v novej karte (vložený Outlook) */ onSelectNew?: (k: K) => void; footer?: React.ReactNode }) {
+export function ModuleRail<K extends string>(props: { modules: ModuleDef<K>[]; active: K | null; color: string; onSelect: (k: K) => void; /** otvoriť v novej karte (vložený Outlook) */ onSelectNew?: (k: K) => void; footer?: React.ReactNode; /** téma Orbita: vodorovný prepínač dole pod priečinkami */ dock?: boolean }) {
   return (
-    <nav className="rail" aria-label={tr('Moduly konta')}>
+    <nav className={`rail ${props.dock ? 'rail-dock' : ''}`} aria-label={tr('Moduly konta')}>
       {props.modules.map((m) => {
         const on = props.active === m.key;
         return (
@@ -639,7 +734,7 @@ export function ModuleRail<K extends string>(props: { modules: ModuleDef<K>[]; a
               const btn = (
                 <button
                   className={`rail-btn ${on ? 'active' : ''}`}
-                  style={on ? { color: props.color, boxShadow: `inset 3px 0 0 ${props.color}` } : undefined}
+                  style={on && !props.dock ? { color: props.color, boxShadow: `inset 3px 0 0 ${props.color}` } : undefined}
                   onClick={(e) => (props.onSelectNew && (e.ctrlKey || e.metaKey) ? props.onSelectNew(m.key) : props.onSelect(m.key))}
                   // prostredné tlačidlo myši = nová karta (ako v prehliadači)
                   onAuxClick={(e) => e.button === 1 && props.onSelectNew?.(m.key)}
@@ -650,7 +745,7 @@ export function ModuleRail<K extends string>(props: { modules: ModuleDef<K>[]; a
                   <span className="rail-label">{m.label}</span>
                 </button>
               );
-              if (!props.onSelectNew) return <Tooltip content={m.label} relationship="label" positioning="after">{btn}</Tooltip>;
+              if (!props.onSelectNew) return <Tooltip content={m.label} relationship="label" positioning={props.dock ? 'above' : 'after'}>{btn}</Tooltip>;
               return (
                 <Menu openOnContext positioning="after-top">
                   <MenuTrigger disableButtonEnhancement>{btn}</MenuTrigger>

@@ -658,7 +658,8 @@ body.resizing webview, body.resizing iframe { pointer-events: none; }
 
 /* logo obálky nad pásom kont */
 .acc-logo { width: 40px; height: 32px; display: grid; place-items: center; color: var(--colorBrandForeground1); flex: none; }
-.acc-logo svg { width: 26px; height: 26px; }
+.acc-logo svg, .acc-logo img { width: 32px; height: 32px; }
+.acc-logo { height: 40px; }
 .acc-list-logo { width: 18px; height: 18px; color: var(--colorBrandForeground1); flex: none; }
 /* Odoslať a prijať – výraznejšie ako ostatné tlačidlá */
 .sr-btn { background: var(--colorBrandBackground2) !important; color: var(--colorBrandForeground2) !important; border: 1px solid var(--colorBrandStroke2) !important; font-weight: 600 !important; margin-inline-start: 4px; }
@@ -1055,3 +1056,218 @@ body.app-locked webview, body.app-locked .m365-webs { visibility: hidden !import
 .att-all { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 2px; }
 .row-input { display: flex; gap: 6px; align-items: center; }
 [dir='rtl'] .rtl-flip { transform: scaleX(-1); }
+
+/* ===================== Téma Orbita (skin-orbita) =====================
+   Panely ako zaoblené karty na jemnom pozadí, bez farebného pruhu, písma Inter / Plus Jakarta Sans.
+   Existujúce témy sa nemenia – všetko je pod .skin-orbita. */
+.skin-orbita { --ob-r: 14px; --ob-shadow: 0 1px 2px rgba(20, 34, 60, .06), 0 4px 14px rgba(20, 34, 60, .05); background: var(--appBg); font-family: var(--fontFamilyBase); }
+.skin-orbita.dark { --ob-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 6px 18px rgba(0, 0, 0, .25); }
+.skin-orbita .workspace { background: var(--appBg); }
+.skin-orbita h1, .skin-orbita h2, .skin-orbita .list-title, .skin-orbita .read-subject, .skin-orbita .ob-acc-name { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); letter-spacing: -.01em; }
+
+/* pás kont: bez štítkov, väčšie zaoblené dlaždice, nové logo */
+.skin-orbita .acc-rail { background: var(--accRailBg); border-inline-end: 0; width: 68px; gap: 8px; padding-top: 12px; }
+.skin-orbita .acc-logo { height: 44px; margin-bottom: 6px; }
+.skin-orbita .acc-logo img { width: 40px; height: 40px; }
+.skin-orbita .acc-btn { width: 68px; }
+.skin-orbita .acc-label { display: none; }
+.skin-orbita .acc-sq { width: 44px; height: 44px; border-radius: 12px; border: 0; box-shadow: var(--ob-shadow); font-size: 13px; font-weight: 700; }
+.skin-orbita .acc-add { width: 44px; height: 44px; border-radius: 12px; border: 1.5px dashed var(--colorNeutralStroke1); background: transparent; box-shadow: none; }
+.skin-orbita .acc-new { border-color: var(--accRailBg); background: #E5484D; }
+.skin-orbita.dark .acc-sq { background: var(--colorNeutralBackground2); }
+
+/* horný riadok: hľadanie + tlačidlá */
+.ob-bar { flex: none; display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 16px 0 12px; background: transparent; }
+.ob-searchwrap { display: flex; align-items: center; gap: 2px; width: min(520px, 46%); }
+.ob-search { flex: 1; max-width: none; height: 40px; border-radius: 12px !important; background: var(--colorNeutralBackground1) !important; border: 1px solid var(--colorNeutralStroke2) !important; box-shadow: var(--ob-shadow); }
+.ob-search input { font-size: 14px; }
+.ob-searchwrap .topbar-search-opt { background: transparent; color: var(--colorNeutralForeground3); height: 40px; border-radius: 10px; }
+.ob-searchwrap .topbar-search-opt:hover { background: var(--colorNeutralBackground1Hover); }
+.ob-kbd { font: 11px var(--fontFamilyBase); color: var(--colorNeutralForeground3); border: 1px solid var(--colorNeutralStroke2); border-radius: 6px; padding: 1px 6px; background: var(--colorNeutralBackground2); white-space: nowrap; }
+.ob-btn { height: 40px; border-radius: 12px !important; box-shadow: var(--ob-shadow); }
+.ob-bar .fui-Button { border-radius: 10px; }
+.ob-spacer { flex: 1; }
+.ob-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.ob-title b { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 16px; }
+.ob-kind { display: inline-block; margin-inline-start: 8px; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--colorBrandForeground1); background: var(--colorBrandBackground2); vertical-align: 2px; }
+.ob-on { background: var(--colorNeutralBackground1) !important; }
+
+/* ribbon, ak je zapnutý: ako karta */
+.skin-orbita .ribbon { margin: 0 16px 8px 12px; border: 0; border-radius: var(--ob-r); box-shadow: var(--ob-shadow); }
+.skin-orbita .ribbon-tabs { border-bottom-color: var(--colorNeutralStroke3); }
+
+/* telo: moduly ako vodorovný prepínač dole pod priečinkami */
+.skin-orbita .body { position: relative; background: transparent; }
+.skin-orbita .rail.rail-dock { position: absolute; z-index: 5; inset-inline-start: 12px; bottom: 12px; width: calc(var(--foldersW, 260px) - 24px); flex-direction: row; justify-content: space-around; align-items: center; padding: 4px; gap: 2px; border: 0; border-radius: 12px; background: var(--colorNeutralBackground3); overflow: visible; }
+.skin-orbita .rail.rail-dock > div { flex: 1; display: flex; }
+.skin-orbita .rail-dock .rail-btn { flex: 1; width: auto; min-height: 36px; margin: 0; border-radius: 9px; }
+.skin-orbita .rail-dock .rail-label { display: none; }
+.skin-orbita .rail-dock .rail-btn.active { background: var(--colorNeutralBackground1); color: var(--colorBrandForeground1); box-shadow: var(--ob-shadow); }
+.skin-orbita .rail-dock .rail-sep, .skin-orbita .rail-dock .rail-section { display: none; }
+/* zvislý pás aplikácií (vložený Outlook) */
+.skin-orbita .rail:not(.rail-dock) { background: transparent; border: 0; }
+.skin-orbita .rail:not(.rail-dock) .rail-btn.active { background: var(--colorBrandBackground2); box-shadow: none !important; border-radius: 12px; }
+
+/* pošta: priečinky bez karty, zoznam a čítanie ako karty */
+.skin-orbita .content { background: transparent; }
+.skin-orbita .mail { background: transparent; }
+.skin-orbita .accounts { background: transparent; border: 0; padding: 0 12px 76px; display: flex; flex-direction: column; }
+.skin-orbita .pane-head { border: 0; padding: 4px 4px 12px; margin: 0; }
+.ob-acc-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; }
+.ob-acc-mail { font-size: 13px; color: var(--colorNeutralForeground2); }
+.skin-orbita .pane-head-text { flex: 1; }
+.ob-acc-set { flex: none; }
+.ob-compose-wrap { padding: 0 0 12px; }
+.ob-compose { width: 100%; height: 44px; border-radius: 12px !important; font-weight: 600; box-shadow: 0 2px 8px rgba(46, 122, 100, .25); }
+.skin-orbita .folder { border-radius: 10px; padding: 8px 10px; margin: 1px 0; }
+.skin-orbita .folder.active { background: var(--colorBrandBackground2); color: var(--colorBrandForeground1); }
+.skin-orbita .folder.active .count, .skin-orbita .folder .count { border-radius: 10px; padding: 1px 8px; }
+.skin-orbita .folder.active .count { background: var(--colorBrandBackground); color: #fff; }
+.skin-orbita .folder-section { margin: 16px 10px 6px; letter-spacing: .08em; }
+.skin-orbita .quota { margin-top: auto; padding: 10px 12px; border-radius: 12px; background: var(--colorNeutralBackground1); box-shadow: var(--ob-shadow); color: var(--colorNeutralForeground2); }
+.skin-orbita .quota-bar { height: 6px; border-radius: 3px; }
+
+.skin-orbita .list { background: var(--colorNeutralBackground1); border: 0; border-radius: var(--ob-r); box-shadow: var(--ob-shadow); margin: 0 6px 12px 0; overflow: hidden; }
+.skin-orbita .list-head { border-bottom: 0; padding: 14px 16px 6px; }
+.skin-orbita .list-title { font-size: 19px; font-weight: 700; }
+.skin-orbita .reading { border-radius: var(--ob-r); box-shadow: var(--ob-shadow); margin: 0 16px 12px 6px; padding: 18px 24px; }
+.skin-orbita .read-subject { font-size: 24px; font-weight: 700; }
+.skin-orbita .read-head { border-bottom: 0; }
+.skin-orbita .attachment { border-radius: 10px; }
+.skin-orbita .statusbar { background: transparent; border-top: 0; color: var(--colorNeutralForeground3); }
+.skin-orbita .banner { margin: 0 16px 8px 12px; border-radius: 12px; }
+
+/* pravý panel */
+.skin-orbita .right { background: transparent; border: 0; }
+
+/* Orbita – zoznam správ: zaoblené riadky, výrazný výber, pásik neprečítanej, sekcie Dnes/Včera/Staršie */
+.skin-orbita .list-tabsrow { flex-wrap: wrap; }
+.skin-orbita .list-tabsrow .fui-TabList { background: var(--colorNeutralBackground3); border-radius: 10px; padding: 3px; }
+.skin-orbita .list-tabsrow .fui-Tab { border-radius: 8px; padding: 4px 12px; }
+.skin-orbita .list-tabsrow .fui-Tab[aria-selected="true"] { background: var(--colorNeutralBackground1); box-shadow: var(--ob-shadow); }
+.skin-orbita .list-tabsrow .fui-Tab[aria-selected="true"]::after { display: none; }
+.skin-orbita .list-body { padding: 0 8px 8px; }
+.skin-orbita .list-section { background: transparent; border: 0; padding: 12px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.skin-orbita .msg { border: 0; border-radius: 12px; margin: 2px 0; padding: 10px 12px; position: relative; }
+.skin-orbita .msg.unread { box-shadow: none; background: transparent; }
+.skin-orbita .msg.unread:hover { background: var(--colorNeutralBackground1Hover); }
+.skin-orbita .msg.unread::before { content: ''; position: absolute; inset-inline-start: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 4px; background: var(--colorBrandBackground); }
+.skin-orbita .msg.selected { background: color-mix(in srgb, var(--colorBrandBackground) 9%, var(--colorNeutralBackground1)) !important; box-shadow: inset 0 0 0 1.5px var(--colorBrandBackground) !important; }
+.skin-orbita .msg.multi-sel { box-shadow: inset 0 0 0 2px var(--colorBrandBackground) !important; }
+.skin-orbita .msg.important { background: color-mix(in srgb, #F5C542 18%, var(--colorNeutralBackground1)); }
+.skin-orbita .msg.important.unread { box-shadow: none; }
+.skin-orbita .msg-date { font-weight: 500; }
+.skin-orbita .msg.unread .msg-date { color: var(--colorBrandForeground1); font-weight: 700; }
+.skin-orbita .thread { border: 0; }
+
+/* Orbita – čítací panel */
+.skin-orbita .read-actions { justify-content: flex-start; gap: 2px; padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--colorNeutralStroke3); }
+.skin-orbita .read-actions .fui-Button { border-radius: 10px; }
+.skin-orbita .read-actions .fui-Button:first-child { background: var(--colorNeutralBackground3); border-color: transparent; font-weight: 600; }
+.skin-orbita .attachments-box, .skin-orbita .attbar { border-radius: 12px; }
+.skin-orbita .images-bar { border-radius: 10px; }
+
+/* Orbita – Zimbra: dlaždice, schránka, pás automatickej odpovede */
+.ob-ztiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.ob-ztile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--colorNeutralStroke2); background: var(--colorNeutralBackground1); color: var(--colorNeutralForeground1); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--ob-shadow); }
+.ob-ztile:hover { border-color: var(--colorBrandStroke1, var(--colorBrandBackground)); }
+.ob-ztile svg { color: var(--colorNeutralForeground2); margin-bottom: 4px; }
+.ob-ztile b { font-size: 13px; }
+.ob-ztile span { white-space: nowrap; font-size: 12px; color: var(--colorNeutralForeground3); }
+.ob-ztile.warm { background: color-mix(in srgb, #F4C29C 28%, var(--colorNeutralBackground1)); border-color: color-mix(in srgb, #E59A63 45%, transparent); }
+.ob-ztile.warm svg, .ob-ztile.warm b { color: #9A4F12; }
+.dark .ob-ztile.warm svg, .dark .ob-ztile.warm b { color: #F4C29C; }
+.ob-quota-row { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--colorNeutralForeground1); }
+.ob-quota-row span:last-child { color: var(--colorNeutralForeground2); }
+.skin-orbita .ob-quota { margin-bottom: 0; }
+.ob-ooo { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 12px; border-radius: 12px; background: color-mix(in srgb, #F4C29C 30%, var(--colorNeutralBackground1)); color: #8A4510; font-size: 13px; white-space: nowrap; }
+.dark .ob-ooo { color: #F4C29C; background: color-mix(in srgb, #F4C29C 14%, var(--colorNeutralBackground1)); }
+.ob-ooo button { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+.ob-ooo-off { font-weight: 700; text-decoration: underline; }
+.ob-ooo button:hover { background: rgba(0, 0, 0, .06); }
+.ob-bar .fui-Button { white-space: nowrap; flex: none; }
+.ob-btn-flat { height: 40px; }
+.skin-orbita .composer { border-radius: var(--ob-r); border: 0; box-shadow: var(--ob-shadow); overflow: hidden; }
+.skin-orbita .draft-tabs { background: transparent; border-top: 0; }
+.acc-logo img { filter: drop-shadow(0 1px 1px rgba(0,0,0,.12)); }
+
+/* Orbita – Webmail a Outlook */
+.skin-orbita .m365 { margin: 10px 12px 10px 0; gap: 10px; background: transparent; }
+.ob-m365-bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--colorNeutralBackground1); border-radius: var(--ob-r); box-shadow: var(--ob-shadow); border: 0 !important; min-height: 52px; }
+.ob-m365-head { display: flex; flex-direction: column; min-width: 0; max-width: 240px; padding: 0 8px 0 4px; border-inline-end: 1px solid var(--colorNeutralStroke2); }
+.ob-m365-head .ob-acc-name { font-family: 'Plus Jakarta Sans', inherit; font-weight: 700; font-size: 15px; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.ob-m365-head .ob-acc-mail { font-size: 12px; color: var(--colorNeutralForeground3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ob-m365-bar .m365-tabs { gap: 4px; flex: 1 1 auto; min-width: 0; }
+.ob-m365-bar .m365-tab { border-radius: 10px; box-shadow: none !important; border: 0; }
+.ob-m365-bar .m365-tab.on { background: color-mix(in srgb, var(--colorBrandBackground) 12%, transparent); color: var(--colorBrandForeground1); font-weight: 600; }
+.ob-m365-bar .m365-tools { gap: 6px; align-items: center; }
+.ob-addr { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--colorNeutralBackground3); font-size: 12.5px; white-space: nowrap; max-width: 380px; overflow: hidden; }
+.ob-addr svg { width: 14px; height: 14px; flex: none; color: var(--colorPaletteGreenForeground1, #2E7A64); }
+.ob-addr.warn svg { color: #B4570B; }
+.ob-addr-host { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.ob-addr-cert { color: var(--colorNeutralForeground3); }
+.ob-addr-cert::before { content: '·'; margin-inline-end: 6px; }
+.ob-addr.own .ob-addr-cert { color: #8A4510; }
+.dark .ob-addr.own .ob-addr-cert { color: #F4C29C; }
+.ob-autologin { font-size: 12px; color: var(--colorNeutralForeground3); white-space: nowrap; }
+.skin-orbita .m365-webs { border-radius: var(--ob-r); overflow: hidden; box-shadow: var(--ob-shadow); }
+
+/* Orbita – Súhrn */
+.ob-summary { background: var(--appBg); color: var(--colorNeutralForeground1); }
+.ob-summary .sum-content { padding: 26px 30px 30px; gap: 18px; max-width: 1280px; margin: 0 auto; }
+.ob-summary .sum-head { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: end; column-gap: 12px; }
+.ob-summary .sum-head .sum-date, .ob-summary .sum-head .grow { display: none; }
+.ob-sum-date { grid-column: 1; font-size: 13px; color: var(--colorNeutralForeground3); }
+.ob-sum-date::first-letter { text-transform: uppercase; }
+.ob-summary .sum-head { border: 0; padding: 0; }
+.ob-summary .sum-hello { grid-column: 1; font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 30px; font-weight: 700; color: var(--colorNeutralForeground1); text-shadow: none; letter-spacing: -.01em; }
+.ob-summary .sum-edit-btn { grid-column: 2; grid-row: 1 / span 2; align-self: center; border: 1px solid var(--colorNeutralStroke1) !important; background: var(--colorNeutralBackground1); border-radius: 10px; }
+.ob-summary .sum-card { background: var(--colorNeutralBackground1); border: 0; border-radius: var(--ob-r); box-shadow: var(--ob-shadow); padding: 16px 18px; }
+.ob-summary .sum-h { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.ob-summary .sum-row { border-top-color: var(--colorNeutralStroke2); }
+.ob-summary .sum-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.ob-summary .sum-today { grid-column: span 2; }
+.ob-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.ob-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 18px; border: 0; border-radius: var(--ob-r); background: var(--colorNeutralBackground1); box-shadow: var(--ob-shadow); color: inherit; font: inherit; text-align: start; min-width: 0; }
+button.ob-stat { cursor: pointer; }
+button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--colorBrandStroke1, var(--colorBrandBackground)); }
+.ob-stat-l { font-size: 13px; color: var(--colorNeutralForeground3); font-weight: 600; }
+.ob-stat-n { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+.ob-stat-s { font-size: 12.5px; color: var(--colorNeutralForeground2); display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+.ob-stat-s > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ob-stat-s i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.ob-stat-s.late { color: #C4314B; font-weight: 600; }
+.dark .ob-stat-s.late { color: #FF99A4; }
+.ob-ev { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; min-width: 0; }
+.ob-ev + .ob-ev { margin-top: 4px; }
+.ob-ev.live { background: color-mix(in srgb, var(--colorBrandBackground) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--colorBrandBackground) 45%, transparent); }
+.ob-ev-time { display: flex; flex-direction: column; width: 48px; flex: none; font-size: 13px; }
+.ob-ev-time span { color: var(--colorNeutralForeground3); font-size: 12px; }
+.ob-ev-bar { width: 4px; align-self: stretch; border-radius: 4px; flex: none; }
+.ob-ev-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: start; }
+.ob-ev-main span { font-size: 12.5px; color: var(--colorNeutralForeground3); max-width: 100%; }
+.ob-ev-main b { max-width: 100%; }
+.ob-sub { margin: 12px 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--colorNeutralForeground3); }
+.ob-summary .sum-pill { background: var(--colorNeutralBackground3); }
+.ob-summary .sum-late { color: #C4314B; }
+.ob-summary .sum-appver { color: var(--colorNeutralForeground3); text-shadow: none; }
+@media (max-width: 1000px) { .ob-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ob-summary .sum-today { grid-column: auto; } }
+.mail-frame.paper { border-radius: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+.skin-orbita .cal-side { padding-bottom: 76px; box-sizing: border-box; }
+
+/* Orbita – Kalendár, Úlohy, Kontakty: bočný stĺpec na pozadí aplikácie, obsah ako karta */
+.skin-orbita .cal, .skin-orbita .contacts { background: transparent; }
+.skin-orbita .cal-side, .skin-orbita .ab-sources { background: transparent; border: 0; padding-bottom: 76px; box-sizing: border-box; width: var(--foldersW, 230px); }
+.skin-orbita .cal-main { background: var(--colorNeutralBackground1); border-radius: var(--ob-r); box-shadow: var(--ob-shadow); margin: 10px 12px 12px 0; overflow: hidden; }
+.skin-orbita .contacts-list { background: var(--colorNeutralBackground1); border-radius: var(--ob-r); box-shadow: var(--ob-shadow); margin: 10px 10px 12px 0; border: 0; }
+.skin-orbita .contacts-head { background: transparent; }
+.skin-orbita .contact-detail, .skin-orbita .contacts > .empty { background: var(--colorNeutralBackground1); border-radius: var(--ob-r); box-shadow: var(--ob-shadow); margin: 10px 12px 12px 0; flex: 1; min-width: 0; }
+.skin-orbita .tasks { background: var(--colorNeutralBackground1); border-radius: var(--ob-r); box-shadow: var(--ob-shadow); margin: 10px 12px 12px var(--foldersW, 260px); overflow: hidden; }
+.ob-quick { display: flex; align-items: flex-end; gap: 8px; margin: 8px 14px 14px; padding: 8px 8px 8px 14px; border-radius: 14px; border: 1px solid var(--colorNeutralStroke2); background: var(--colorNeutralBackground2); flex: none; }
+.ob-quick:focus-within { border-color: var(--colorBrandStroke1, var(--colorBrandBackground)); background: var(--colorNeutralBackground1); }
+.ob-quick textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; font: inherit; color: inherit; padding: 6px 0; min-height: 20px; max-height: 120px; }
+.gal-btn { white-space: nowrap; }
+.gal-pop { width: 340px; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.gal-list { max-height: 300px; overflow: auto; display: flex; flex-direction: column; }
+.gal-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.gal-item:hover, .gal-item:focus-visible { background: var(--colorNeutralBackground1Hover); }

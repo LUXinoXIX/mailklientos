@@ -3,7 +3,8 @@
 import { Menu, MenuDivider, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip } from '@fluentui/react-components';
 import { useState } from 'react';
 import type { AccountPublic } from '../../core/account';
-import { AddIcon, AllInboxIcon, AppMailIcon, HomeIcon, InfoIcon, PinIcon, SettingsIcon } from '../icons';
+import { AddIcon, AllInboxIcon, HomeIcon, InfoIcon, PinIcon, SettingsIcon } from '../icons';
+import appIcon from '../app-glyph.svg';
 import { SUMMARY } from './SummaryPage';
 import { accountColor } from '../theme';
 import { AccountIconContent } from './AccountIcon';
@@ -201,7 +202,7 @@ export function AccountRail(props: {
         <button className="acc-tool sm" onClick={() => (props.pinned ? props.onPin(false) : setFly(false))} aria-label={tr('Zbaliť zoznam kont')} title={tr('Zbaliť')}>
           «
         </button>
-        <AppMailIcon className="acc-list-logo" aria-hidden="true" />
+        <img src={appIcon} className="acc-list-logo" alt="" aria-hidden="true" />
         <span className="acc-list-title">{tr('Kontá')}</span>
         <button
           className={`acc-tool sm pin ${props.pinned ? 'on' : ''}`}
@@ -272,7 +273,7 @@ export function AccountRail(props: {
     <div className="acc-wrap">
     <nav className="acc-rail" aria-label={tr('Kontá')}>
       <div className="acc-logo" title={tr('Orbita')} aria-hidden="true">
-        <AppMailIcon />
+        <img src={appIcon} alt="" />
       </div>
       <Tooltip content={tr('Rozbaliť zoznam kont')} relationship="label" positioning="after">
         <button className="acc-tool sm" aria-label={tr('Rozbaliť zoznam kont')} aria-expanded={open} onClick={() => setFly(!open)}>

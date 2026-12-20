@@ -107,6 +107,8 @@ export function SummaryPage(props: {
   onOpenCalendar: (accountId: string) => void;
   /** úplne vypnúť Súhrn (zapína sa späť v ozubenom kolieske) */
   onDisable: () => void;
+  /** téma Orbita: bez tapety, farby z témy, veľké čísla hore */
+  orbita?: { dark: boolean };
 }) {
   const api = window.mailApi;
   const s = props.settings;
@@ -204,11 +206,12 @@ export function SummaryPage(props: {
     const t = s.tiles ?? DEFAULT_TILES;
     return [...t, ...DEFAULT_TILES.filter((d) => !t.some((x) => x.id === d.id))];
   }, [s.tiles]);
+  const ob = props.orbita;
   const wallId = s.wallpaper ?? 'sonoma';
   const custom = wallId === 'custom' && s.customImage;
-  const dark = s.dark ?? (custom ? !!s.customDark : (WALLS[wallId] ?? WALLS.sonoma!).dark);
+  const dark = ob ? ob.dark : s.dark ?? (custom ? !!s.customDark : (WALLS[wallId] ?? WALLS.sonoma!).dark);
   const opacity = s.opacity ?? 0.7;
-  const cardStyle: React.CSSProperties = {
+  const cardStyle: React.CSSProperties | undefined = ob ? undefined : {
     background: dark ? `rgba(22, 24, 32, ${opacity})` : `rgba(255, 255, 255, ${opacity})`,
     backdropFilter: s.blur === false ? undefined : 'blur(14px) saturate(1.4)',
     WebkitBackdropFilter: s.blur === false ? undefined : 'blur(14px) saturate(1.4)',
@@ -242,6 +245,42 @@ export function SummaryPage(props: {
           </>
         );
       case 'today':
+        if (ob) {
+          const hm = (iso: string) => new Date(iso).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+          const row = (e: CalEvent & { accountId: string }, i: number, day: 'today' | 'tomorrow') => {
+            const m = findMeeting(e);
+            const past = day === 'today' && !e.allDay && Date.parse(e.end) < now.getTime();
+            const live = day === 'today' && !e.allDay && Date.parse(e.start) - 10 * 60_000 <= now.getTime() && !past;
+            const join = () => m && (m.kind === 'jitsi' ? void api?.meetJitsi(m.url) : void api?.openExternal(m.url));
+            return (
+              <div key={`${day}${i}`} className={`ob-ev ${past ? 'sum-past' : ''} ${live ? 'live' : ''}`}>
+                <span className="ob-ev-time">
+                  <b>{e.allDay ? tr('celý deň') : hm(e.start)}</b>
+                  {!e.allDay && <span>{hm(e.end)}</span>}
+                </span>
+                <span className="ob-ev-bar" style={{ background: props.colorOf(e.accountId) }} />
+                <button className="ob-ev-main sum-link" onClick={() => props.onOpenCalendar(e.accountId)} title={`${e.summary} · ${accName(e.accountId)}`}>
+                  <b className="sum-ell">{e.summary}</b>
+                  <span className="sum-ell">{[m ? MEETING_LABEL[m.kind] : e.location, accName(e.accountId)].filter(Boolean).join(' · ')}</span>
+                </button>
+                {m && !past && (live ? (
+                  <Button appearance="primary" size="small" onClick={join}>{tr('Pripojiť sa')}</Button>
+                ) : (
+                  <Button appearance="subtle" size="small" onClick={join} title={m.url}>{tr('Pripojiť sa')}</Button>
+                ))}
+              </div>
+            );
+          };
+          return (
+            <>
+              {events === null && <div className="sum-dim">{tr('Načítavam kalendáre…')}</div>}
+              {events && !todayEv.length && <div className="sum-dim">{tr('Dnes nemáš žiadne stretnutia.')}</div>}
+              {todayEv.map((e, i) => row(e, i, 'today'))}
+              {events && tomorrow.length > 0 && <div className="ob-sub">{tr('Zajtra')}</div>}
+              {tomorrow.slice(0, 4).map((e, i) => row(e, i, 'tomorrow'))}
+            </>
+          );
+        }
         return (
           <>
             {events === null && <div className="sum-dim">{tr('Načítavam kalendáre…')}</div>}
@@ -418,10 +457,11 @@ export function SummaryPage(props: {
   };
 
   return (
-    <section className={`summary ${dark ? 'dark' : ''}`} aria-label={tr('Súhrn')}>
-      {custom ? <div className="sum-wall sum-img" style={{ backgroundImage: `url(${s.customImage})` }} /> : <Wallpaper id={WALLS[wallId] ? wallId : 'sonoma'} />}
+    <section className={`summary ${dark ? 'dark' : ''} ${ob ? 'ob-summary' : ''}`} aria-label={tr('Súhrn')}>
+      {ob ? null : custom ? <div className="sum-wall sum-img" style={{ backgroundImage: `url(${s.customImage})` }} /> : <Wallpaper id={WALLS[wallId] ? wallId : 'sonoma'} />}
       <div className="sum-content">
         <div className="sum-head">
+          {ob && <span className="ob-sum-date">{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</span>}
           <span className="sum-hello">{greeting(now)}</span>
           <span className="sum-date">
             {now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}{' '}
@@ -455,7 +495,7 @@ export function SummaryPage(props: {
                   </div>
                 ))}
               </section>
-              <section>
+              {!ob && <section>
                 <div className="sum-h">{tr('Pozadie')}</div>
                 <div className="sum-walls">
                   {Object.entries(WALLS).map(([id, w]) => (
@@ -488,7 +528,7 @@ export function SummaryPage(props: {
                   }}
                 />
                 {imgErr && <div className="pane-error">{imgErr}</div>}
-              </section>
+              </section>}
               <section>
                 <div className="sum-h">{tr('Kalendár z odkazu (iCal)')}</div>
                 <Checkbox label={tr('Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami')} checked={!!s.feedsWide} onChange={(_, d) => props.onSettings({ ...s, feedsWide: !!d.checked })} />
@@ -598,7 +638,7 @@ export function SummaryPage(props: {
                   </button>
                 ))}
               </section>
-              <section>
+              {!ob && <section>
                 <div className="sum-h">{tr('Čitateľnosť blokov')}</div>
                 <div className="sum-dim small">{tr('Nepriehľadnosť:')}{' '}{Math.round(opacity * 100)} %</div>
                 <Slider min={30} max={100} step={5} value={Math.round(opacity * 100)} onChange={(_, d) => props.onSettings({ ...s, opacity: d.value / 100 })} aria-label={tr('Nepriehľadnosť blokov')} />
@@ -608,13 +648,54 @@ export function SummaryPage(props: {
                   <Radio value="light" label={tr('Svetlé')} />
                   <Radio value="dark" label={tr('Tmavé')} />
                 </RadioGroup>
-              </section>
+              </section>}
             </div>
           </div>
         )}
 
+        {ob && !edit && (() => {
+          const meet = todayEv.filter((e) => !e.allDay);
+          const next = meet.find((e) => Date.parse(e.end) > now.getTime());
+          const late = props.tasks.filter((t) => !t.done && t.due && t.due < today).length;
+          const open = props.tasks.filter((t) => !t.done).length;
+          const byAcc = props.accounts.filter((a) => props.unread[a.id]).sort((a, b) => (props.unread[b.id] ?? 0) - (props.unread[a.id] ?? 0));
+          const topAcc = byAcc[0];
+          return (
+            <div className="ob-stats">
+              <button className="ob-stat" onClick={() => topAcc && props.onOpenAccount(topAcc.id)}>
+                <span className="ob-stat-l">{tr('Neprečítané')}</span>
+                <span className="ob-stat-n">{totalUnread}</span>
+                <span className="ob-stat-s">
+                  {byAcc.slice(0, 3).map((a) => (
+                    <span key={a.id}>
+                      <i style={{ background: props.colorOf(a.id) }} />
+                      {a.name || a.email} {props.unread[a.id]}
+                    </span>
+                  ))}
+                  {!byAcc.length && tr('všetko prečítané')}
+                </span>
+              </button>
+              <button className="ob-stat" onClick={() => props.calendarAccounts[0] && props.onOpenCalendar(next?.accountId ?? props.calendarAccounts[0].id)}>
+                <span className="ob-stat-l">{tr('Stretnutia dnes')}</span>
+                <span className="ob-stat-n">{meet.length}</span>
+                <span className="ob-stat-s">{next ? tr('ďalšie o {0}', new Date(next.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })) : tr('na dnes už nič')}</span>
+              </button>
+              <button className="ob-stat" onClick={props.onOpenTasks}>
+                <span className="ob-stat-l">{tr('Úlohy')}</span>
+                <span className="ob-stat-n">{open}</span>
+                <span className={`ob-stat-s ${late ? 'late' : ''}`}>{late ? tr('{0} po termíne', late) : tr('všetko načas')}</span>
+              </button>
+              <div className="ob-stat">
+                <span className="ob-stat-l">{tr('S vlajkou')}</span>
+                <span className="ob-stat-n">{flagged?.length ?? '–'}</span>
+                <span className="ob-stat-s">{tr('správy na vybavenie')}</span>
+              </div>
+            </div>
+          );
+        })()}
+
         <div className="sum-grid">
-          {tiles.filter((t) => t.on && !(t.id === 'feeds' && wideFeeds)).map((t) => (
+          {tiles.filter((t) => t.on && !(t.id === 'feeds' && wideFeeds) && !(ob && t.id === 'accounts')).map((t) => (
             <div
               key={t.id}
               className={`sum-card sum-${t.id} ${edit ? 'sum-drag' : ''} ${dragOver === t.id ? 'sum-drop' : ''}`}

@@ -2,11 +2,14 @@
 import { app, BrowserWindow } from 'electron';
 
 import { tr } from '../core/i18n';
+import { INTER_WOFF, JAKARTA_WOFF } from './splash-fonts';
 
 // autori a verzia vpravo dole (text schválený používateľom)
 const CREDIT = 'VIA.IMAGIA.COM & Claude AI (Anthropic)';
 
 const html = (version: string) => `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Inter';src:url(data:font/woff;base64,${INTER_WOFF}) format('woff');font-weight:400}
+@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff;base64,${JAKARTA_WOFF}) format('woff');font-weight:700}
 html,body{margin:0;height:100%;background:#FAFBFD;overflow:hidden;-webkit-user-select:none;cursor:default}
 svg{display:block;width:100%;height:100%}
 text{font-family:'Inter','Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,'Ubuntu',Arial,sans-serif}
