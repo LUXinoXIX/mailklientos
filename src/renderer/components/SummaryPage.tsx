@@ -440,6 +440,12 @@ export function SummaryPage(props: {
     }
   };
 
+  // rozloženie: pevný počet stĺpcov (Orbita predvolene 3) a šírka dlaždíc
+  const cols = s.columns ?? (ob ? 3 : 0);
+  const sizeOf = (t: { id: SummaryTile; size?: number }) => t.size ?? (ob && t.id === 'today' ? 2 : 1);
+  const setSize = (id: SummaryTile, size: number) => props.onSettings({ ...s, tiles: tiles.map((x) => (x.id === id ? { ...x, size } : x)) });
+  const maxSize = cols || 2;
+  const statsOn = ob && s.stats !== false;
   const tileName = (id: SummaryTile) => tiles.find((t) => t.id === id)?.title?.trim() || TILE_LABEL[id];
   const renameTile = (id: SummaryTile, title: string, keepEmpty = false) => props.onSettings({ ...s, tiles: tiles.map((x) => (x.id === id ? { ...x, title: title === '' && !keepEmpty ? undefined : title } : x)) });
   /** presun dlaždice ťahaním: from → pred/za dlaždicu to */
@@ -494,8 +500,20 @@ export function SummaryPage(props: {
                 </Button>
               </section>
               <section>
+                <div className="sum-h">{tr('Rozloženie')}</div>
+                <div className="sum-dim small">{tr('Stĺpce dlaždíc')}</div>
+                <RadioGroup layout="horizontal" value={String(s.columns ?? (ob ? 3 : 0))} onChange={(_, d) => props.onSettings({ ...s, columns: Number(d.value) || undefined })}>
+                  {!ob && <Radio value="0" label={tr('Podľa okna')} />}
+                  <Radio value="2" label="2" />
+                  <Radio value="3" label="3" />
+                  <Radio value="4" label="4" />
+                </RadioGroup>
+                {ob && <Checkbox label={tr('Veľké čísla hore (neprečítané, stretnutia, úlohy, vlajky)')} checked={s.stats !== false} onChange={(_, d) => props.onSettings({ ...s, stats: !!d.checked })} />}
+                <div className="sum-dim small">{tr('Poradie zmeníš potiahnutím dlaždice za ⠿ alebo šípkami v zozname. Šírku dlaždice nastavíš ikonkami v jej hlavičke.')}</div>
+              </section>
+              <section>
                 <div className="sum-h">{tr('Dlaždice')}</div>
-                {tiles.map((t, i) => (
+                {tiles.map((t, i) => (ob && t.id === 'accounts') ? null : (
                   <div key={t.id} className="sum-tile-set">
                     <Checkbox checked={t.on} onChange={(_, d) => props.onSettings({ ...s, tiles: tiles.map((x) => (x.id === t.id ? { ...x, on: !!d.checked } : x)) })} aria-label={tr('Zobraziť {0}', tileName(t.id))} />
                     <input className="sum-input grow" value={t.title ?? ''} placeholder={TILE_LABEL[t.id]} onChange={(ev) => renameTile(t.id, ev.target.value)} aria-label={tr('Názov dlaždice {0}', TILE_LABEL[t.id])} title={tr('Vlastný názov – prázdne = pôvodný')} />
@@ -668,7 +686,7 @@ export function SummaryPage(props: {
           </div>
         )}
 
-        {ob && !edit && (() => {
+        {statsOn && !edit && (() => {
           const meet = todayEv.filter((e) => !e.allDay);
           const next = meet.find((e) => Date.parse(e.end) > now.getTime());
           const late = props.tasks.filter((t) => !t.done && t.due && t.due < today).length;
@@ -709,12 +727,12 @@ export function SummaryPage(props: {
           );
         })()}
 
-        <div className="sum-grid">
+        <div className={`sum-grid ${cols ? 'sum-cols' : ''}`} style={cols ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}>
           {tiles.filter((t) => t.on && !(t.id === 'feeds' && wideFeeds) && !(ob && t.id === 'accounts')).map((t) => (
             <div
               key={t.id}
               className={`sum-card sum-${t.id} ${edit ? 'sum-drag' : ''} ${dragOver === t.id ? 'sum-drop' : ''}`}
-              style={cardStyle}
+              style={{ ...cardStyle, gridColumn: sizeOf(t) > 1 ? `span ${Math.min(sizeOf(t), maxSize)}` : undefined }}
               draggable={edit}
               onDragStart={(ev) => {
                 ev.dataTransfer.setData('text/x-sum-tile', t.id);
@@ -740,6 +758,15 @@ export function SummaryPage(props: {
                   <input className="sum-title-edit" value={t.title ?? TILE_LABEL[t.id]} onChange={(ev) => renameTile(t.id, ev.target.value, true)} onBlur={(ev) => !ev.target.value.trim() && renameTile(t.id, '')} draggable={false} onDragStart={(ev) => ev.preventDefault()} aria-label={tr('Názov dlaždice')} />
                 ) : (
                   tileName(t.id)
+                )}
+                {edit && (
+                  <span className="sum-size" role="group" aria-label={tr('Šírka dlaždice')}>
+                    {Array.from({ length: maxSize }, (_, k) => k + 1).map((n) => (
+                      <button key={n} className={sizeOf(t) === n ? 'on' : ''} onClick={() => setSize(t.id, n)} title={n === maxSize ? tr('Cez celú šírku') : tr('Šírka: {0} z {1} stĺpcov', n, maxSize)} aria-pressed={sizeOf(t) === n}>
+                        {Array.from({ length: n }, (_, j) => <i key={j} />)}
+                      </button>
+                    ))}
+                  </span>
                 )}
                 {t.id === 'feeds' && feeds.length > 1 && (
                   <button className="sum-wide-btn" title={tr('Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami')} onClick={() => props.onSettings({ ...s, feedsWide: true })}>⇔</button>

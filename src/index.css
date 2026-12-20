@@ -1226,7 +1226,7 @@ body.app-locked webview, body.app-locked .m365-webs { visibility: hidden !import
 .ob-summary .sum-h { font-family: 'Plus Jakarta Sans', var(--fontFamilyBase); font-size: 15px; font-weight: 700; margin-bottom: 10px; }
 .ob-summary .sum-row { border-top-color: var(--colorNeutralStroke2); }
 .ob-summary .sum-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-.ob-summary .sum-today { grid-column: span 2; }
+
 .ob-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .ob-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 18px; border: 0; border-radius: var(--ob-r); background: var(--colorNeutralBackground1); box-shadow: var(--ob-shadow); color: inherit; font: inherit; text-align: start; min-width: 0; }
 button.ob-stat { cursor: pointer; }
@@ -1251,7 +1251,7 @@ button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--col
 .ob-summary .sum-pill { background: var(--colorNeutralBackground3); }
 .ob-summary .sum-late { color: #C4314B; }
 .ob-summary .sum-appver { color: var(--colorNeutralForeground3); text-shadow: none; }
-@media (max-width: 1000px) { .ob-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ob-summary .sum-today { grid-column: auto; } }
+@media (max-width: 1000px) { .ob-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mail-frame.paper { border-radius: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
 .skin-orbita .cal-side { padding-bottom: 76px; box-sizing: border-box; }
 
@@ -1277,3 +1277,12 @@ button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--col
 .ob-summary.ob-wall-dark .sum-hello, .ob-summary.ob-wall-dark .ob-sum-date, .ob-summary.ob-wall-dark .sum-appver { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
 .ob-summary.ob-wall-light .sum-hello, .ob-summary.ob-wall-light .ob-sum-date { color: #fff; text-shadow: 0 1px 5px rgba(0, 0, 0, .5); }
 .ob-summary.ob-has-wall .sum-edit-btn { background: color-mix(in srgb, var(--colorNeutralBackground1) 85%, transparent); }
+/* Súhrn – rozloženie: pevné stĺpce, šírka dlaždíc, vyplnenie medzier */
+.sum-grid.sum-cols { grid-auto-flow: row dense; }
+@media (max-width: 900px) { .sum-grid.sum-cols { grid-template-columns: minmax(0, 1fr) !important; } .sum-grid.sum-cols > .sum-card { grid-column: auto !important; } }
+.sum-size { display: inline-flex; gap: 3px; margin-inline-start: auto; }
+.sum-size button { display: inline-flex; gap: 2px; align-items: center; height: 22px; padding: 0 5px; border-radius: 6px; border: 1px solid rgba(127, 127, 127, .35); background: transparent; cursor: pointer; }
+.sum-size button i { width: 6px; height: 10px; border-radius: 2px; background: currentColor; opacity: .55; }
+.sum-size button.on { border-color: var(--colorBrandStroke1, var(--colorBrandBackground)); color: var(--colorBrandForeground1); }
+.sum-size button.on i { opacity: 1; }
+.sum-card .sum-h { display: flex; align-items: center; gap: 6px; }

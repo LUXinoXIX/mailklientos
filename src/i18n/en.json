@@ -1767,5 +1767,13 @@
 "ďalšie o {0}": "next at {0}",
 "Šablóny…": "Templates…",
 "Farba témy Orbita": "Orbita theme colour",
-"Vzhľad (téma)": "Appearance (theme)"
+"Vzhľad (téma)": "Appearance (theme)",
+"Šírka dlaždice": "Tile width",
+"Cez celú šírku": "Full width",
+"Šírka: {0} z {1} stĺpcov": "Width: {0} of {1} columns",
+"Rozloženie": "Layout",
+"Stĺpce dlaždíc": "Tile columns",
+"Podľa okna": "Fit window",
+"Veľké čísla hore (neprečítané, stretnutia, úlohy, vlajky)": "Big numbers on top (unread, meetings, tasks, flags)",
+"Poradie zmeníš potiahnutím dlaždice za ⠿ alebo šípkami v zozname. Šírku dlaždice nastavíš ikonkami v jej hlavičke.": "Change the order by dragging a tile by ⠿ or with the arrows in the list. Set a tile’s width with the icons in its header."
 }
