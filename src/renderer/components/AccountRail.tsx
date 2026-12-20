@@ -55,6 +55,11 @@ export function AccountRail(props: {
   /** zoznam kont s menami natrvalo rozbalený (pripnutý) */
   pinned: boolean;
   onPin: (v: boolean) => void;
+  /** výber vzhľadu priamo v ozubenom kolieske */
+  themes?: { id: string; name: string }[];
+  theme?: string;
+  onTheme?: (id: string) => void;
+  onEditThemes?: () => void;
 }) {
   const [drag, setDrag] = useState<string | null>(null);
   const totalUnread = Object.values(props.unread).reduce((a, b) => a + b, 0);
@@ -113,6 +118,23 @@ export function AccountRail(props: {
                 </MenuList>
               </MenuPopover>
             </Menu>
+            {props.themes && props.onTheme && (
+              <Menu>
+                <MenuTrigger disableButtonEnhancement>
+                  <MenuItem>{tr('Vzhľad (téma)')}</MenuItem>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {props.themes.map((t) => (
+                      <MenuItem key={t.id} icon={t.id === props.theme ? <span aria-hidden="true">✓</span> : <span />} onClick={() => props.onTheme!(t.id)}>
+                        {t.name}
+                      </MenuItem>
+                    ))}
+                    {props.onEditThemes && <MenuItem onClick={props.onEditThemes}>{tr('Vlastné témy…')}</MenuItem>}
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+            )}
             <MenuItem onClick={props.onSettings}>{tr('Nastavenia konta…')}</MenuItem>
             <MenuItem onClick={props.onAdd}>{tr('Pridať konto…')}</MenuItem>
             <MenuItem onClick={props.onSignatures}>{tr('Podpisy…')}</MenuItem>

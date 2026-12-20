@@ -1,5 +1,5 @@
 // Rozloženie C: pás kont úplne vľavo → pás modulov podľa konta → obsah (IMAP klient alebo vložený Outlook) → pravý panel.
-import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, FluentProvider, Input, MenuItem, Tooltip } from '@fluentui/react-components';
+import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, FluentProvider, Input, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip } from '@fluentui/react-components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isGmail, isImap, isM365, type AccountPublic, type ImapAccountPublic, type M365Account } from '../core/account';
 import type { FolderInfo, JumpAction, MailApi, MessageFull, MessageSummary, OutboxItem } from '../core/api';
@@ -45,7 +45,7 @@ import { DEMO_ID, demoAccount, demoFolders, demoMessages } from './mock';
 
 /** kľúč modulu pri voľbe „Všetky“ kontá (Pošta / Úlohy / Kontakty) */
 const ALL_MODULES = '__all__';
-import { accountColor, getTheme, themeById, themeVars, type ThemeKey } from './theme';
+import { accountColor, BUILTIN_THEMES, getTheme, themeById, themeVars, type ThemeKey } from './theme';
 
 import { tr, locale, isRtl } from '../core/i18n';
 declare global {
@@ -1651,6 +1651,10 @@ export function App() {
           onOpenLog={() => void api?.openLog()}
           pinned={!!settings.accountListPinned}
           onPin={(v) => saveSettings({ ...settings, accountListPinned: v })}
+          themes={[...BUILTIN_THEMES, ...(settings.customThemes ?? [])].map((t) => ({ id: t.id, name: t.name }))}
+          theme={theme}
+          onTheme={(id) => setTheme(id as ThemeKey)}
+          onEditThemes={() => openDialog({ kind: 'themes' })}
           onMenuOpen={setMenuOverlay}
         />
         <div className={`workspace ${summaryOn ? 'with-summary' : ''}`}>
@@ -1717,7 +1721,21 @@ export function App() {
                   <MenuItem onClick={() => openDialog({ kind: 'signatures' })}>{tr('Podpisy…')}</MenuItem>
                   <MenuItem onClick={() => openDialog({ kind: 'templates' })}>{tr('Šablóny…')}</MenuItem>
                   <MenuItem onClick={() => openDialog({ kind: 'organize', tab: 'rules' })}>{tr('Pravidlá…')}</MenuItem>
-                  <MenuItem onClick={() => openDialog({ kind: 'themes' })}>{tr('Témy…')}</MenuItem>
+                  <Menu>
+                    <MenuTrigger disableButtonEnhancement>
+                      <MenuItem>{tr('Vzhľad (téma)')}</MenuItem>
+                    </MenuTrigger>
+                    <MenuPopover>
+                      <MenuList>
+                        {[...BUILTIN_THEMES, ...(settings.customThemes ?? [])].map((t) => (
+                          <MenuItem key={t.id} icon={t.id === theme ? <span aria-hidden="true">✓</span> : <span />} onClick={() => setTheme(t.id as ThemeKey)}>
+                            {t.name}
+                          </MenuItem>
+                        ))}
+                        <MenuItem onClick={() => openDialog({ kind: 'themes' })}>{tr('Vlastné témy…')}</MenuItem>
+                      </MenuList>
+                    </MenuPopover>
+                  </Menu>
                 </>
               }
             />
