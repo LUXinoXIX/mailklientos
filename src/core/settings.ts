@@ -340,6 +340,8 @@ export interface SummarySettings {
   tiles?: { id: SummaryTile; on: boolean; /** vlastný názov dlaždice */ title?: string }[];
   /** vstavaná tapeta (id) alebo vlastný obrázok (data URL, zmenšený) */
   wallpaper?: string;
+  /** pozadie Súhrnu v téme Orbita: 'none' (predvolené) | id tapety | 'custom' */
+  orbitaWall?: string;
   customImage?: string;
   /** vlastný obrázok je tmavý (zistené pri nahratí) */
   customDark?: boolean;

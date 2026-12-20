@@ -207,10 +207,15 @@ export function SummaryPage(props: {
     return [...t, ...DEFAULT_TILES.filter((d) => !t.some((x) => x.id === d.id))];
   }, [s.tiles]);
   const ob = props.orbita;
-  const wallId = s.wallpaper ?? 'sonoma';
+  // Orbita: pozadie len ak si ho používateľ zvolí (vlastné nastavenie, aby sa nezapla stará tapeta)
+  const obWall = ob ? s.orbitaWall ?? 'none' : null;
+  const wallOn = !ob || obWall !== 'none';
+  const wallId = ob ? obWall! : s.wallpaper ?? 'sonoma';
   const custom = wallId === 'custom' && s.customImage;
-  const dark = ob ? ob.dark : s.dark ?? (custom ? !!s.customDark : (WALLS[wallId] ?? WALLS.sonoma!).dark);
-  const opacity = s.opacity ?? 0.7;
+  const wallDark = custom ? !!s.customDark : (WALLS[wallId] ?? WALLS.sonoma!).dark;
+  const dark = ob ? ob.dark : s.dark ?? wallDark;
+  const opacity = s.opacity ?? (ob ? 0.85 : 0.7);
+  const pickWall = (id: string) => props.onSettings(ob ? { ...s, orbitaWall: id } : { ...s, wallpaper: id });
   const cardStyle: React.CSSProperties | undefined = ob ? undefined : {
     background: dark ? `rgba(22, 24, 32, ${opacity})` : `rgba(255, 255, 255, ${opacity})`,
     backdropFilter: s.blur === false ? undefined : 'blur(14px) saturate(1.4)',
@@ -457,8 +462,12 @@ export function SummaryPage(props: {
   };
 
   return (
-    <section className={`summary ${dark ? 'dark' : ''} ${ob ? 'ob-summary' : ''}`} aria-label={tr('Súhrn')}>
-      {ob ? null : custom ? <div className="sum-wall sum-img" style={{ backgroundImage: `url(${s.customImage})` }} /> : <Wallpaper id={WALLS[wallId] ? wallId : 'sonoma'} />}
+    <section
+      className={`summary ${dark ? 'dark' : ''} ${ob ? 'ob-summary' : ''} ${ob && wallOn ? `ob-has-wall ${wallDark ? 'ob-wall-dark' : 'ob-wall-light'}` : ''}`}
+      style={ob && wallOn ? ({ '--sumOp': `${Math.round(opacity * 100)}%`, '--sumBlur': s.blur === false ? '0px' : '14px' } as React.CSSProperties) : undefined}
+      aria-label={tr('Súhrn')}
+    >
+      {!wallOn ? null : custom ? <div className="sum-wall sum-img" style={{ backgroundImage: `url(${s.customImage})` }} /> : <Wallpaper id={WALLS[wallId] ? wallId : 'sonoma'} />}
       <div className="sum-content">
         <div className="sum-head">
           {ob && <span className="ob-sum-date">{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</span>}
@@ -495,16 +504,22 @@ export function SummaryPage(props: {
                   </div>
                 ))}
               </section>
-              {!ob && <section>
+              <section>
                 <div className="sum-h">{tr('Pozadie')}</div>
                 <div className="sum-walls">
-                  {Object.entries(WALLS).map(([id, w]) => (
-                    <button key={id} className={`sum-wall-pick ${wallId === id ? 'on' : ''}`} onClick={() => props.onSettings({ ...s, wallpaper: id })} title={w.name}>
+                  {ob && (
+                    <button className={`sum-wall-pick ${!wallOn ? 'on' : ''}`} onClick={() => pickWall('none')} title={tr('Farba témy Orbita')}>
+                      <span style={{ background: 'var(--appBg)' }} />
+                      {tr('Orbita')}
+                    </button>
+                  )}
+                  {Object.entries(WALLS).filter(([id]) => !(ob && id === 'plain')).map(([id, w]) => (
+                    <button key={id} className={`sum-wall-pick ${wallOn && wallId === id ? 'on' : ''}`} onClick={() => pickWall(id)} title={w.name}>
                       <span style={{ background: `linear-gradient(135deg, ${w.bg[0]}, ${w.bg[1]}, ${w.bg[2]})` }} />
                       {w.name}
                     </button>
                   ))}
-                  <button className={`sum-wall-pick ${wallId === 'custom' ? 'on' : ''}`} onClick={() => (s.customImage ? props.onSettings({ ...s, wallpaper: 'custom' }) : fileRef.current?.click())} title={tr('Vlastný obrázok')}>
+                  <button className={`sum-wall-pick ${wallOn && wallId === 'custom' ? 'on' : ''}`} onClick={() => (s.customImage ? pickWall('custom') : fileRef.current?.click())} title={tr('Vlastný obrázok')}>
                     <span style={s.customImage ? { backgroundImage: `url(${s.customImage})`, backgroundSize: 'cover' } : undefined}>{s.customImage ? '' : '+'}</span>{tr('Vlastný')}
                   </button>
                 </div>
@@ -521,14 +536,14 @@ export function SummaryPage(props: {
                     try {
                       setImgErr('');
                       const r = await prepareImage(f);
-                      props.onSettings({ ...s, wallpaper: 'custom', customImage: r.url, customDark: r.dark, dark: undefined });
+                      props.onSettings(ob ? { ...s, orbitaWall: 'custom', customImage: r.url, customDark: r.dark } : { ...s, wallpaper: 'custom', customImage: r.url, customDark: r.dark, dark: undefined });
                     } catch (e) {
                       setImgErr((e as Error).message);
                     }
                   }}
                 />
                 {imgErr && <div className="pane-error">{imgErr}</div>}
-              </section>}
+              </section>
               <section>
                 <div className="sum-h">{tr('Kalendár z odkazu (iCal)')}</div>
                 <Checkbox label={tr('Na celú šírku – každý kalendár vo vlastnom stĺpci, pod ostatnými dlaždicami')} checked={!!s.feedsWide} onChange={(_, d) => props.onSettings({ ...s, feedsWide: !!d.checked })} />
@@ -638,16 +653,16 @@ export function SummaryPage(props: {
                   </button>
                 ))}
               </section>
-              {!ob && <section>
+              {(!ob || wallOn) && <section>
                 <div className="sum-h">{tr('Čitateľnosť blokov')}</div>
                 <div className="sum-dim small">{tr('Nepriehľadnosť:')}{' '}{Math.round(opacity * 100)} %</div>
                 <Slider min={30} max={100} step={5} value={Math.round(opacity * 100)} onChange={(_, d) => props.onSettings({ ...s, opacity: d.value / 100 })} aria-label={tr('Nepriehľadnosť blokov')} />
                 <Checkbox label={tr('Rozmazať pozadie (matné sklo)')} checked={s.blur !== false} onChange={(_, d) => props.onSettings({ ...s, blur: !!d.checked })} />
-                <RadioGroup layout="horizontal" value={s.dark === undefined ? 'auto' : s.dark ? 'dark' : 'light'} onChange={(_, d) => props.onSettings({ ...s, dark: d.value === 'auto' ? undefined : d.value === 'dark' })}>
+                {!ob && <RadioGroup layout="horizontal" value={s.dark === undefined ? 'auto' : s.dark ? 'dark' : 'light'} onChange={(_, d) => props.onSettings({ ...s, dark: d.value === 'auto' ? undefined : d.value === 'dark' })}>
                   <Radio value="auto" label={tr('Podľa pozadia')} />
                   <Radio value="light" label={tr('Svetlé')} />
                   <Radio value="dark" label={tr('Tmavé')} />
-                </RadioGroup>
+                </RadioGroup>}
               </section>}
             </div>
           </div>
