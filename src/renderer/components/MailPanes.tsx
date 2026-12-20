@@ -1,14 +1,14 @@
 // Panel kont, zoznam správ, čítací panel a 4. stĺpec (variant D).
 import { useAttachmentGuard } from './AttachmentGuard';
 import { GmailLabels } from './GmailLabels';
-import { Button, Menu, MenuItem, MenuDivider, MenuGroup, MenuGroupHeader, MenuItemRadio, MenuList, MenuPopover, MenuTrigger, Spinner, Tab, TabList } from '@fluentui/react-components';
+import { Button, Menu, MenuItem, MenuDivider, MenuGroup, MenuGroupHeader, MenuItemRadio, MenuList, MenuPopover, MenuTrigger, Spinner, Tab, TabList, Tooltip } from '@fluentui/react-components';
 import DOMPurify from 'dompurify';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { findMeeting, MEETING_LABEL } from '../../core/meeting';
 import type { ImapAccountPublic } from '../../core/account';
 import type { FolderInfo, MessageFull, MessageSummary, OutboxItem, ReplyInfo } from '../../core/api';
 import { PIN_KEYWORD, type Category, type SavedSearch } from '../../core/settings';
-import { PreviewSmallIcon, SaveSmallIcon, AttachTinyIcon, AttachBadgeIcon, ReplyTinyIcon, ForwardTinyIcon, ArchiveIcon, DeleteIcon, FlagIcon, MarkReadIcon, MarkUnreadIcon, MoreIcon, PdfIcon, EmlIcon, PinIcon, PrintIcon, DeleteSmallIcon, FlagSmallIcon, PinOutlineSmallIcon, ReadSmallIcon, SortIcon, UnreadSmallIcon, NewWindowSmallIcon, LockSmallIcon, VerifiedIcon, WarnIcon, PinSmallIcon, SearchSmallIcon, AttachIcon, FlagFilledIcon, FolderIcon, ForwardIcon, InboxIcon, ReplyAllIcon, ReplyIcon, SentIcon, TrashIcon } from '../icons';
+import { PreviewSmallIcon, SaveSmallIcon, AttachTinyIcon, AttachBadgeIcon, ReplyTinyIcon, ForwardTinyIcon, ArchiveIcon, DeleteIcon, FlagIcon, MarkReadIcon, MarkUnreadIcon, MoreIcon, PdfIcon, EmlIcon, PinIcon, PrintIcon, DeleteSmallIcon, FlagSmallIcon, PinOutlineSmallIcon, ReadSmallIcon, SortIcon, UnreadSmallIcon, NewWindowSmallIcon, LockSmallIcon, VerifiedIcon, WarnIcon, PinSmallIcon, SearchSmallIcon, AttachIcon, FlagFilledIcon, FolderIcon, ForwardIcon, InboxIcon, ReplyAllIcon, ReplyIcon, SentIcon, TrashIcon, ComposeIcon, SettingsIcon } from '../icons';
 import { accountColor } from '../theme';
 
 import { tr, locale } from '../../core/i18n';
@@ -50,8 +50,18 @@ export function FolderPane(props: {
   onScheduled?: (it: OutboxItem, edit: boolean) => void;
   quota?: { used: number; limit: number } | null;
   onFolderContext?: (accountId: string, f: FolderInfo, x: number, y: number) => void;
+  /** téma Orbita: tlačidlo Nová správa navrchu, typ konta, nastavenia konta, doplnky (Zimbra) */
+  orbita?: { onCompose: () => void; kind?: string; onAccount?: () => void; extra?: React.ReactNode };
 }) {
   const a = props.account;
+  const ob = props.orbita;
+  const composeBtn = ob && (
+    <div className="ob-compose-wrap">
+      <Button appearance="primary" size="large" icon={<ComposeIcon />} className="ob-compose" onClick={ob.onCompose}>
+        {tr('Nová správa')}
+      </Button>
+    </div>
+  );
   const [over, setOver] = useState<string | null>(null);
   const searches = (props.savedSearches ?? []).filter((x) => !x.accountId || !a || x.accountId === a.id);
   const sched = props.scheduled ?? [];
@@ -111,6 +121,7 @@ export function FolderPane(props: {
           <span className="dot" style={{ background: 'var(--colorBrandBackground)' }} />
           <span className="pane-head-text"><b>{tr('Všetky kontá')}</b><span className="muted small">{props.accounts.length}{' '}{tr('IMAP kontá')}</span></span>
         </div>
+        {composeBtn}
         <button className={`folder ${props.selection.accountId === 'all' ? 'active' : ''}`} onClick={() => props.onSelect({ accountId: 'all', folder: 'INBOX' })}>
           <InboxIcon /> <span className="grow">{tr('Všetky doručené')}</span>
         </button>
@@ -127,9 +138,25 @@ export function FolderPane(props: {
   return (
     <aside className="accounts">
       <div className="pane-head">
-        <span className="dot" style={{ background: accountColor(a.color) }} />
-        <span className="pane-head-text"><b>{a.name}</b><span className="muted small">{a.email}</span></span>
+        {!ob && <span className="dot" style={{ background: accountColor(a.color) }} />}
+        <span className="pane-head-text">
+          {ob ? (
+            <span className="ob-acc-name">
+              {a.name}
+              {ob.kind && <span className="ob-kind">{ob.kind}</span>}
+            </span>
+          ) : (
+            <b>{a.name}</b>
+          )}
+          <span className={ob ? 'ob-acc-mail' : 'muted small'}>{a.email}</span>
+        </span>
+        {ob?.onAccount && (
+          <Tooltip content={tr('Nastavenia konta')} relationship="label">
+            <Button appearance="subtle" size="small" icon={<SettingsIcon />} onClick={ob.onAccount} aria-label={tr('Nastavenia konta')} className="ob-acc-set" />
+          </Tooltip>
+        )}
       </div>
+      {composeBtn}
       {f === 'loading' || f === undefined ? (
         <Spinner size="extra-tiny" className="pad" />
       ) : 'error' in f ? (
@@ -154,9 +181,21 @@ export function FolderPane(props: {
         ))
       )}
       {searchList}
+      {ob?.extra}
       {props.quota && props.quota.limit > 0 && (() => {
         const p = props.quota.used / props.quota.limit;
-        const gb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`);
+        const gb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toLocaleString(locale(), { maximumFractionDigits: 1 })} GB` : `${Math.round(b / 1e6)} MB`);
+        if (ob)
+          return (
+            <div className={`quota ob-quota ${p > 0.9 ? 'warn' : ''}`} title={tr('Obsadenosť schránky na serveri: {0} %', Math.round(p * 100))}>
+              <div className="ob-quota-row">
+                <span>{tr('Schránka')}</span>
+                <span>{gb(props.quota.used)} / {gb(props.quota.limit)}</span>
+              </div>
+              <div className="quota-bar"><span style={{ width: `${Math.min(100, p * 100)}%` }} /></div>
+              {p > 0.9 && <div className="small">{tr('Takmer plná – odstráňte staré správy alebo prílohy.')}</div>}
+            </div>
+          );
         return (
           <div className={`quota ${p > 0.9 ? 'warn' : ''}`} title={tr('Obsadenosť schránky na serveri')}>{tr('Schránka: {0} z {1}', gb(props.quota.used), gb(props.quota.limit))} ({Math.round(p * 100)} %){p > 0.9 ? tr(' – takmer plná, odstráňte staré správy alebo prílohy') : ''}
             <div className="quota-bar"><span style={{ width: `${Math.min(100, p * 100)}%` }} /></div>
@@ -221,6 +260,19 @@ export interface DragMessages {
   items?: { accountId: string; folder: string; uid: number; subject?: string }[];
 }
 
+/** Dnes / Včera / Staršie podľa miestneho dátumu */
+type DayBucket = 'today' | 'yesterday' | 'older';
+function dayBucket(iso: string | null): DayBucket {
+  if (!iso) return 'older';
+  const d = new Date(iso);
+  const t = new Date();
+  t.setHours(0, 0, 0, 0);
+  if (d >= t) return 'today';
+  t.setDate(t.getDate() - 1);
+  return d >= t ? 'yesterday' : 'older';
+}
+const DAY_LABEL: Record<DayBucket, string> = { today: tr('Dnes'), yesterday: tr('Včera'), older: tr('Staršie') };
+
 export type SortBy = 'date' | 'from' | 'subject' | 'flag' | 'unread' | 'category';
 const SORTS: Array<{ id: SortBy; label: string }> = [
   { id: 'date', label: tr('Dátum') },
@@ -268,6 +320,8 @@ export function MessageList(props: {
   /** v priečinku sú staršie správy, ktoré ešte nie sú načítané */
   onLoadMore?: () => void;
   loadingMore?: boolean;
+  /** téma Orbita: pri zoradení podľa dátumu oddeliť Dnes / Včera / Staršie */
+  dayGroups?: boolean;
 }) {
   const [tab, setTab] = useState<'all' | 'unread' | 'flagged'>('all');
   // prechod do iného priečinka alebo konta → karta Všetky
@@ -594,10 +648,16 @@ export function MessageList(props: {
           const head = g[0]!;
           const gk = `${head.accountId}/${head.folder}/${head.uid}`;
           const pinned = g.some(isPinned);
+          const prev = i > 0 ? groups[i - 1]! : null;
+          // téma Orbita: sekcie podľa dňa (len pri zoradení podľa dátumu)
+          const days = props.dayGroups && (props.sort?.by ?? 'date') === 'date';
+          const bucket = days && !pinned ? dayBucket(head.date) : null;
+          const prevBucket = days && prev && !prev.some(isPinned) ? dayBucket(prev[0]!.date) : null;
           // nadpisy sekcií: Pripnuté hore, potom ostatné
           const section =
             pinned && i === 0 ? <div key="sec-pin" className="list-section">{tr('📌 Pripnuté')}</div>
-            : !pinned && i > 0 && groups[i - 1]!.some(isPinned) ? <div key="sec-rest" className="list-section">{tr('Ostatné')}</div>
+            : bucket && bucket !== prevBucket ? <div key={`sec-${bucket}`} className="list-section">{DAY_LABEL[bucket]}</div>
+            : !pinned && prev?.some(isPinned) ? <div key="sec-rest" className="list-section">{tr('Ostatné')}</div>
             : null;
           const body =
             g.length === 1 ? row(head) : (
@@ -694,18 +754,57 @@ function InviteCard(props: { invite: NonNullable<MessageFull['invite']>; keyword
 
 /** HTML e-mailu: sanitizované (DOMPurify) a v izolovanom iframe bez skriptov. Vzdialené obrázky blokované. */
 function HtmlBody({ html, showImages }: { html: string; showImages: boolean }) {
+  // tmavá Orbita: jednoduché správy (bez vlastného pozadia) aj v tmavom; newslettery ostávajú na bielom „papieri“
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [darkUi, setDarkUi] = useState(false);
+  useLayoutEffect(() => {
+    setDarkUi(!!ref.current?.closest('.skin-orbita.dark'));
+  });
+  const ownBg = /bgcolor\s*=|background(-color|-image)?\s*:|<table[^>]+background=/i.test(html);
+  const darkMail = darkUi && !ownBg;
   const doc = useMemo(() => {
     // WHOLE_DOCUMENT zachová <style> v hlavičke (rozloženie newsletterov)
     const clean = DOMPurify.sanitize(html, { WHOLE_DOCUMENT: true });
     const csp = showImages
       ? "default-src 'none'; img-src data: cid: https: http:; style-src 'unsafe-inline'; font-src data: https:"
       : "default-src 'none'; img-src data: cid:; style-src 'unsafe-inline'";
-    const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank"><style>body{font-family:Segoe UI,system-ui,sans-serif;font-size:14px;color:#242424;margin:0;padding:0 4px;word-wrap:break-word}img{max-width:100%!important;object-fit:contain}img:not([height]):not([style*=height]),img[width],img[style*=width]{height:auto!important}</style>`;
+    const darkCss = darkMail
+      ? 'html,body{background:#161D30;color:#E6EAF2}a{color:#8AC7B3}' +
+        '[style*="color:black" i],[style*="color: black" i],[style*="#000000"],[style*="#000;"],[style*="rgb(0, 0, 0)"],[style*="windowtext" i],[style*="#1f1f1f" i],[style*="#242424"],[style*="#222222"],[style*="#333333"],font[color="#000000"],font[color="black" i]{color:#E6EAF2!important}' +
+        'blockquote{border-color:#3A4560!important;color:#B7BFD0}hr{border-color:#3A4560}'
+      : '';
+    const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank"><style>body{font-family:Segoe UI,system-ui,sans-serif;font-size:14px;color:#242424;margin:0;padding:0 4px;word-wrap:break-word}img{max-width:100%!important;object-fit:contain}img:not([height]):not([style*=height]),img[width],img[style*=width]{height:auto!important}${darkCss}</style>`;
     return /<head[^>]*>/i.test(clean)
       ? `<!doctype html>${clean.replace(/<head[^>]*>/i, (m) => m + head)}`
       : `<!doctype html><html><head>${head}</head><body>${clean}</body></html>`;
-  }, [html, showImages]);
-  return <iframe className="mail-frame" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} title={tr('Obsah správy')} />;
+  }, [html, showImages, darkMail]);
+  return <iframe ref={ref} className={`mail-frame ${darkUi && ownBg ? 'paper' : ''}`} style={darkMail ? { background: '#161D30' } : undefined} sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} title={tr('Obsah správy')} />;
+}
+
+function QuickReply(props: { name: string; onGo: (text: string, all: boolean) => void }) {
+  const [text, setText] = useState('');
+  const go = (all: boolean) => props.onGo(text, all);
+  return (
+    <div className="ob-quick">
+      <textarea
+        value={text}
+        rows={text.includes('\n') ? 3 : 1}
+        placeholder={tr('Rýchla odpoveď pre {0}…', props.name)}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            go(false);
+          }
+        }}
+        aria-label={tr('Rýchla odpoveď')}
+      />
+      <Tooltip content={tr('Otvorí odpoveď s týmto textom, podpisom a citáciou – skontroluješ a odošleš (Ctrl+Enter)')} relationship="description">
+        <Button appearance="primary" icon={<ReplyIcon />} onClick={() => go(false)}>{tr('Odpovedať')}</Button>
+      </Tooltip>
+      <Button appearance="subtle" icon={<ReplyAllIcon />} onClick={() => go(true)} aria-label={tr('Odpovedať všetkým')} title={tr('Odpovedať všetkým')} />
+    </div>
+  );
 }
 
 export function ReadingPane(props: {
@@ -716,6 +815,8 @@ export function ReadingPane(props: {
   onReply: () => void;
   onReplyAll: () => void;
   onForward: (mode?: 'inline' | 'attachment' | 'redirect') => void;
+  /** téma Orbita: pole rýchlej odpovede pod správou → otvorí odpoveď s týmto textom */
+  onQuickReply?: (text: string, all: boolean) => void;
   thread?: MessageSummary[];
   onOpenThread?: (m: MessageSummary) => void;
   categories?: Category[];
@@ -962,6 +1063,7 @@ export function ReadingPane(props: {
         </div>
       )}
       <div className="read-body">{m.html ? <HtmlBody html={m.html} showImages={showImages} /> : <pre className="plain">{m.text}</pre>}</div>
+      {props.onQuickReply && <QuickReply key={`${m.accountId}/${m.folder}/${m.uid}`} name={m.fromName || m.fromAddress} onGo={props.onQuickReply} />}
     </section>
   );
 }

@@ -1,5 +1,5 @@
 // Rozloženie C: pás kont úplne vľavo → pás modulov podľa konta → obsah (IMAP klient alebo vložený Outlook) → pravý panel.
-import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, FluentProvider, Input, Tooltip } from '@fluentui/react-components';
+import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, FluentProvider, Input, MenuItem, Tooltip } from '@fluentui/react-components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isGmail, isImap, isM365, type AccountPublic, type ImapAccountPublic, type M365Account } from '../core/account';
 import type { FolderInfo, JumpAction, MailApi, MessageFull, MessageSummary, OutboxItem } from '../core/api';
@@ -33,9 +33,12 @@ import { AddressBook } from './components/AddressBook';
 import { SettingsTransfer } from './components/SettingsTransfer';
 import { LockSettings } from './components/LockSettings';
 import { RedirectDialog } from './components/RedirectDialog';
+import { OooPill, ZimbraTiles, useZimbraInfo } from './components/OrbitaZimbra';
+import { BriefcasePicker } from './components/BriefcasePicker';
 import { SUMMARY, SummaryPage } from './components/SummaryPage';
 import { TasksView, dueLabel, todayIso } from './components/TasksView';
 import {
+  OrbitaBar,
   IMAP_MODULES, M365_PERSONAL_MODULES, M365_WORK_MODULES, WEBMAIL_MODULES, AccountRailFooter, ModuleRail, RailEditor, Ribbon, TopBar, customizeRail, type ImapModule, type M365Module, type ModuleDef, type RibbonTab,
 } from './components/Shell';
 import { DEMO_ID, demoAccount, demoFolders, demoMessages } from './mock';
@@ -144,6 +147,11 @@ export function App() {
   const [tabs, setTabs] = useState<Record<string, TabsState>>({});
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const themeDef = themeById(theme, settings.customThemes);
+  // téma Orbita: karty, bez farebného pruhu; ribbon len na požiadanie
+  const orbita = themeDef.skin === 'orbita';
+  const ribbonOn = !orbita || !!settings.orbitaRibbon;
+  // Orbita bez ribbonu: možnosti písanej správy (odoslať neskôr, šablóny, zabezpečenie…) na požiadanie
+  const [composeOpts, setComposeOpts] = useState(false);
 
   const [accounts, setAccounts] = useState<AccountPublic[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -233,7 +241,7 @@ export function App() {
         setOutboxTick((t) => t + 1);
       } else if (ev.type === 'update') {
         if (ev.state === 'ready') setUpdateReady(ev.version || tr('nová verzia'));
-        else if (ev.state === 'downloading') setStatus(tr('Sťahujem novú verziu programu Universum eMail na pozadí…'));
+        else if (ev.state === 'downloading') setStatus(tr('Sťahujem novú verziu programu Orbita na pozadí…'));
       } else if (ev.type === 'followup') {
         setFollowupEv(ev);
       } else if (ev.type === 'progress') {
@@ -1328,6 +1336,10 @@ export function App() {
   // kontakty na dopĺňanie: odosielatelia načítaných správ + adresy, na ktoré si písal
   // ktoré kontá sú na serveri Zimbra (rozšírené funkcie cez jej rozhranie)
   const [zimbraOk, setZimbraOk] = useState<Record<string, boolean>>({});
+  // téma Orbita: dlaždice Zimbry a pás s automatickou odpoveďou pre zvolené konto Zimbra
+  const zActive = orbita && activeImap && activeImap.id !== DEMO_ID && zimbraOk[activeImap.id] ? activeImap.id : null;
+  const [zInfo, setZOoo] = useZimbraInfo(zActive, refreshKey);
+  const [briefcase, setBriefcase] = useState<string | null>(null);
   const [zimbraVer, setZimbraVer] = useState<Record<string, { full: string; short: string }>>({});
   useEffect(() => {
     if (!api || demo) return;
@@ -1592,8 +1604,19 @@ export function App() {
     // Pozor: className FluentProvidera sa kopíruje aj na kontajnery vyskakovacích prvkov (tooltip, menu, dialóg)
     // pripojené k <body>. Trieda .app (celé okno, pozadie) tam spôsobovala zakrytie celého okna = blikanie.
     <FluentProvider theme={getTheme(themeDef)} dir={isRtl() ? 'rtl' : 'ltr'}>
-      <div className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''}`} style={themeVars(themeDef)}>
+      <div className={`app theme-${theme} ${themeDef.dark ? 'dark' : ''} ${orbita ? 'skin-orbita' : ''}`} style={themeVars(themeDef)}>
         {lockDlg && <LockSettings onClose={() => setLockDlg(false)} />}
+        {briefcase && (
+          <BriefcasePicker
+            accountId={briefcase}
+            onClose={() => setBriefcase(null)}
+            onPick={(f) => {
+              setBriefcase(null);
+              setRibbonTab('message');
+              setCompose({ init: { kind: 'new', accountId: briefcase, files: [f] }, key: Date.now() });
+            }}
+          />
+        )}
         {redirect && <RedirectDialog msg={redirect} onClose={() => setRedirect(null)} onDone={(t) => setStatus(t)} />}
         {transfer && <SettingsTransfer mode={transfer} onClose={() => setTransfer(null)} onStatus={setStatus} />}
       <div className="shell">
@@ -1657,8 +1680,48 @@ export function App() {
                 setActiveId(localStorage.getItem('lastAccount') ?? '');
                 setStatus(tr('Súhrn je vypnutý. Zapneš ho v karte Zobrazenie alebo v ozubenom kolieske dole vľavo.'));
               }}
+              orbita={orbita ? { dark: !!themeDef.dark } : undefined}
             />
           )}
+          {orbita && activeM365 ? null : orbita ? (
+            <OrbitaBar
+              search={search}
+              onSearch={activeM365 ? undefined : setSearch}
+              title={
+                <>
+                  <b>{topTitle}</b>
+                  {activeM365 && <span className="ob-kind">{activeM365.host === 'web' ? 'WEBMAIL' : activeM365.host === 'live' ? tr('Microsoft 365 – osobné') : tr('Microsoft 365 – firemné')}</span>}
+                  <span className="muted small">{topSub}</span>
+                </>
+              }
+              searchOptions={{
+                field: searchField,
+                onField: (f) => saveSettings({ ...settings, searchField: f }),
+                serverAuto,
+                onServerAuto: (v) => saveSettings({ ...settings, searchServerAuto: v }),
+                history: settings.searchHistory ?? [],
+                onHistory: (q) => setSearch(q),
+                onClearHistory: () => saveSettings({ ...settings, searchHistory: [] }),
+                onSaveFolder: search.trim() ? saveCurrentSearch : undefined,
+              }}
+              onSendReceive={activeM365 ? undefined : () => void sendReceive()}
+              onRefresh={activeM365 ? undefined : () => setRefreshKey((k) => k + 1)}
+              rightOpen={rightOpen}
+              onToggleRight={() => setRightOpen(!rightOpen)}
+              composeOptions={!ribbonOn && composeView ? { on: composeOpts, toggle: () => setComposeOpts((v) => !v) } : undefined}
+              extra={zActive ? <OooPill accountId={zActive} ooo={zInfo.ooo} onChange={setZOoo} onOpen={() => openDialog({ kind: 'zimbra', tab: 'ooo' })} onStatus={setStatus} /> : undefined}
+              ribbon={ribbonOn}
+              onToggleRibbon={() => saveSettings({ ...settings, orbitaRibbon: !settings.orbitaRibbon })}
+              menu={
+                <>
+                  <MenuItem onClick={() => openDialog({ kind: 'signatures' })}>{tr('Podpisy…')}</MenuItem>
+                  <MenuItem onClick={() => openDialog({ kind: 'templates' })}>{tr('Šablóny…')}</MenuItem>
+                  <MenuItem onClick={() => openDialog({ kind: 'organize', tab: 'rules' })}>{tr('Pravidlá…')}</MenuItem>
+                  <MenuItem onClick={() => openDialog({ kind: 'themes' })}>{tr('Témy…')}</MenuItem>
+                </>
+              }
+            />
+          ) : (
           <TopBar
             kindTitle={activeImap && zimbraVer[activeImap.id] ? `Server Zimbra, verzia ${zimbraVer[activeImap.id]!.full}` : undefined}
             kind={activeM365 ? (activeM365.host === 'web' ? 'WEBMAIL' : activeM365.host === 'live' ? tr('Microsoft 365 – osobné') : tr('Microsoft 365 – firemné')) : activeImap && activeImap.id !== DEMO_ID ? (isGmail(activeImap) ? 'GMAIL' : zimbraOk[activeImap.id] ? (zimbraVer[activeImap.id] ? `ZIMBRA ${zimbraVer[activeImap.id]!.short}` : 'ZIMBRA') : 'IMAP') : undefined}
@@ -1680,7 +1743,8 @@ export function App() {
             rightOpen={rightOpen}
             onToggleRight={() => setRightOpen(!rightOpen)}
           />
-          {!activeM365 && curImapModule === 'mail' && (
+          )}
+          {!activeM365 && curImapModule === 'mail' && (ribbonOn || (composeView && composeOpts)) && (
             <Ribbon
               tab={ribbonTab}
               onTab={setRibbonTab}
@@ -1765,7 +1829,7 @@ export function App() {
             <div className="banner warn">{tr('Schránka na serveri je takmer plná – nové správy nemusia byť doručené. Odstráňte staré správy alebo veľké prílohy (aj z koša).')}</div>
           )}
           {updateReady && (
-            <div className="banner">{tr('Je pripravená nová verzia programu Universum eMail.')}{' '}
+            <div className="banner">{tr('Je pripravená nová verzia programu Orbita.')}{' '}
               <button className="link" onClick={() => void api?.updateInstall()}>{tr('Reštartovať a aktualizovať')}</button>{' '}
               <button className="link" onClick={() => setUpdateReady(null)}>{tr('Neskôr')}</button>
             </div>
@@ -1781,7 +1845,17 @@ export function App() {
           )}
           <main
             className={`body ${rightOpen ? 'with-right' : ''} ${railOff ? 'no-rail' : ''}`}
-            style={rightOpen ? { gridTemplateColumns: `${railOff ? '0px' : '68px'} minmax(0, 1fr) ${widths.right}px` } : railOff ? { gridTemplateColumns: '0px minmax(0, 1fr)' } : undefined}
+            style={{
+              // Orbita: prepínač modulov je mimo mriežky (dole pod priečinkami), stĺpec pásu odpadá
+              ...(orbita && !activeM365
+                ? { gridTemplateColumns: rightOpen ? `minmax(0, 1fr) ${widths.right}px` : 'minmax(0, 1fr)' }
+                : rightOpen
+                  ? { gridTemplateColumns: `${railOff ? '0px' : '68px'} minmax(0, 1fr) ${widths.right}px` }
+                  : railOff
+                    ? { gridTemplateColumns: '0px minmax(0, 1fr)' }
+                    : {}),
+              ['--foldersW' as string]: `${widths.folders}px`,
+            }}
           >
             {rightOpen && (
               <Splitter
@@ -1815,12 +1889,13 @@ export function App() {
               )
             ) : (
               <ModuleRail
+                dock={orbita}
                 modules={activeImap ? IMAP_MODULES : IMAP_MODULES.filter((m) => m.key !== 'calendar')}
                 active={curImapModule}
                 color={topColor}
                 onSelect={(k) => setImapModule((m) => ({ ...m, [activeImap?.id ?? ALL_MODULES]: k }))}
                 footer={
-                  activeImap && activeImap.id !== DEMO_ID ? (
+                  activeImap && activeImap.id !== DEMO_ID && !orbita ? (
                     <AccountRailFooter
                       accountName={activeImap.name || activeImap.email}
                       onZimbra={zimbraOk[activeImap.id] ? (tab) => openDialog({ kind: 'zimbra', tab }) : undefined}
@@ -1851,6 +1926,23 @@ export function App() {
                   }
                   onEditAccount={() => editAccount(a)}
                   onUnread={(n) => setUnread((u) => (u[a.id] === n ? u : { ...u, [a.id]: n }))}
+                  orbita={
+                    orbita
+                      ? {
+                          header: (
+                            <>
+                              <span className="ob-acc-name">
+                                {a.name}
+                                <span className="ob-kind">{a.host === 'web' ? 'WEBMAIL' : a.host === 'live' ? tr('Outlook · osobné') : tr('Outlook · firemné')}</span>
+                              </span>
+                              <span className="ob-acc-mail">{a.email}</span>
+                            </>
+                          ),
+                          rightOpen,
+                          onToggleRight: () => setRightOpen(!rightOpen),
+                        }
+                      : undefined
+                  }
                 />
               ))}
               {activeM365 ? null : showMail ? (
@@ -1927,6 +2019,16 @@ export function App() {
                     onDone={(v) => saveWidth('list', v)}
                   />
                   <FolderPane
+                    orbita={
+                      orbita
+                        ? {
+                            onCompose: () => compose('new'),
+                            kind: activeImap && activeImap.id !== DEMO_ID ? (isGmail(activeImap) ? 'GMAIL' : zimbraOk[activeImap.id] ? 'ZIMBRA' : 'IMAP') : undefined,
+                            onAccount: activeImap && activeImap.id !== DEMO_ID ? () => editAccount(activeImap) : undefined,
+                            extra: zActive ? <ZimbraTiles info={zInfo} onOpen={(tab) => openDialog({ kind: 'zimbra', tab })} onBriefcase={() => setBriefcase(zActive)} /> : undefined,
+                          }
+                        : undefined
+                    }
                     account={activeImap}
                     accounts={imapAccounts}
                     folders={folders}
@@ -1958,6 +2060,7 @@ export function App() {
                     onRemoveSearch={(x) => saveSettings({ ...settings, savedSearches: (settings.savedSearches ?? []).filter((y) => y.id !== x.id) })}
                   />
                   <MessageList
+                    dayGroups={orbita}
                     title={found ? tr('Hľadanie: {0}', found.q) : listTitle}
                     headerExtra={
                       found ? (
@@ -2039,6 +2142,14 @@ export function App() {
                     onReply={() => compose('reply')}
                     onReplyAll={() => compose('replyAll')}
                     onForward={(mode) => forwardAs(mode)}
+                    onQuickReply={orbita ? (text, all) => {
+                      const m = full.msg;
+                      if (!m) return;
+                      const accountId = m.accountId !== DEMO_ID ? m.accountId : imapAccounts.find((a) => a.id !== DEMO_ID)?.id;
+                      const me = imapAccounts.find((a) => a.id === m.accountId)?.email ?? '';
+                      setRibbonTab('message');
+                      setCompose({ init: { ...replyInit(m, all ? 'replyAll' : 'reply', accountId, me), lead: text }, key: Date.now() });
+                    } : undefined}
                     thread={thread}
                     onOpenThread={(t) => void open(t)}
                     categories={categoriesOf(settings)}

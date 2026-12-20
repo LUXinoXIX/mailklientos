@@ -16,6 +16,9 @@ export const BUILTIN_THEMES: ThemeDef[] = [
   { id: 'nord', name: 'Nord', dark: false, accent: '#5e81ac', top: '#4c566a', rail: '#d8dee9', pane: '#e5e9f0', read: '#eceff4', text: '#2e3440', radius: 4 },
   { id: 'paper', name: tr('Papier'), dark: false, accent: '#9a5b2c', top: '#7a4a26', rail: '#ece3d4', pane: '#f4ede1', read: '#fbf7ef', text: '#3b2f22', radius: 8 },
   { id: 'contrast', name: tr('Vysoký kontrast'), dark: false, accent: '#0050c8', top: '#000000', rail: '#ffffff', pane: '#ffffff', read: '#ffffff', text: '#000000', radius: 0 },
+  // Orbita: farby značky (Ihličie stmavené na kontrast 5,1 : 1 s bielym textom), panely ako karty
+  { id: 'orbita', name: tr('Orbita (svetlá)'), dark: false, accent: '#2E7A64', top: null, rail: '#E7ECF3', pane: '#F4F6FA', read: '#FFFFFF', text: '#22304A', radius: 8, skin: 'orbita', bg: '#EEF2F7' },
+  { id: 'orbita-dark', name: tr('Orbita (tmavá)'), dark: true, accent: '#2E7A64', top: null, rail: '#0B0F1A', pane: '#111727', read: '#161D30', text: '#E6EAF2', radius: 8, skin: 'orbita', bg: '#0E1320' },
 ];
 
 /** Staré kľúče tém (blue/sage/gray) aj vlastné témy. */
@@ -82,6 +85,8 @@ export function getTheme(key: ThemeKey | ThemeDef, custom: ThemeDef[] = []): The
     borderRadiusMedium: r,
     borderRadiusLarge: `${t.radius + 2}px`,
     borderRadiusXLarge: `${t.radius + 4}px`,
+    // téma Orbita: pribalené písma značky (Inter na text)
+    ...(t.skin === 'orbita' ? { fontFamilyBase: "'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif" } : {}),
   };
   cache.set(ck, theme);
   return theme;
@@ -93,6 +98,7 @@ export function themeVars(t: ThemeDef): CSSProperties {
     ['--accRailBg' as string]: t.rail,
     ['--railFg' as string]: luminance(t.rail) > 0.55 ? '#374151' : '#d6dadf',
     ['--radius' as string]: `${t.radius}px`,
+    ...(t.skin ? { ['--appBg' as string]: t.bg ?? t.pane } : {}),
     colorScheme: t.dark ? 'dark' : 'light',
   };
 }

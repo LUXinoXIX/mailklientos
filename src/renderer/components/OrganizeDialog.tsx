@@ -109,7 +109,7 @@ export function OrganizeDialog(props: {
 
             {tab === 'rules' && (
               <div className="org-list">
-                <div className="muted small">{tr('Pravidlá sa spúšťajú automaticky na novú poštu v Doručenej pošte, keď je Universum eMail spustený. Poradie rozhoduje: pravidlo s presunom ďalšie pravidlá zastaví.')}
+                <div className="muted small">{tr('Pravidlá sa spúšťajú automaticky na novú poštu v Doručenej pošte, keď je program Orbita spustený. Poradie rozhoduje: pravidlo s presunom ďalšie pravidlá zastaví.')}
                 </div>
                 {rules.map((r, i) => {
                   const set = (p: Partial<Rule>) => setRules(rules.map((x) => (x.id === r.id ? { ...x, ...p } : x)));
@@ -229,7 +229,7 @@ export function OrganizeDialog(props: {
 
             {tab === 'vacation' && (
               <div className="org-list">
-                <div className="muted small">{tr('Automatická odpoveď sa posiela, keď je Universum eMail spustený: každému odosielateľovi najviac raz za 4 dni, nie na hromadnú poštu ani automatické správy. Ak máte poštu na Zimbre, použite radšej neprítomnosť priamo na serveri (ozubené koliesko → Zimbra) – funguje aj s vypnutým počítačom.')}
+                <div className="muted small">{tr('Automatická odpoveď sa posiela, keď je program Orbita spustený: každému odosielateľovi najviac raz za 4 dni, nie na hromadnú poštu ani automatické správy. Ak máte poštu na Zimbre, použite radšej neprítomnosť priamo na serveri (ozubené koliesko → Zimbra) – funguje aj s vypnutým počítačom.')}
                 </div>
                 <Checkbox label={tr('Posielať automatickú odpoveď')} checked={vac.enabled} onChange={(_, d) => setVac({ ...vac, enabled: !!d.checked })} />
                 <div className="org-row">

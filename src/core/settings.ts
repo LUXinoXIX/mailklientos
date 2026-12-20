@@ -122,6 +122,8 @@ export interface AppSettings {
   showAllInboxes?: boolean;
   /** zoradenie zoznamu správ */
   listSort?: { by: 'date' | 'from' | 'subject' | 'flag' | 'unread' | 'category'; dir: 'desc' | 'asc' };
+  /** téma Orbita: zobraziť aj ribbon (predvolene skrytý, namiesto neho hľadanie a tlačidlá s ikonami) */
+  orbitaRibbon?: boolean;
   /** šírky stĺpcov v px (priečinky, zoznam správ, pravý panel) */
   paneWidths?: { folders?: number; list?: number; right?: number };
 }
@@ -140,6 +142,10 @@ export interface ThemeDef {
   text: string;
   /** zaoblenie rohov v px */
   radius: number;
+  /** vzhľad rozhrania: 'orbita' = panely ako karty, bez farebného pruhu a ribbonu (téma Orbita) */
+  skin?: 'orbita';
+  /** pozadie okna za kartami (len pri skin) */
+  bg?: string;
 }
 
 export interface Task {

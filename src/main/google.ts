@@ -142,7 +142,7 @@ export async function signIn(accountId: string, loginHint?: string): Promise<Goo
       const okState = u.searchParams.get('state') === state;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       if (got && okState) {
-        res.end(page(tr('Prihlásenie dokončené'), tr('Môžeš zavrieť túto kartu a vrátiť sa do programu Universum eMail.')));
+        res.end(page(tr('Prihlásenie dokončené'), tr('Môžeš zavrieť túto kartu a vrátiť sa do programu Orbita.')));
         finish(null, got);
       } else {
         res.end(page(tr('Prihlásenie sa nepodarilo'), err === 'access_denied' ? tr('Prístup nebol povolený.') : `Chyba: ${err ?? tr('neplatná odpoveď')}`));

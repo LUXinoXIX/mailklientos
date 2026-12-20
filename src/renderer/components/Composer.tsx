@@ -12,7 +12,7 @@ import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { ImapAccountPublic } from '../../core/account';
-import type { DraftRef, MessageFull, OutboxItem, PickedFile, SendInput } from '../../core/api';
+import type { DraftRef, GalEntry, MessageFull, OutboxItem, PickedFile, SendInput } from '../../core/api';
 import { signatureToHtml, type AppSettings } from '../../core/settings';
 import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, AttachIcon, PreviewSmallIcon, BulletsIcon, ImportantIcon, LowPriorityIcon, CloseSmallIcon, DeleteIcon, NewWindowIcon, IndentIcon, NumberingIcon, OutdentIcon, UndoIcon, RedoIcon, SaveIcon } from '../icons';
 import { accountColor } from '../theme';
@@ -43,6 +43,8 @@ export interface ComposeInit {
   security?: { sign?: 'pgp' | 'smime'; encrypt?: 'pgp' | 'smime' };
   /** poslať ďalej ako prílohu (.eml) – bez citácie a bez jednotlivých príloh */
   forwardAsAttachment?: boolean;
+  /** text z rýchlej odpovede – na začiatok správy, nad podpis a citáciu */
+  lead?: string;
 }
 
 export interface ComposerHandle {
@@ -142,7 +144,7 @@ function quoteHtml(m: MessageFull) {
 
 function initialHtml(init: ComposeInit, sig: string) {
   if (init.html !== undefined) return init.html.replace(/^[\s\S]*<body[^>]*>/i, '').replace(/<\/body>[\s\S]*$/i, '');
-  const top = `<p></p><p></p>${sig}`;
+  const top = init.lead?.trim() ? `${textToHtml(init.lead.trim())}<p></p>${sig}` : `<p></p><p></p>${sig}`;
   return init.original && !init.forwardAsAttachment ? `${top}<p></p>${quoteHtml(init.original)}` : top;
 }
 
@@ -722,7 +724,7 @@ export const Composer = forwardRef<
             ×
           </button>
           <span className="grow" />
-          <span className="muted small">{savedAt ? tr('Koncept uložený {0}', savedAt) : ''}</span>
+          <span className="muted small">{savedAt ? (zimbraOn ? tr('Koncept uložený na serveri o {0}', savedAt) : tr('Koncept uložený {0}', savedAt)) : ''}</span>
         </div>
         <div className="composer-head">
           <div className="rcpt-row">
@@ -759,6 +761,7 @@ export const Composer = forwardRef<
             autoFocus={init.kind === 'new' || init.kind === 'forward'}
             extra={
               <span className="rcpt-extra">
+                {zimbraOn && <GalPicker accountId={accountId} onPick={(g) => !to.some((x) => x.email.toLowerCase() === g.email.toLowerCase()) && setTo([...to, { name: g.name, email: g.email }])} />}
                 {!showCc && <button className="linkbtn" onClick={() => setShowCc(true)}>{tr('Kópia')}</button>}
                 {!showBcc && <button className="linkbtn" onClick={() => setShowBcc(true)}>{tr('Skrytá')}</button>}
               </span>
@@ -853,3 +856,45 @@ export const Composer = forwardRef<
     </section>
   );
 });
+
+/** Zimbra: vyhľadanie v adresári firmy (GAL) a pridanie príjemcu jedným klikom */
+function GalPicker(props: { accountId: string; onPick: (g: GalEntry) => void }) {
+  const api = window.mailApi;
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const [res, setRes] = useState<GalEntry[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!open || !api || q.trim().length < 2) return setRes(null);
+    const t = window.setTimeout(() => {
+      setBusy(true);
+      void api.zimbraGal(props.accountId, q.trim()).then((r) => {
+        setBusy(false);
+        setRes(r.ok ? r.data.slice(0, 30) : []);
+      });
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [q, open]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Popover open={open} onOpenChange={(_, d) => setOpen(d.open)} positioning="below-end" trapFocus>
+      <PopoverTrigger disableButtonEnhancement>
+        <button className="linkbtn gal-btn" title={tr('Vybrať z adresára firmy (GAL)')}>{tr('Adresár firmy')} ▾</button>
+      </PopoverTrigger>
+      <PopoverSurface className="gal-pop">
+        <Input autoFocus value={q} onChange={(_, d) => setQ(d.value)} placeholder={tr('Meno, priezvisko alebo oddelenie…')} aria-label={tr('Hľadať v adresári firmy')} />
+        <div className="gal-list" role="listbox">
+          {busy && <div className="muted small pad">{tr('Hľadám…')}</div>}
+          {!busy && res && !res.length && <div className="muted small pad">{tr('Nič sa nenašlo.')}</div>}
+          {!busy && !res && <div className="muted small pad">{tr('Napíš aspoň 2 znaky.')}</div>}
+          {!busy &&
+            res?.map((g) => (
+              <button key={g.email} role="option" aria-selected={false} className="gal-item" onClick={() => props.onPick(g)} title={tr('Pridať do Komu')}>
+                <b>{g.name || g.email}</b>
+                <span className="muted small">{[g.email, g.title, g.department].filter(Boolean).join(' · ')}</span>
+              </button>
+            ))}
+        </div>
+      </PopoverSurface>
+    </Popover>
+  );
+}

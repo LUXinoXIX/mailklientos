@@ -33,7 +33,7 @@ export function AboutDialog(props: { onClose: () => void }) {
             <div className="about-head">
               <img src={icon} width={84} height={84} alt="" />
               <div>
-                <div className="about-name">{tr('Universum eMail')}</div>
+                <div className="about-name">{tr('Orbita')}</div>
                 <div className="about-ver">
                   {tr('verzia')}{' '}{info?.version ?? '–'}
                   {info && ` · Electron ${info.electron} · Chromium ${info.chrome.split('.')[0]} · ${info.platform}`}

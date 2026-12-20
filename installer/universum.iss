@@ -1,4 +1,4 @@
-; Klasický inštalátor Windows (Inno Setup 6) pre Universum eMail – druhý inštalátor popri Squirrel (MailKlient-Setup.exe).
+; Klasický inštalátor Windows (Inno Setup 6) pre Orbita – druhý inštalátor popri Squirrel (MailKlient-Setup.exe).
 ; Zostavuje sa v GitHub Actions: iscc /DAppVersion=0.9.9 /DSrcDir=..\out\MailKlient-win32-x64 /DOutDir=..\out\make\inno installer\universum.iss
 ; Pri inštalácii sa používateľ rozhodne: pre všetkých používateľov (Program Files, práva správcu) alebo len pre seba (bez správcu).
 
@@ -11,7 +11,7 @@
 #ifndef OutDir
   #define OutDir "..\out\make\inno"
 #endif
-#define AppName "Universum eMail"
+#define AppName "Orbita"
 #define AppExe "MailKlient.exe"
 
 [Setup]
@@ -20,7 +20,7 @@ AppId={{A687D649-544D-4238-9602-3C466699310D}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Universum eMail
+AppPublisher=Orbita
 AppPublisherURL=https://github.com/LUXinoXIX/mailklientos
 AppSupportURL=https://github.com/LUXinoXIX/mailklientos
 VersionInfoVersion={#AppVersion}
@@ -35,6 +35,7 @@ PrivilegesRequiredOverridesAllowed=dialog commandline
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutDir}
+; názov súboru sa nemení – podľa neho si ho sťahujú automatické aktualizácie (updater.ts)
 OutputBaseFilename=UniversumEmail-Setup
 SetupIconFile=..\assets\icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
@@ -60,6 +61,11 @@ Name: "desktopicon"; Description: "Ikona na pracovnej ploche"; GroupDescription:
 
 [Files]
 Source: "{#SrcDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[InstallDelete]
+; zástupcovia pod starým názvom (do 1.0.12 „Universum eMail“) – inak by po aktualizácii ostali dvaja
+Type: files; Name: "{autoprograms}\Universum eMail.lnk"
+Type: files; Name: "{autodesktop}\Universum eMail.lnk"
 
 [Icons]
 ; AppUserModelID rovnaké ako v programe – inak by Windows nezobrazoval upozornenia na novú poštu

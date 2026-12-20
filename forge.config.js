@@ -7,21 +7,22 @@ module.exports = {
   packagerConfig: {
     asar: true,
     appBundleId: 'io.github.luxinoxix.mailklient',
-    // ikona aplikácie (Windows .ico, macOS .icns, Linux .png); zobrazovaný názov „Universum eMail“.
+    // ikona aplikácie (Windows .ico, macOS .icns, Linux .png); zobrazovaný názov „Orbita“.
     // productName ostáva „MailKlient“ – podľa neho sa volá priečinok s nastaveniami a .exe (aktualizácie).
     icon: 'assets/icon',
     // ikona pre oznamovaciu oblasť (tray) a ikony ponuky na paneli úloh (jump) – mimo asar, v priečinku resources
-    extraResource: ['assets/tray.png', 'assets/jump'],
+    // licencie pribalených písiem (SIL OFL 1.1) idú s programom
+    extraResource: ['assets/tray.png', 'assets/jump', 'src/renderer/fonts/OFL-Inter.txt', 'src/renderer/fonts/OFL-PlusJakartaSans.txt'],
     // macOS: názov v Docku, Finderi a v hornom menu (priečinok nastavení ostáva podľa productName)
     extendInfo: {
       // CFBundleName nemeniť – Electron podľa neho hľadá pomocné procesy („MailKlient Helper“)
-      CFBundleDisplayName: 'Universum eMail',
-      NSHumanReadableCopyright: 'Universum',
+      CFBundleDisplayName: 'Orbita',
+      NSHumanReadableCopyright: 'Orbita',
     },
     win32metadata: {
-      ProductName: 'Universum eMail',
-      FileDescription: 'Universum eMail',
-      CompanyName: 'Universum',
+      ProductName: 'Orbita',
+      FileDescription: 'Orbita',
+      CompanyName: 'Orbita',
     },
   },
   rebuildConfig: {},
@@ -32,7 +33,7 @@ module.exports = {
       platforms: ['win32'],
       config: {
         name: 'mailklient',
-        title: 'Universum eMail',
+        title: 'Orbita',
         setupExe: 'MailKlient-Setup.exe',
         setupIcon: 'assets/icon.ico',
         iconUrl: 'https://raw.githubusercontent.com/LUXinoXIX/mailklientos/main/assets/icon.ico',

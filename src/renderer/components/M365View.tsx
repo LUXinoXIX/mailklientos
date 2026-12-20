@@ -2,7 +2,7 @@
 // Office aplikácie otvorené z Outlooku (prepínač aplikácií) alebo z pása modulov idú do kariet, nie do nových okien.
 import { Button, Tooltip } from '@fluentui/react-components';
 import { accountPartition, type M365Account } from '../../core/account';
-import { BackIcon, CloseSmallIcon, OpenOutsideIcon, ReloadIcon, SettingsIcon } from '../icons';
+import { BackIcon, CloseSmallIcon, LockIcon, OpenOutsideIcon, PanelIcon, ReloadIcon, SettingsIcon } from '../icons';
 import type { M365Module } from './Shell';
 import { useEffect, useRef, useState } from 'react';
 import { WebSlot, type WebSlotHandle } from './WebSlot';
@@ -80,6 +80,8 @@ export function M365View(props: {
   onEditAccount: () => void;
   /** počet neprečítaných v Doručenej pošte vloženého Outlooku */
   onUnread?: (n: number) => void;
+  /** téma Orbita: jeden riadok – konto, karty, Späť/Obnoviť, adresa s certifikátom, Otvoriť v Edge, pravý panel */
+  orbita?: { header: React.ReactNode; rightOpen: boolean; onToggleRight: () => void };
 }) {
   const api = window.mailApi;
   const { account, state } = props;
@@ -161,7 +163,8 @@ export function M365View(props: {
 
   return (
     <section className={`m365 ${props.visible ? '' : 'm365-hidden'}`} aria-hidden={!props.visible}>
-      <div className="m365-bar">
+      <div className={`m365-bar ${props.orbita ? 'ob-m365-bar' : ''}`}>
+        {props.orbita && <div className="ob-m365-head">{props.orbita.header}</div>}
         <div className="m365-tabs" role="tablist" aria-label={tr('Karty konta')}>
           {ordered.map((t, i) => {
             const on = t.key === active.key;
@@ -257,9 +260,29 @@ export function M365View(props: {
           <Tooltip content={tr('Obnoviť stránku')} relationship="label">
             <Button size="small" appearance="subtle" icon={<ReloadIcon />} onClick={() => cur()?.reload()} aria-label={tr('Obnoviť')} />
           </Tooltip>
+          {props.orbita && (() => {
+            let host = '';
+            let https = false;
+            try {
+              const u = new URL(curUrl);
+              host = u.host;
+              https = u.protocol === 'https:';
+            } catch {
+              /* adresa sa ešte nenačítala */
+            }
+            const own = account.host === 'web' && !!account.webIgnoreCert;
+            return (
+              <div className={`ob-addr ${own ? 'own' : https ? 'ok' : 'warn'}`} title={curUrl}>
+                <LockIcon />
+                <span className="ob-addr-host">{host}</span>
+                <span className="ob-addr-cert">{own ? tr('vlastný certifikát – dôverovaný') : https ? tr('zabezpečené') : tr('nezabezpečené')}</span>
+              </div>
+            );
+          })()}
+          {props.orbita && account.host === 'web' && account.webUser && account.webAutoLogin && <span className="ob-autologin">{tr('Prihlasuje sa automaticky')}</span>}
           <Tooltip content={tr('Otvoriť túto stránku v Edge')} relationship="label">
-            <Button size="small" appearance="subtle" icon={<OpenOutsideIcon />} onClick={() => api?.webOpenOutside(cur()?.url() ?? active.url)}>
-              Edge
+            <Button size="small" appearance={props.orbita ? 'outline' : 'subtle'} icon={<OpenOutsideIcon />} onClick={() => api?.webOpenOutside(cur()?.url() ?? active.url)}>
+              {props.orbita ? tr('Otvoriť v Edge') : 'Edge'}
             </Button>
           </Tooltip>
           {isDoc && (
@@ -270,6 +293,11 @@ export function M365View(props: {
           <Tooltip content={tr('Nastavenia konta')} relationship="label">
             <Button size="small" appearance="subtle" icon={<SettingsIcon />} onClick={props.onEditAccount} aria-label={tr('Nastavenia konta')} />
           </Tooltip>
+          {props.orbita && (
+            <Tooltip content={props.orbita.rightOpen ? tr('Skryť pravý panel') : tr('Pravý panel: weby a programy')} relationship="label">
+              <Button size="small" appearance={props.orbita.rightOpen ? 'secondary' : 'subtle'} icon={<PanelIcon />} onClick={props.orbita.onToggleRight} aria-pressed={props.orbita.rightOpen} aria-label={tr('Pravý panel')} />
+            </Tooltip>
+          )}
         </div>
       </div>
       <div className="m365-webs">

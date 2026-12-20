@@ -1,42 +1,48 @@
-// Štartovací banner „Universum eMail“ (súhvezdie v tvare obálky), kým sa nenačíta hlavné okno.
+// Štartovací banner „Orbita“ (svetlý štýl: modré O ako obežná dráha, obálka, obiehajúca planéta), kým sa nenačíta hlavné okno.
 import { app, BrowserWindow } from 'electron';
 
 import { tr } from '../core/i18n';
+import { INTER_WOFF, JAKARTA_WOFF } from './splash-fonts';
+
+// autori a verzia vpravo dole (text schválený používateľom)
+const CREDIT = 'VIA.IMAGIA.COM & Claude AI (Anthropic)';
+
 const html = (version: string) => `<!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;height:100%;background:#05081a;overflow:hidden;-webkit-user-select:none;cursor:default}
+@font-face{font-family:'Inter';src:url(data:font/woff;base64,${INTER_WOFF}) format('woff');font-weight:400}
+@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff;base64,${JAKARTA_WOFF}) format('woff');font-weight:700}
+html,body{margin:0;height:100%;background:#FAFBFD;overflow:hidden;-webkit-user-select:none;cursor:default}
 svg{display:block;width:100%;height:100%}
-text{font-family:'Segoe UI Variable Display','Segoe UI',-apple-system,BlinkMacSystemFont,'Ubuntu',Arial,sans-serif}
-@keyframes draw{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}
-@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.7}}
-@keyframes tw{0%,100%{opacity:.25}50%{opacity:.9}}
-@keyframes load{0%{transform:translateX(-70px)}100%{transform:translateX(250px)}}
-.ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease-out forwards}
-.l2{animation-delay:.4s}.l3{animation-delay:.8s}
-.halo{animation:pulse 2.6s ease-in-out infinite}
-.s{animation:tw 2.4s ease-in-out infinite}
+text{font-family:'Inter','Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,'Ubuntu',Arial,sans-serif}
+.brand{font-family:'Plus Jakarta Sans','Segoe UI Variable Display','Segoe UI',-apple-system,BlinkMacSystemFont,'Ubuntu',Arial,sans-serif}
+@keyframes load{0%{transform:translateX(-56px)}100%{transform:translateX(150px)}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .bar{animation:load 1.6s ease-in-out infinite}
+.in{animation:rise .6s ease-out both}.in2{animation-delay:.15s}
 </style></head><body>
 <svg viewBox="0 0 720 405">
-<defs>
-<radialGradient id="bg" cx="0.75" cy="0.5" r="0.55"><stop offset="0" stop-color="#121a45"/><stop offset="1" stop-color="#121a45" stop-opacity="0"/></radialGradient>
-<clipPath id="track"><rect x="56" y="359" width="180" height="2" rx="1"/></clipPath>
-</defs>
-<rect width="720" height="405" fill="url(#bg)"/>
-<g fill="#fff"><circle class="s" cx="40" cy="40" r="1.2"/><circle class="s" style="animation-delay:.6s" cx="140" cy="300" r="1"/><circle class="s" style="animation-delay:1.1s" cx="260" cy="40" r="1.4"/><circle class="s" style="animation-delay:.3s" cx="320" cy="350" r="1"/><circle class="s" style="animation-delay:1.5s" cx="370" cy="70" r="1.2"/><circle class="s" style="animation-delay:.9s" cx="700" cy="60" r="1"/><circle class="s" style="animation-delay:1.8s" cx="690" cy="330" r="1.4"/><circle class="s" style="animation-delay:.4s" cx="480" cy="360" r="1"/><circle class="s" style="animation-delay:1.2s" cx="590" cy="40" r="1.2"/><circle class="s" style="animation-delay:.7s" cx="380" cy="220" r="1"/><circle class="s" style="animation-delay:1.4s" cx="200" cy="200" r="1"/></g>
-<g fill="none" stroke="#7dd3fc" stroke-width="1.2" stroke-linecap="round" opacity=".6">
-<path class="ln" pathLength="1" d="M430 110 H650 V280 H430 Z"/>
-<path class="ln l2" pathLength="1" d="M430 110 L540 200 L650 110"/>
-<path class="ln l3" pathLength="1" d="M430 280 L360 330 L300 318" opacity=".6"/>
+<defs><clipPath id="track"><rect x="290" y="344" width="140" height="3" rx="1.5"/></clipPath></defs>
+<g fill="none" stroke-width="1.5">
+<circle cx="360" cy="150" r="235" stroke="#F2F5FA"/><circle cx="360" cy="150" r="175" stroke="#EEF2F8"/><circle cx="360" cy="150" r="120" stroke="#E6EDF5"/>
 </g>
-<g fill="#7dd3fc"><circle class="halo" cx="430" cy="110" r="12"/><circle class="halo" cx="650" cy="110" r="12"/><circle class="halo" cx="650" cy="280" r="10"/><circle class="halo" cx="430" cy="280" r="10"/><circle class="halo" cx="540" cy="200" r="16" fill="#f5c76b"/></g>
-<g fill="#fff"><circle cx="430" cy="110" r="3.6"/><circle cx="650" cy="110" r="3.6"/><circle cx="650" cy="280" r="3"/><circle cx="430" cy="280" r="3"/><circle cx="360" cy="330" r="2.2" opacity=".8"/><circle cx="300" cy="318" r="1.8" opacity=".7"/></g>
-<circle cx="540" cy="200" r="5" fill="#fde68a"/>
-<text x="54" y="170" font-size="54" font-weight="600" fill="#fff" letter-spacing="-0.8">Universum</text>
-<text x="57" y="200" font-size="17" font-weight="500" fill="#7dd3fc" letter-spacing="7">EMAIL</text>
-<text x="56" y="346" font-size="12" fill="#a9b4d0">${tr('Pripájam kontá…')}</text>
-<rect x="56" y="359" width="180" height="2" rx="1" fill="#1a2244"/>
-<g clip-path="url(#track)"><rect class="bar" x="56" y="359" width="70" height="2" rx="1" fill="#f5c76b"/></g>
-<text x="692" y="386" text-anchor="end" font-size="11" fill="#8d98b8" letter-spacing=".4">${tr('verzia {0}', version)}</text>
+<g transform="translate(280.6 66.3) scale(.62)">
+  <g transform="rotate(-16 128 138)">
+    <path id="orb" d="M30 138 a98 40 0 1 0 196 0 a98 40 0 1 0 -196 0" fill="none" stroke="#CFD5F6" stroke-width="5"/>
+  </g>
+  <circle cx="120" cy="140" r="66" fill="none" stroke="#7EAEEA" stroke-width="24"/>
+  <g transform="rotate(-12 182 74)">
+    <rect x="150" y="52" width="64" height="46" rx="10" fill="#FFFFFF" stroke="#4E9E86" stroke-width="5"/>
+    <path d="M157 60 L182 78 L207 60" fill="none" stroke="#4E9E86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(-16 128 138)">
+    <circle r="10" fill="#F4C29C"><animateMotion dur="8s" repeatCount="indefinite" path="M30 138 a98 40 0 1 0 196 0 a98 40 0 1 0 -196 0"/></circle>
+  </g>
+</g>
+<text class="brand in" x="360" y="276" text-anchor="middle" font-size="40" font-weight="700" fill="#22304A" letter-spacing="-0.5">Orbita</text>
+<text class="in in2" x="360" y="300" text-anchor="middle" font-size="13" fill="#5B6884">${tr('pošta, kalendár a úlohy na jednej dráhe')}</text>
+<rect x="290" y="344" width="140" height="3" rx="1.5" fill="#E9EEF5"/>
+<g clip-path="url(#track)"><rect class="bar" x="290" y="344" width="56" height="3" rx="1.5" fill="#7EAEEA"/></g>
+<text x="360" y="366" text-anchor="middle" font-size="11.5" fill="#6B7790">${tr('Pripájam kontá…')}</text>
+<text x="704" y="394" text-anchor="end" font-size="11" fill="#6B7790">${CREDIT} · ${tr('verzia {0}', version)}</text>
 </svg></body></html>`;
 
 /** Zobrazí banner; vráti funkciu, ktorá ho zavrie (najskôr po minDuration ms). */
@@ -53,7 +59,7 @@ export function showSplash(minDuration = 1400): (after: () => void) => void {
     alwaysOnTop: process.platform !== 'darwin',
     show: false,
     center: true,
-    backgroundColor: '#05081a',
+    backgroundColor: '#FAFBFD',
     webPreferences: { sandbox: true, contextIsolation: true },
   });
   w.once('ready-to-show', () => w.show());

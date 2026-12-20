@@ -131,7 +131,7 @@ export async function unlockTouchId(): Promise<void> {
   const c = load();
   if (!c.touchId || !touchIdAvailable()) throw new UserError(tr('Touch ID nie je zapnuté.'));
   try {
-    await systemPreferences.promptTouchID(tr('odomknúť Universum eMail'));
+    await systemPreferences.promptTouchID(tr('odomknúť Orbitu'));
   } catch {
     throw new UserError(tr('Touch ID neoverilo odtlačok.'));
   }

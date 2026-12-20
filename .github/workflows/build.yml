@@ -187,7 +187,7 @@ jobs:
           npx electron-forge package --platform=darwin --arch=arm64 2>&1 | tee -a ci/mac.log
           src=$(ls -d out/*-darwin-arm64/*.app | head -1)
           stage="$RUNNER_TEMP/stage"; mkdir -p "$stage"
-          app="$stage/Universum eMail.app"
+          app="$stage/Orbita.app"
           ditto "$src" "$app"
           codesign --force --deep --sign - "$app" 2>&1 | tee -a ci/mac.log
           codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -5 | tee -a ci/mac.log
@@ -198,7 +198,7 @@ jobs:
           mkdir -p out/mac
           ditto -c -k --sequesterRsrc --keepParent "$app" "out/mac/UniversumEmail-macOS-${ver}.zip"
           ln -s /Applications "$stage/Aplikácie"
-          hdiutil create -volname "Universum eMail" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "out/mac/UniversumEmail-macOS-${ver}.dmg" 2>&1 | tee -a ci/mac.log
+          hdiutil create -volname "Orbita" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "out/mac/UniversumEmail-macOS-${ver}.dmg" 2>&1 | tee -a ci/mac.log
           ls -la out/mac | tee -a ci/mac.log
 
       - name: Dymový test na Macu
@@ -208,9 +208,9 @@ jobs:
           mnt=$(hdiutil attach -nobrowse -readonly "out/mac/UniversumEmail-macOS-${ver}.dmg" | tail -1 | awk -F'\t' '{print $NF}')
           echo "pripojené: $mnt" | tee ci/smoke.log
           rm -rf "$RUNNER_TEMP/apps"; mkdir -p "$RUNNER_TEMP/apps"
-          ditto "$mnt/Universum eMail.app" "$RUNNER_TEMP/apps/Universum eMail.app"
+          ditto "$mnt/Orbita.app" "$RUNNER_TEMP/apps/Orbita.app"
           hdiutil detach "$mnt" -quiet
-          "$RUNNER_TEMP/apps/Universum eMail.app/Contents/MacOS/MailKlient" --enable-logging=stderr >> ci/smoke.log 2>&1 &
+          "$RUNNER_TEMP/apps/Orbita.app/Contents/MacOS/MailKlient" --enable-logging=stderr >> ci/smoke.log 2>&1 &
           pid=$!
           sleep 25
           if kill -0 $pid 2>/dev/null; then echo "beží" | tee -a ci/smoke.log; kill $pid; exit 0; fi
@@ -266,7 +266,7 @@ jobs:
           set -eo pipefail
           npx electron-forge package --platform=darwin --arch=arm64
           src=$(ls -d out/*-darwin-arm64/*.app | head -1)
-          app="$(dirname "$src")/Universum eMail.app"
+          app="$(dirname "$src")/Orbita.app"
           mv "$src" "$app"
           tag=$(gh release list -R indygreg/apple-platform-rs --limit 60 --json tagName --jq '[.[] | select(.tagName|startswith("apple-codesign/"))][0].tagName')
           mkdir -p "$RUNNER_TEMP/rc"
