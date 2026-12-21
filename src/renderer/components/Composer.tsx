@@ -36,6 +36,8 @@ export interface ComposeInit {
   bcc?: string;
   draft?: DraftRef;
   files?: PickedFile[];
+  /** obnovené z lokálnej zálohy – zmeny ešte nie sú v Konceptoch */
+  restored?: boolean;
   importance?: boolean;
   receipt?: boolean;
   /** adresa odosielateľa (alias) */
@@ -63,7 +65,7 @@ export interface ComposerHandle {
   /** odložiť rozpísanú správu do samostatného okna (prázdnu len zavrieť); true = editor sa zavrel */
   park(): Promise<boolean>;
   /** zavrieť a nechať koncept v Konceptoch */
-  close(): void;
+  close(mode?: 'ask' | 'save'): void;
   /** uložiť koncept hneď (tlačidlo Uložiť, Ctrl+S) */
   saveDraft(): void;
   insertTemplate(id: string): void;
@@ -83,6 +85,50 @@ export interface ComposerState {
   sending: boolean;
   /** predmet (názov karty rozpísanej správy) */
   subject?: string;
+  /** koncept na serveri, ktorý táto rozpísaná správa práve upravuje */
+  draft?: DraftRef | null;
+  /** zmeny od posledného uloženia */
+  unsaved?: boolean;
+}
+
+/** lokálna záloha rozpísanej správy (len v tomto počítači, pre prípad pádu) – koncept na server ide len cez Uložiť */
+export interface ComposeBackup {
+  accountId: string;
+  fromEmail?: string;
+  kind: ComposeInit['kind'];
+  to: Contact[];
+  cc: Contact[];
+  bcc: Contact[];
+  subject: string;
+  html: string;
+  files: PickedFile[];
+  draft?: DraftRef | null;
+  at: string;
+}
+export const BACKUP_PREFIX = 'compose-backup:';
+export function listBackups(): Array<{ id: string; b: ComposeBackup }> {
+  const out: Array<{ id: string; b: ComposeBackup }> = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k?.startsWith(BACKUP_PREFIX)) continue;
+      try {
+        out.push({ id: k.slice(BACKUP_PREFIX.length), b: JSON.parse(localStorage.getItem(k) ?? '') as ComposeBackup });
+      } catch {
+        localStorage.removeItem(k);
+      }
+    }
+  } catch {
+    /* úložisko nedostupné */
+  }
+  return out.sort((a, b) => a.b.at.localeCompare(b.b.at));
+}
+export function dropBackup(id: string) {
+  try {
+    localStorage.removeItem(BACKUP_PREFIX + id);
+  } catch {
+    /* nič */
+  }
 }
 
 const FONTS = ['Aptos', 'Calibri', 'Arial', 'Segoe UI', 'Verdana', 'Georgia', 'Times New Roman', 'Courier New'];
@@ -288,6 +334,8 @@ export const Composer = forwardRef<
     standalone?: boolean;
     /** kontá na Zimbre: adresár firmy a Aktovka */
     zimbra?: Record<string, boolean>;
+    /** id lokálnej zálohy (karta rozpísanej správy) */
+    backupId?: string;
   }
 >(function Composer(props, ref) {
   const api = window.mailApi;
@@ -329,6 +377,24 @@ export const Composer = forwardRef<
   const [dragOver, setDragOver] = useState(false);
   const draft = useRef<DraftRef | null>(init.draft ?? null);
   const dirty = useRef(false);
+  // zmeny od posledného uloženia do Konceptov (koncept sa na server ukladá len ručne: Uložiť / Ctrl+S / pri zatvorení)
+  const [unsaved, setUnsaved] = useState(!!init.restored);
+  const unsavedRef = useRef(!!init.restored);
+  const backupDirty = useRef(!!init.restored);
+  const [askClose, setAskClose] = useState(false);
+  const markDirty = () => {
+    dirty.current = true;
+    backupDirty.current = true;
+    if (!unsavedRef.current) {
+      unsavedRef.current = true;
+      setUnsaved(true);
+    }
+  };
+  const markSaved = () => {
+    dirty.current = false;
+    unsavedRef.current = false;
+    setUnsaved(false);
+  };
   const saving = useRef<Promise<unknown>>(Promise.resolve());
   // stály kľúč rozpísanej správy (hlavička X-Universum-Draft) a konto, v ktorom je uložený koncept
   const draftKey = useRef(crypto.randomUUID());
@@ -388,7 +454,7 @@ export const Composer = forwardRef<
       },
     },
     onUpdate: () => {
-      dirty.current = true;
+      markDirty();
     },
   });
   const editorRef = useRef<Editor | null>(null);
@@ -437,21 +503,38 @@ export const Composer = forwardRef<
     };
   }, [to, cc, bcc, subject, files, priority, receipt, init, fromEmail, accountId, security, followUp, fwSkip]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // priebežné ukladanie konceptu (každých 30 s, ak sa niečo zmenilo; hneď cez Uložiť / Ctrl+S a pri zavretí)
+  // zmena príjemcov, predmetu, príloh = neuložené zmeny (prvé vykreslenie sa nepočíta)
+  const firstRun = useRef(true);
   useEffect(() => {
-    dirty.current = true;
-  }, [to, cc, bcc, subject, files, fromEmail]);
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    markDirty();
+  }, [to, cc, bcc, subject, files, fromEmail]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // koncept sa na server automaticky NEUKLADÁ (inak v Konceptoch vznikali desiatky verzií);
+  // len lokálna záloha v tomto počítači každých 10 s, aby sa text nestratil pri páde programu
+  const backupId = props.backupId ?? draftKey.current;
   useEffect(() => {
-    if (!api || !accountId || accountId === 'demo') return;
     const t = window.setInterval(() => {
-      if (!dirty.current || sending) return;
-      const input = buildInput();
-      if (!input || (!input.text.trim() && !input.to && !input.subject)) return;
-      dirty.current = false;
-      void saveDraftNow(input);
-    }, 30000);
+      if (!backupDirty.current) return;
+      const ed = editorRef.current;
+      if (!ed) return;
+      backupDirty.current = false;
+      const b: ComposeBackup = { accountId, fromEmail, kind: init.kind, to, cc, bcc, subject, html: ed.getHTML(), files, draft: draft.current, at: new Date().toISOString() };
+      try {
+        localStorage.setItem(BACKUP_PREFIX + backupId, JSON.stringify(b));
+      } catch {
+        /* plné úložisko – záloha sa vynechá */
+      }
+    }, 10_000);
     return () => window.clearInterval(t);
-  }, [api, accountId, buildInput, sending]);
+  }, [accountId, fromEmail, to, cc, bcc, subject, files, backupId, init.kind]);
+  const clearBackup = () => {
+    backupDirty.current = false;
+    dropBackup(backupId);
+  };
 
   /**
    * Uloží koncept (vždy po jednom – ďalšie uloženie čaká na predchádzajúce). Pri zmene odosielateľa sa koncept
@@ -470,6 +553,8 @@ export const Composer = forwardRef<
       if (r.ok && r.data) {
         draft.current = r.data;
         draftAcc.current = accountId;
+        markSaved();
+        clearBackup();
         setSavedAt(new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }));
         return true;
       }
@@ -481,8 +566,8 @@ export const Composer = forwardRef<
   }
 
   useEffect(() => {
-    props.onState({ importance, priority, receipt, savedAt, sending, security, followUp, subject });
-  }, [priority, receipt, savedAt, sending, security, followUp, subject]); // eslint-disable-line react-hooks/exhaustive-deps
+    props.onState({ importance, priority, receipt, savedAt, sending, security, followUp, subject, draft: draft.current, unsaved });
+  }, [priority, receipt, savedAt, sending, security, followUp, subject, unsaved]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Zmena odosielateľa: vymeniť podpis za podpis nového konta. */
   function changeAccount(id: string) {
@@ -550,6 +635,7 @@ export const Composer = forwardRef<
     setSending(false);
     if (!r.ok) return setError(`${r.error}${r.hint ? ` ${r.hint}` : ''}`);
     rememberContacts();
+    clearBackup();
     props.onQueued?.(r.data);
     props.onClose(
       at
@@ -582,12 +668,31 @@ export const Composer = forwardRef<
     return !to.length && !cc.length && !bcc.length && !subject.trim() && !files.length && (init.kind === 'new' ? !body : true) && !draft.current;
   };
 
-  /** X: zavrieť, rozpísaný text ostane ako koncept v priečinku Koncepty. */
-  async function closeKeep() {
-    if (!api || !accountId || accountId === 'demo' || isEmpty()) return props.onClose();
+  /**
+   * X / Esc: zavrieť. Bez zmien od posledného uloženia sa len zavrie; so zmenami sa opýta (Uložiť / Neukladať / Zrušiť).
+   * mode 'save' (Zavrieť všetky karty): zmeny uloží bez pýtania.
+   */
+  async function closeKeep(mode: 'ask' | 'save' = 'ask') {
+    if (!api || !accountId || accountId === 'demo' || isEmpty()) {
+      clearBackup();
+      return props.onClose();
+    }
+    if (!unsavedRef.current) {
+      clearBackup();
+      return props.onClose(draft.current ? tr('Rozpísaná správa je uložená v priečinku Koncepty.') : undefined);
+    }
+    if (mode === 'ask') return setAskClose(true);
+    await saveAndClose();
+  }
+  async function saveAndClose() {
     const input = buildInput();
     if (input && !(await saveDraftNow(input, true))) return;
+    clearBackup();
     props.onClose(tr('Rozpísaná správa je uložená v priečinku Koncepty.'));
+  }
+  function closeNoSave() {
+    clearBackup();
+    props.onClose(draft.current ? tr('Zmeny sa neuložili – v Konceptoch ostala posledná uložená verzia.') : tr('Rozpísaná správa zatvorená bez uloženia.'));
   }
 
   async function park(): Promise<boolean> {
@@ -601,6 +706,7 @@ export const Composer = forwardRef<
   async function discard() {
     await saving.current;
     if (draft.current && api) void api.deleteDraft(draftAcc.current || accountId, draft.current);
+    clearBackup();
     props.onClose(tr('Koncept zahodený.'));
   }
 
@@ -632,7 +738,7 @@ export const Composer = forwardRef<
     setFollowUp: (d) => setFollowUp(d),
     popOut: () => void popOut(),
     park: () => park(),
-    close: () => void closeKeep(),
+    close: (mode) => void closeKeep(mode),
     insertTemplate: (id) => insertTemplate(id),
     saveAsTemplate: () => {
       const ed = editorRef.current;
@@ -724,8 +830,24 @@ export const Composer = forwardRef<
             ×
           </button>
           <span className="grow" />
-          <span className="muted small">{savedAt ? (zimbraOn ? tr('Koncept uložený na serveri o {0}', savedAt) : tr('Koncept uložený {0}', savedAt)) : ''}</span>
+          <span className={`muted small ${unsaved ? 'draft-unsaved' : ''}`}>
+            {unsaved
+              ? tr('Neuložené zmeny – Ctrl+S uloží do Konceptov')
+              : savedAt
+                ? zimbraOn
+                  ? tr('Koncept uložený na serveri o {0}', savedAt)
+                  : tr('Koncept uložený {0}', savedAt)
+                : ''}
+          </span>
         </div>
+        {askClose && (
+          <div className="compose-ask" role="alertdialog" aria-label={tr('Uložiť zmeny?')}>
+            <span>{tr('Uložiť zmeny do Konceptov?')}</span>
+            <Button appearance="primary" size="small" onClick={() => { setAskClose(false); void saveAndClose(); }}>{tr('Uložiť')}</Button>
+            <Button size="small" onClick={() => { setAskClose(false); closeNoSave(); }}>{tr('Neukladať')}</Button>
+            <Button appearance="subtle" size="small" onClick={() => setAskClose(false)}>{tr('Zrušiť')}</Button>
+          </div>
+        )}
         <div className="composer-head">
           <div className="rcpt-row">
             <span className="rcpt-label">{tr('Od')}</span>

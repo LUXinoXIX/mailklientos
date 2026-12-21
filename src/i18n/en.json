@@ -1781,5 +1781,15 @@
 "Veľkosť zobrazenia": "Zoom",
 "Väčšie / menšie: Ctrl + / Ctrl −": "Larger / smaller: Ctrl + / Ctrl −",
 "Veľkosť zobrazenia: {0} %": "Zoom: {0} %",
-"Farby podľa konta": "Colours by account"
+"Farby podľa konta": "Colours by account",
+"skončila": "ended",
+"Neuložené zmeny – Ctrl+S uloží do Konceptov": "Unsaved changes – Ctrl+S saves to Drafts",
+"Uložiť zmeny?": "Save changes?",
+"Uložiť zmeny do Konceptov?": "Save changes to Drafts?",
+"Neukladať": "Don't save",
+"Zmeny sa neuložili – v Konceptoch ostala posledná uložená verzia.": "Changes were not saved – the last saved version stays in Drafts.",
+"Rozpísaná správa zatvorená bez uloženia.": "Message closed without saving.",
+"Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov": "Close – asks whether to save unsaved changes to Drafts",
+"Tento koncept už máš otvorený.": "This draft is already open.",
+"Neuložené rozpísané správy z minula: {0}": "Unsaved messages from last time: {0}"
 }

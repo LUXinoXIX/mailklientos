@@ -1781,5 +1781,15 @@
 "Veľkosť zobrazenia": "Масштаб",
 "Väčšie / menšie: Ctrl + / Ctrl −": "Більше / менше: Ctrl + / Ctrl −",
 "Veľkosť zobrazenia: {0} %": "Масштаб: {0} %",
-"Farby podľa konta": "Кольори за обліковим записом"
+"Farby podľa konta": "Кольори за обліковим записом",
+"skončila": "завершено",
+"Neuložené zmeny – Ctrl+S uloží do Konceptov": "Незбережені зміни – Ctrl+S збереже в Чернетки",
+"Uložiť zmeny?": "Зберегти зміни?",
+"Uložiť zmeny do Konceptov?": "Зберегти зміни в Чернетки?",
+"Neukladať": "Не зберігати",
+"Zmeny sa neuložili – v Konceptoch ostala posledná uložená verzia.": "Зміни не збережено – у Чернетках лишилася остання збережена версія.",
+"Rozpísaná správa zatvorená bez uloženia.": "Лист закрито без збереження.",
+"Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov": "Закрити – за незбережених змін запитає, чи зберегти їх у Чернетки",
+"Tento koncept už máš otvorený.": "Ця чернетка вже відкрита.",
+"Neuložené rozpísané správy z minula: {0}": "Незбережені листи з минулого разу: {0}"
 }

@@ -36,7 +36,8 @@ export function ZimbraTiles(props: {
   onBriefcase: () => void;
 }) {
   const { ooo, filters, docs } = props.info;
-  const on = !!ooo?.enabled;
+  const on = oooActive(ooo);
+  const expired = !!ooo?.enabled && !on;
   return (
     <>
       <div className="folder-section">Zimbra</div>
@@ -44,7 +45,7 @@ export function ZimbraTiles(props: {
         <button className={`ob-ztile ${on ? 'warm' : ''}`} onClick={() => props.onOpen('ooo')}>
           <WeatherSunny20Regular />
           <b>{tr('Neprítomnosť')}</b>
-          <span>{ooo ? (on ? tr('zapnutá') : tr('vypnutá')) : '…'}</span>
+          <span>{ooo ? (on ? tr('zapnutá') : expired ? tr('skončila') : tr('vypnutá')) : '…'}</span>
         </button>
         <button className="ob-ztile" onClick={() => props.onOpen('filters')}>
           <Filter20Regular />
@@ -67,9 +68,17 @@ export function ZimbraTiles(props: {
 }
 
 /** Pás v hornom riadku, keď je na serveri zapnutá automatická odpoveď. */
+/** automatická odpoveď naozaj beží: zapnutá a dátum „do“ ešte neuplynul (Zimbra po ňom neodpovedá) */
+export function oooActive(o: ServerOoo | null | undefined) {
+  if (!o?.enabled) return false;
+  if (!o.until) return true;
+  const end = new Date(`${o.until.slice(0, 10)}T23:59:59`);
+  return !(end.getTime() < Date.now());
+}
+
 export function OooPill(props: { accountId: string; ooo: ServerOoo | null; onChange: (o: ServerOoo) => void; onOpen: () => void; onStatus: (s: string) => void }) {
   const o = props.ooo;
-  if (!o?.enabled) return null;
+  if (!o || !oooActive(o)) return null;
   return (
     <div className="ob-ooo">
       <WeatherSunny20Regular />

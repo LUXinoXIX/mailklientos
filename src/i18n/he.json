@@ -1781,5 +1781,15 @@
 "Veľkosť zobrazenia": "גודל תצוגה",
 "Väčšie / menšie: Ctrl + / Ctrl −": "גדול / קטן יותר: Ctrl + / Ctrl −",
 "Veľkosť zobrazenia: {0} %": "גודל תצוגה: {0} %",
-"Farby podľa konta": "צבעים לפי חשבון"
+"Farby podľa konta": "צבעים לפי חשבון",
+"skončila": "הסתיימה",
+"Neuložené zmeny – Ctrl+S uloží do Konceptov": "שינויים שלא נשמרו – Ctrl+S שומר בטיוטות",
+"Uložiť zmeny?": "לשמור שינויים?",
+"Uložiť zmeny do Konceptov?": "לשמור את השינויים בטיוטות?",
+"Neukladať": "אל תשמור",
+"Zmeny sa neuložili – v Konceptoch ostala posledná uložená verzia.": "השינויים לא נשמרו – בטיוטות נשארה הגרסה השמורה האחרונה.",
+"Rozpísaná správa zatvorená bez uloženia.": "ההודעה נסגרה ללא שמירה.",
+"Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov": "סגור – אם יש שינויים שלא נשמרו, תישאל אם לשמור בטיוטות",
+"Tento koncept už máš otvorený.": "הטיוטה הזו כבר פתוחה.",
+"Neuložené rozpísané správy z minula: {0}": "הודעות שלא נשמרו מהפעם הקודמת: {0}"
 }

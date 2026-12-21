@@ -1781,5 +1781,15 @@
 "Veľkosť zobrazenia": "Powiększenie",
 "Väčšie / menšie: Ctrl + / Ctrl −": "Większe / mniejsze: Ctrl + / Ctrl −",
 "Veľkosť zobrazenia: {0} %": "Powiększenie: {0} %",
-"Farby podľa konta": "Kolory według konta"
+"Farby podľa konta": "Kolory według konta",
+"skončila": "zakończona",
+"Neuložené zmeny – Ctrl+S uloží do Konceptov": "Niezapisane zmiany – Ctrl+S zapisze w Wersjach roboczych",
+"Uložiť zmeny?": "Zapisać zmiany?",
+"Uložiť zmeny do Konceptov?": "Zapisać zmiany w Wersjach roboczych?",
+"Neukladať": "Nie zapisuj",
+"Zmeny sa neuložili – v Konceptoch ostala posledná uložená verzia.": "Zmian nie zapisano – w Wersjach roboczych została ostatnio zapisana wersja.",
+"Rozpísaná správa zatvorená bez uloženia.": "Wiadomość zamknięta bez zapisywania.",
+"Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov": "Zamknij – przy niezapisanych zmianach zapyta o zapis w Wersjach roboczych",
+"Tento koncept už máš otvorený.": "Ta wersja robocza jest już otwarta.",
+"Neuložené rozpísané správy z minula: {0}": "Niezapisane wiadomości z poprzedniej sesji: {0}"
 }

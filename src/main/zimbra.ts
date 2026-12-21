@@ -311,13 +311,18 @@ export async function getOoo(acc: AccountConfig): Promise<ServerOoo> {
 }
 
 export async function setOoo(acc: AccountConfig, o: ServerOoo) {
-  const pref = [
-    { name: 'zimbraPrefOutOfOfficeReplyEnabled', _content: o.enabled ? 'TRUE' : 'FALSE' },
-    { name: 'zimbraPrefOutOfOfficeReply', _content: o.reply },
-    { name: 'zimbraPrefOutOfOfficeFromDate', _content: genTime(o.from) },
-    { name: 'zimbraPrefOutOfOfficeUntilDate', _content: genTime(o.until, true) },
-  ];
-  await soap(acc, 'ModifyPrefs', 'urn:zimbraAccount', { pref });
+  // ModifyPrefsRequest číta páry kľúč–hodnota; v JSON formáte Zimbry sú v objekte „_attrs“
+  // (pole „pref“ s name/_content server ticho ignoroval – vypnutie sa neuložilo)
+  const _attrs: Record<string, string> = { zimbraPrefOutOfOfficeReplyEnabled: o.enabled ? 'TRUE' : 'FALSE' };
+  if (o.enabled) {
+    _attrs.zimbraPrefOutOfOfficeReply = o.reply;
+    _attrs.zimbraPrefOutOfOfficeFromDate = genTime(o.from);
+    _attrs.zimbraPrefOutOfOfficeUntilDate = genTime(o.until, true);
+  }
+  await soap(acc, 'ModifyPrefs', 'urn:zimbraAccount', { _attrs });
+  // kontrola: server zmenu naozaj uložil
+  const now = await getOoo(acc);
+  if (now.enabled !== o.enabled) throw new Error(o.enabled ? 'Server automatickú odpoveď nezapol.' : 'Server automatickú odpoveď nevypol.');
   return true as const;
 }
 
