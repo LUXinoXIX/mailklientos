@@ -6,7 +6,7 @@ import type { FolderInfo, JumpAction, MailApi, MessageFull, MessageSummary, Outb
 import { DEFAULT_SETTINGS, PIN_KEYWORD, categoriesOf, SEARCH_FIELDS, type SearchField, type AppSettings, type QuickStep, type SavedSearch, type Task } from '../core/settings';
 import { ALL, AccountRail } from './components/AccountRail';
 import { AccountDialog } from './components/AccountDialog';
-import { Composer, type ComposeInit, type ComposeKind, type ComposerHandle, type ComposerState } from './components/Composer';
+import { Composer, dropBackup, listBackups, type ComposeBackup, type ComposeInit, type ComposeKind, type ComposerHandle, type ComposerState } from './components/Composer';
 import type { Contact } from './components/RecipientField';
 import {
   M365View, MODULE_TITLES, baseKey, initialTabs, moduleUrl, tabTitle, type TabsState,
@@ -209,6 +209,9 @@ export function App() {
     setActiveDraft((a) => (a === key ? null : a));
   };
   const composerRefs = useRef<Record<number, ComposerHandle | null>>({});
+  const addrList = (l: { name?: string; email: string }[]) => l.map((c) => (c.name ? `"${c.name.replace(/"/g, '')}" <${c.email}>` : c.email)).join(', ');
+  // lokálne zálohy rozpísaných správ, ktoré ostali po páde / zatvorení programu (len hlavné okno)
+  const [backups, setBackups] = useState<Array<{ id: string; b: ComposeBackup }>>(() => (POP_COMPOSE || POP_VIEW || POP.get('second') === '1' ? [] : listBackups()));
   const composerRef = { current: activeDraft != null ? composerRefs.current[activeDraft] ?? null : null };
   const [composerStates, setComposerStates] = useState<Record<number, ComposerState>>({});
   const composerState: ComposerState = (activeDraft != null && composerStates[activeDraft]) || { importance: false, receipt: false, savedAt: null, sending: false };
@@ -1013,6 +1016,20 @@ export function App() {
   /** Koncept z priečinka Koncepty na úpravu (s prílohami). */
   async function editDraft(m: MessageSummary) {
     if (!api) return;
+    // koncept už je otvorený v karte (alebo ho karta práve upravuje) → len ju zobraziť, nič neprepísať
+    const open = drafts.find((d) => {
+      const cur = composerStates[d.key]?.draft ?? d.init.draft;
+      if ((d.init.accountId ?? '') !== m.accountId) return false;
+      if (cur && cur.folder === m.folder && cur.uid === m.uid) return true;
+      // staršia verzia tej istej rozpísanej správy (rovnaký predmet) – neotvárať druhú kópiu so starým textom
+      const subj = (composerStates[d.key]?.subject ?? '').trim();
+      return !!subj && subj === (m.subject ?? '').trim();
+    });
+    if (open) {
+      setActiveDraft(open.key);
+      setRibbonTab('message');
+      return setStatus(tr('Tento koncept už máš otvorený.'));
+    }
     setStatus(tr('Otváram koncept…'));
     const r = await api.openDraft(m.accountId, m.folder, m.uid);
     if (!r.ok) return setStatus(r.error);
@@ -2164,6 +2181,7 @@ export function App() {
                         composerRefs.current[d.key] = h;
                       }}
                       init={d.init}
+                      backupId={String(d.key)}
                       accounts={imapAccounts.filter((a) => a.id !== DEMO_ID).length ? imapAccounts.filter((a) => a.id !== DEMO_ID) : imapAccounts}
                       settings={settings}
                       contacts={contacts}
@@ -2309,7 +2327,7 @@ export function App() {
                       <button
                         className="draft-closeall"
                         title={tr('Zavrieť všetky rozpísané správy – uložia sa do Konceptov')}
-                        onClick={() => drafts.forEach((d) => composerRefs.current[d.key]?.close())}
+                        onClick={() => drafts.forEach((d) => composerRefs.current[d.key]?.close('save'))}
                       >
                         {tr('Zavrieť všetky ({0})', drafts.length)}
                       </button>
@@ -2331,16 +2349,21 @@ export function App() {
                             setActiveDraft(d.key);
                             setRibbonTab('message');
                           }}
-                          onAuxClick={(e) => e.button === 1 && composerRefs.current[d.key]?.close()}
+                          onAuxClick={(e) => {
+                            if (e.button !== 1) return;
+                            setActiveDraft(d.key);
+                            composerRefs.current[d.key]?.close();
+                          }}
                         >
                           <span className="pen" aria-hidden="true">✎</span>
                           <span className="t">{t}</span>
                           <button
                             className="x"
-                            aria-label={tr('Zavrieť {0} (uloží sa do Konceptov)', t)}
-                            title={tr('Zavrieť – rozpísaná správa sa uloží do Konceptov')}
+                            aria-label={tr('Zavrieť {0}', t)}
+                            title={tr('Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov')}
                             onClick={(e) => {
                               e.stopPropagation();
+                              setActiveDraft(d.key);
                               composerRefs.current[d.key]?.close();
                             }}
                           >
@@ -2408,6 +2431,36 @@ export function App() {
                 if (v.railOff) setStatus(tr('Pás aplikácií je vypnutý. Zapneš ho v nastaveniach konta (pravý klik na konto → Nastavenia).'));
               }}
             />
+          )}
+          {backups.length > 0 && !undo && (
+            <div className="undo-bar restore-bar" role="status">
+              <span>{tr('Neuložené rozpísané správy z minula: {0}', backups.length)}</span>
+              <button
+                className="undo-btn"
+                onClick={() => {
+                  for (const { id, b } of backups) {
+                    dropBackup(id);
+                    setCompose({
+                      init: { kind: 'new', accountId: b.accountId, to: addrList(b.to), cc: addrList(b.cc), bcc: addrList(b.bcc), subject: b.subject, html: b.html, files: b.files, draft: b.draft ?? undefined, restored: true },
+                      key: Date.now() + Math.random(),
+                    });
+                  }
+                  setBackups([]);
+                  setRibbonTab('message');
+                }}
+              >
+                {tr('Obnoviť')}
+              </button>
+              <button
+                className="undo-btn"
+                onClick={() => {
+                  backups.forEach((x) => dropBackup(x.id));
+                  setBackups([]);
+                }}
+              >
+                {tr('Zahodiť')}
+              </button>
+            </div>
           )}
           {undo && (
             <div className="undo-bar" role="status">

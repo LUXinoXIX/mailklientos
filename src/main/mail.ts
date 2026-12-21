@@ -793,11 +793,34 @@ export async function saveDraft(acc: AccountConfig, input: SendInput, prev?: Dra
       // posledné verzie v Konceptoch: nová verzia (ak server nevrátil UID) a staré verzie tej istej správy
       const box = c.mailbox;
       const exists = box && typeof box === 'object' ? box.exists : 0;
+      const sameId = (a?: string) => !!a && a.replace(/[<>\s]/g, '').toLowerCase() === messageId.replace(/[<>\s]/g, '').toLowerCase();
+      // 1) vyhľadanie na serveri podľa hlavičky (spoľahlivejšie než čítanie hlavičiek – niektoré servery ich vo FETCH nevrátia)
+      if (exists > 0 && key) {
+        try {
+          const keysToFind = new Set([key]);
+          if (prev && prev.folder === folder) {
+            for await (const m of c.fetch(String(prev.uid), { uid: true, headers: [DRAFT_HEADER] }, { uid: true })) {
+              const k = /x-universum-draft:\s*([\w-]+)/i.exec(m.headers ? m.headers.toString('utf8') : '')?.[1];
+              if (k) keysToFind.add(k);
+            }
+          }
+          for (const k of keysToFind) {
+            const found = await c.search({ header: { [DRAFT_HEADER]: k } }, { uid: true });
+            const list = Array.isArray(found) ? found.map(Number) : [];
+            // nová verzia má najvyššie UID (ak ho server po APPEND nevrátil)
+            if (!uid && k === key && list.length) uid = Math.max(...list);
+            for (const u of list) stale.add(u);
+          }
+        } catch (e) {
+          log('koncept: hľadanie verzií', String(e));
+        }
+      }
+      // 2) záloha: posledných 300 správ s hlavičkami
       if (exists > 0 && (key || !uid)) {
         const keys = new Set(key ? [key] : []);
         const seen: { uid: number; key: string }[] = [];
         for await (const m of c.fetch(`${Math.max(1, exists - 299)}:*`, { uid: true, envelope: true, headers: [DRAFT_HEADER] })) {
-          if (!uid && m.envelope?.messageId === messageId) uid = m.uid;
+          if (!uid && sameId(m.envelope?.messageId)) uid = m.uid;
           const h = m.headers ? m.headers.toString('utf8') : '';
           const k = /x-universum-draft:\s*([\w-]+)/i.exec(h)?.[1] ?? '';
           // pri úprave konceptu otvoreného z priečinka zdedíme jeho kľúč, aby sa zmazali aj jeho staršie verzie

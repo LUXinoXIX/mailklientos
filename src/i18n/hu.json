@@ -1781,5 +1781,15 @@
 "Veľkosť zobrazenia": "Nagyítás",
 "Väčšie / menšie: Ctrl + / Ctrl −": "Nagyobb / kisebb: Ctrl + / Ctrl −",
 "Veľkosť zobrazenia: {0} %": "Nagyítás: {0} %",
-"Farby podľa konta": "Színek fiókonként"
+"Farby podľa konta": "Színek fiókonként",
+"skončila": "lejárt",
+"Neuložené zmeny – Ctrl+S uloží do Konceptov": "Nem mentett módosítások – Ctrl+S menti a Piszkozatokba",
+"Uložiť zmeny?": "Menti a módosításokat?",
+"Uložiť zmeny do Konceptov?": "Menti a módosításokat a Piszkozatokba?",
+"Neukladať": "Ne mentse",
+"Zmeny sa neuložili – v Konceptoch ostala posledná uložená verzia.": "A módosítások nem lettek mentve – a Piszkozatokban az utolsó mentett változat maradt.",
+"Rozpísaná správa zatvorená bez uloženia.": "Az üzenet mentés nélkül bezárva.",
+"Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov": "Bezárás – nem mentett módosításoknál rákérdez a Piszkozatokba mentésre",
+"Tento koncept už máš otvorený.": "Ez a piszkozat már meg van nyitva.",
+"Neuložené rozpísané správy z minula: {0}": "Legutóbbi nem mentett üzenetek: {0}"
 }

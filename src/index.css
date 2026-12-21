@@ -1286,3 +1286,8 @@ button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--col
 .sum-size button.on { border-color: var(--colorBrandStroke1, var(--colorBrandBackground)); color: var(--colorBrandForeground1); }
 .sum-size button.on i { opacity: 1; }
 .sum-card .sum-h { display: flex; align-items: center; gap: 6px; }
+.compose-ask { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 12px 6px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, #F4C29C 28%, var(--colorNeutralBackground1)); border: 1px solid color-mix(in srgb, #E59A63 45%, transparent); font-size: 13px; }
+.compose-ask > span { margin-inline-end: auto; font-weight: 600; }
+.draft-unsaved { color: #B4570B !important; }
+.dark .draft-unsaved { color: #F4C29C !important; }
+.restore-bar .undo-btn + .undo-btn { opacity: .8; }

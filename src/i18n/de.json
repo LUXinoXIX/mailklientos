@@ -1781,5 +1781,15 @@
 "Veľkosť zobrazenia": "Zoom",
 "Väčšie / menšie: Ctrl + / Ctrl −": "Größer / kleiner: Strg + / Strg −",
 "Veľkosť zobrazenia: {0} %": "Zoom: {0} %",
-"Farby podľa konta": "Farben nach Konto"
+"Farby podľa konta": "Farben nach Konto",
+"skončila": "beendet",
+"Neuložené zmeny – Ctrl+S uloží do Konceptov": "Nicht gespeicherte Änderungen – Strg+S speichert in Entwürfe",
+"Uložiť zmeny?": "Änderungen speichern?",
+"Uložiť zmeny do Konceptov?": "Änderungen in Entwürfe speichern?",
+"Neukladať": "Nicht speichern",
+"Zmeny sa neuložili – v Konceptoch ostala posledná uložená verzia.": "Änderungen nicht gespeichert – in Entwürfe bleibt die zuletzt gespeicherte Version.",
+"Rozpísaná správa zatvorená bez uloženia.": "Nachricht ohne Speichern geschlossen.",
+"Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov": "Schließen – fragt bei ungespeicherten Änderungen, ob sie in Entwürfe gespeichert werden sollen",
+"Tento koncept už máš otvorený.": "Dieser Entwurf ist bereits geöffnet.",
+"Neuložené rozpísané správy z minula: {0}": "Nicht gespeicherte Nachrichten vom letzten Mal: {0}"
 }

@@ -1781,5 +1781,15 @@
 "Veľkosť zobrazenia": "Velikost zobrazení",
 "Väčšie / menšie: Ctrl + / Ctrl −": "Větší / menší: Ctrl + / Ctrl −",
 "Veľkosť zobrazenia: {0} %": "Velikost zobrazení: {0} %",
-"Farby podľa konta": "Barvy podle účtu"
+"Farby podľa konta": "Barvy podle účtu",
+"skončila": "skončila",
+"Neuložené zmeny – Ctrl+S uloží do Konceptov": "Neuložené změny – Ctrl+S uloží do Konceptů",
+"Uložiť zmeny?": "Uložit změny?",
+"Uložiť zmeny do Konceptov?": "Uložit změny do Konceptů?",
+"Neukladať": "Neukládat",
+"Zmeny sa neuložili – v Konceptoch ostala posledná uložená verzia.": "Změny se neuložily – v Konceptech zůstala poslední uložená verze.",
+"Rozpísaná správa zatvorená bez uloženia.": "Rozepsaná zpráva zavřena bez uložení.",
+"Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov": "Zavřít – při neuložených změnách se zeptá, zda je uložit do Konceptů",
+"Tento koncept už máš otvorený.": "Tento koncept už máte otevřený.",
+"Neuložené rozpísané správy z minula: {0}": "Neuložené rozepsané zprávy z minula: {0}"
 }
