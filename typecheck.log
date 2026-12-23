@@ -1,0 +1,4 @@
+
+> mailklient@1.0.17 typecheck
+> tsc --noEmit
+
