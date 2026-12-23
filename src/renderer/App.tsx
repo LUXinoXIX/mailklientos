@@ -1907,7 +1907,7 @@ export function App() {
             <div className="banner warn">{tr('Systémové úložisko hesiel nie je dostupné: heslá sa držia len do zatvorenia aplikácie.')}</div>
           )}
           <main
-            className={`body ${rightOpen ? 'with-right' : ''} ${railOff ? 'no-rail' : ''}`}
+            className={`body ${rightOpen ? 'with-right' : ''} ${railOff ? 'no-rail' : ''} ${drafts.length && curImapModule === 'mail' ? 'has-drafts' : ''}`}
             style={{
               // Orbita: prepínač modulov je mimo mriežky (dole pod priečinkami), stĺpec pásu odpadá
               ...(orbita && !activeM365
