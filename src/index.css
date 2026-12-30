@@ -1294,3 +1294,4 @@ button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--col
 /* Orbita: pri rozpísaných správach je dole lišta kariet – prepínač modulov ide nad ňu, aby neprekryl „Zavrieť všetky“ */
 .skin-orbita .body.has-drafts .rail.rail-dock { bottom: calc(var(--draftTabsH, 46px) + 10px); }
 .skin-orbita .draft-tabs { min-height: var(--draftTabsH, 46px); box-sizing: border-box; align-items: center; }
+.about-tm { line-height: 1.45; }

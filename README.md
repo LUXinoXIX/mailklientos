@@ -42,3 +42,13 @@ npm start
 
 Štruktúra: `src/core` (TLS a typy, bez Electronu), `src/main` (kontá, IMAP/SMTP, IPC),
 `src/preload.ts` (`window.mailApi`), `src/renderer` (React + Fluent UI).
+
+## Licencia a ochranné známky / License and trademarks
+
+Kód programu je pod licenciou MIT (súbor `LICENSE`). Knižnice tretích strán podliehajú svojim licenciám.
+
+Orbita is an independent open-source project and is not affiliated with, endorsed or sponsored by Synacor, Inc.,
+Microsoft, Google or Apple. Zimbra is a registered trademark of Synacor, Inc. Microsoft, Outlook, Microsoft 365,
+Teams and Edge are trademarks of the Microsoft group of companies; Gmail and Google are trademarks of Google LLC;
+Apple, Mac and iCloud are trademarks of Apple Inc. Other product names are trademarks of their respective owners
+and are used only to identify the services the program works with.

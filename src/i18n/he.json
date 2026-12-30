@@ -1791,5 +1791,7 @@
 "Rozpísaná správa zatvorená bez uloženia.": "ההודעה נסגרה ללא שמירה.",
 "Zavrieť – pri neuložených zmenách sa opýta, či ich uložiť do Konceptov": "סגור – אם יש שינויים שלא נשמרו, תישאל אם לשמור בטיוטות",
 "Tento koncept už máš otvorený.": "הטיוטה הזו כבר פתוחה.",
-"Neuložené rozpísané správy z minula: {0}": "הודעות שלא נשמרו מהפעם הקודמת: {0}"
+"Neuložené rozpísané správy z minula: {0}": "הודעות שלא נשמרו מהפעם הקודמת: {0}",
+"Ochranné známky": "סימנים מסחריים",
+"Orbita je nezávislý open-source projekt a nie je prepojený so spoločnosťami Synacor, Microsoft, Google ani Apple, ani nimi schválený či sponzorovaný. Zimbra je registrovaná ochranná známka spoločnosti Synacor, Inc. Microsoft, Outlook, Microsoft 365, Teams a Edge sú ochranné známky skupiny spoločností Microsoft; Gmail a Google sú ochranné známky Google LLC; Apple, Mac a iCloud sú ochranné známky Apple Inc. Názvy sa používajú len na označenie služieb, s ktorými program spolupracuje.": "Orbita היא פרויקט קוד פתוח עצמאי, שאינו קשור לחברות Synacor,‏ Microsoft,‏ Google או Apple, ואינו מאושר או ממומן על ידן. Zimbra היא סימן מסחרי רשום של Synacor, Inc.‏ Microsoft,‏ Outlook,‏ Microsoft 365,‏ Teams ו-Edge הם סימנים מסחריים של קבוצת החברות Microsoft;‏ Gmail ו-Google הם סימנים מסחריים של Google LLC;‏ Apple,‏ Mac ו-iCloud הם סימנים מסחריים של Apple Inc. השמות משמשים רק לציון השירותים שהתוכנה עובדת איתם."
 }
