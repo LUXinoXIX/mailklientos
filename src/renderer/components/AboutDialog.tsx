@@ -61,6 +61,8 @@ export function AboutDialog(props: { onClose: () => void }) {
             </div>
             <div className="about-sec">{tr('Zdrojový kód')}</div>
             <div className="muted small">{tr('github.com/LUXinoXIX/mailklientos · knižnice tretích strán podliehajú svojim licenciám (MIT, Apache 2.0, LGPL, BSD).')}</div>
+            <div className="about-sec">{tr('Ochranné známky')}</div>
+            <div className="muted small about-tm">{tr('Orbita je nezávislý open-source projekt a nie je prepojený so spoločnosťami Synacor, Microsoft, Google ani Apple, ani nimi schválený či sponzorovaný. Zimbra je registrovaná ochranná známka spoločnosti Synacor, Inc. Microsoft, Outlook, Microsoft 365, Teams a Edge sú ochranné známky skupiny spoločností Microsoft; Gmail a Google sú ochranné známky Google LLC; Apple, Mac a iCloud sú ochranné známky Apple Inc. Názvy sa používajú len na označenie služieb, s ktorými program spolupracuje.')}</div>
           </DialogContent>
           <DialogActions>
             <Button appearance="primary" style={{ whiteSpace: 'nowrap' }} onClick={() => void window.mailApi?.updateCheck()}>{tr('Skontrolovať aktualizácie')}</Button>
