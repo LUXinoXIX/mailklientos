@@ -28,4 +28,6 @@ export interface ProbeResult {
   hint?: string;
   /** Odporúča sa zapnúť režim pre staré servery. */
   suggestLegacy?: boolean;
+  /** Server sa nedá dosiahnuť (bez siete, nedostupný), nie zlé nastavenie. */
+  offline?: boolean;
 }

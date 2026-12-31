@@ -3,38 +3,38 @@ import type { AccountConfig } from '../core/account';
 import { PIN_KEYWORD, ruleMatches, type Rule, type RuleAction } from '../core/settings';
 import * as cache from './cache';
 import { log } from './diagnostics';
-import * as mail from './mail';
+import * as offline from './offline';
 
 /** Vykoná akcie postupne; presun/archív/odstránenie ukončia reťaz (správa už v priečinku nie je). */
 export async function applyActions(acc: AccountConfig, folder: string, uids: number[], actions: RuleAction[]) {
   for (const a of actions) {
     switch (a.type) {
       case 'read':
-        await mail.setFlags(acc, folder, uids, { seen: true });
+        await offline.apply(acc, folder, uids, { kind: 'flags', seen: true });
         break;
       case 'unread':
-        await mail.setFlags(acc, folder, uids, { seen: false });
+        await offline.apply(acc, folder, uids, { kind: 'flags', seen: false });
         break;
       case 'flag':
-        await mail.setFlags(acc, folder, uids, { flagged: true });
+        await offline.apply(acc, folder, uids, { kind: 'flags', flagged: true });
         break;
       case 'category':
-        if (a.category) await mail.setKeywords(acc, folder, uids, [a.category], []);
+        if (a.category) await offline.apply(acc, folder, uids, { kind: 'keywords', add: [a.category], remove: [] });
         break;
       case 'pin':
-        await mail.setKeywords(acc, folder, uids, [PIN_KEYWORD], []);
+        await offline.apply(acc, folder, uids, { kind: 'keywords', add: [PIN_KEYWORD], remove: [] });
         break;
       case 'move':
         if (a.folder && a.folder !== folder) {
-          await mail.moveMessages(acc, folder, uids, a.folder);
+          await offline.apply(acc, folder, uids, { kind: 'move', dest: a.folder });
           return;
         }
         break;
       case 'archive':
-        await mail.archiveMessages(acc, folder, uids);
+        await offline.apply(acc, folder, uids, { kind: 'archive' });
         return;
       case 'delete':
-        await mail.deleteMessages(acc, folder, uids);
+        await offline.apply(acc, folder, uids, { kind: 'delete' });
         return;
     }
   }

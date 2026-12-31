@@ -13,6 +13,7 @@ import {
 import { SignatureEditor } from './SignatureEditor';
 
 import { tr } from '../../core/i18n';
+import { HelpButton } from '../help';
 export type OrganizeTab = 'rules' | 'quick' | 'categories' | 'searches' | 'vacation';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -97,7 +98,7 @@ export function OrganizeDialog(props: {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 980, width: '92vw' }}>
         <DialogBody style={{ display: 'flex', flexDirection: 'column', maxHeight: '86vh' }}>
-          <DialogTitle>{tr('Organizácia pošty')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="posta" />}>{tr('Organizácia pošty')}</DialogTitle>
           <DialogContent style={{ overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as OrganizeTab)}>
               <Tab value="rules">{tr('Pravidlá')}</Tab>

@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { registerIpc, setComposeWindowFactory } from './main/ipc';
 import { startOutbox } from './main/outbox';
+import { startOffline } from './main/offline';
+import { startPrefetch } from './main/prefetch';
 import { startUpdater } from './main/updater';
 import { showSplash } from './main/splash';
 import { startAutoLock } from './main/applock';
@@ -12,12 +14,13 @@ import { isQuitting, markQuitting, setupTray, startFollowUps } from './main/extr
 import { loadSettings } from './main/settings';
 import { closeAllConnections } from './main/mail';
 import { startSnoozeTimer } from './main/snooze';
-import { reconnectWatchers, stopAllWatchers, syncWatchers } from './main/watch';
+import { reconnectWatchers, stopAllWatchers, syncWatchers, wakeWatcher } from './main/watch';
 import { attachWindow } from './main/webviews';
 import { applyRenderingSwitches, log, watchProcesses } from './main/diagnostics';
 import { handleSquirrelEvent } from './main/squirrel';
 import { getMainWindow, setMainWindow } from './main/mainwin';
 import { attachContextMenu } from './main/contextmenu';
+import { openHelp } from './main/help';
 import { APP_USER_MODEL_ID, applyWindowIdentity, jumpFromArgv, setPendingJump, setupJumpList } from './main/jumplist';
 
 import { tr, lang } from './core/i18n';
@@ -210,6 +213,11 @@ app.whenReady().then(() => {
             { role: 'front', label: tr('Všetko dopredu') },
           ],
         },
+        {
+          role: 'help',
+          label: tr('Pomocník'),
+          submenu: [{ label: tr('Pomocník Orbita'), accelerator: 'F1', click: () => openHelp() }],
+        },
       ]),
     );
   } else {
@@ -227,6 +235,8 @@ app.whenReady().then(() => {
   createWindow();
   // Windows: kontextové menu ikony na paneli úloh (Pošta, Kalendár, Nová správa…)
   setupJumpList();
+  startOffline(reconnectWatchers, wakeWatcher);
+  startPrefetch();
   syncWatchers();
   startSnoozeTimer();
   startOutbox();

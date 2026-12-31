@@ -12,7 +12,7 @@ module.exports = {
     icon: 'assets/icon',
     // ikona pre oznamovaciu oblasť (tray) a ikony ponuky na paneli úloh (jump) – mimo asar, v priečinku resources
     // licencie pribalených písiem (SIL OFL 1.1) idú s programom
-    extraResource: ['assets/tray.png', 'assets/jump', 'src/renderer/fonts/OFL-Inter.txt', 'src/renderer/fonts/OFL-PlusJakartaSans.txt'],
+    extraResource: ['assets/tray.png', 'assets/jump', 'assets/help', 'src/renderer/fonts/OFL-Inter.txt', 'src/renderer/fonts/OFL-PlusJakartaSans.txt'],
     // macOS: názov v Docku, Finderi a v hornom menu (priečinok nastavení ostáva podľa productName)
     extendInfo: {
       // CFBundleName nemeniť – Electron podľa neho hľadá pomocné procesy („MailKlient Helper“)

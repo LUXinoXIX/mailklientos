@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<title>Orbita – Pomocník</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">O</div>
+  <h1>Orbita – Pomocník</h1>
+  <div class="grow"></div>
+  <button id="back" type="button">‹ Späť</button>
+  <button id="print" type="button">Tlačiť</button>
+  <a class="btn" id="other-lang" data-base="../en/index.html" href="../en/index.html">English</a>
+</header>
+<nav>
+  <input id="q" type="search" placeholder="Hľadať v návode… (Ctrl+F)" aria-label="Hľadať v návode">
+  <div id="toc"></div>
+</nav>
+<main>
+<div id="results" hidden data-empty="Nič sa nenašlo. Skús iné slovo."></div>
+
+<section id="zaciname">
+  <h2>Začíname</h2>
+  <p class="lead">Orbita spája poštu, kalendár, úlohy a kontakty z viacerých kont v jednom okne.</p>
+  <h3>Pridanie konta</h3>
+  <ol>
+    <li>Klikni na <b>+</b> v páse kont úplne vľavo, alebo na ozubené koliesko → <b>Pridať konto…</b></li>
+    <li>Vyber typ konta:
+      <ul>
+        <li><b>E-mail (IMAP / SMTP)</b> – Zimbra, firemný server, väčšina poskytovateľov. Plnohodnotný klient priamo v programe.</li>
+        <li><b>Gmail (Google)</b> – prihlásenie cez Google alebo heslo pre aplikácie.</li>
+        <li><b>Outlook – firemný (Microsoft 365)</b> a <b>Outlook – osobný</b> – Outlook na webe vložený v okne, aj s aplikáciami Teams, Word, Excel…</li>
+        <li><b>Webmail</b> – ľubovoľná webová pošta (napr. mail.firma.sk) ako stránka v okne.</li>
+      </ul>
+    </li>
+    <li>Pri IMAP zadaj e-mail a heslo a klikni <b>Zistiť automaticky</b> – program doplní servery a zabezpečenie.</li>
+  </ol>
+  <figure><img src="../img/sk/zaciname.jpg" alt="Dialóg Pridať konto"><figcaption>Výber typu konta.</figcaption></figure>
+  <div class="note">Staršie servery (napr. Zimbra s vlastným certifikátom) program podporuje: pri prvom pripojení ukáže odtlačok certifikátu a opýta sa, či mu dôveruješ.</div>
+  <h3>Pás kont</h3>
+  <p>Každé konto má vľavo vlastnú ikonu a farbu. Klik konto otvorí, pravý klik ponúkne nastavenia. Poradie zmeníš ťahaním. Šípka <b>»</b> rozbalí zoznam kont s menami, špendlík ho pripne natrvalo.</p>
+  <div class="tip">Tlačidlo <b>?</b> v nadpise okien s nastaveniami otvorí Pomocník priamo na príslušnej kapitole. Kedykoľvek funguje aj kláves <kbd>F1</kbd>.</div>
+</section>
+
+<section id="posta">
+  <h2>Pošta</h2>
+  <p class="lead">Priečinky vľavo, zoznam správ v strede, otvorená správa vpravo.</p>
+  <figure><img src="../img/sk/posta.jpg" alt="Pošta s otvorenou správou"><figcaption>Otvorená správa s prílohami a rýchlou odpoveďou dole.</figcaption></figure>
+  <h3>Zoznam správ</h3>
+  <ul>
+    <li>Karty <b>Všetky</b>, <b>Neprečítané</b> a <b>Označené</b> (s vlajkou).</li>
+    <li>Pri prejdení myšou sa v riadku ukážu ikony: prečítané, kôš, špendlík (pripnutá správa ostane navrchu) a vlajka.</li>
+    <li><b>Podľa: Dátum</b> – zoradenie podľa dátumu, odosielateľa, predmetu, kategórie, vlajky.</li>
+    <li>Viac správ vyberieš <kbd>Ctrl</kbd>+klik, <kbd>Shift</kbd>+klik alebo <kbd>Shift</kbd>+šípky. Akcie (odstrániť, presunúť, vlajka…) platia pre celý výber.</li>
+    <li>Správu presunieš pretiahnutím na priečinok. Pravý klik ponúkne všetky akcie.</li>
+    <li>Dvojklik otvorí správu v samostatnom okne, <kbd>Shift</kbd>+dvojklik na karte.</li>
+  </ul>
+  <h3>Prílohy</h3>
+  <p>Prílohy sú karty pod hlavičkou správy. <b>Náhľad</b> (oko) ich ukáže v programe, <b>Uložiť</b> ich uloží. Pred otvorením cudzieho súboru program upozorní; spustiteľné a maskované súbory (napr. faktura.pdf.exe) neotvorí vôbec, dajú sa len uložiť.</p>
+  <h3>Hľadanie</h3>
+  <p>Pole hľadania hore hľadá v uloženej pošte a automaticky aj na serveri. Šípka vedľa poľa ponúkne, kde hľadať (predmet, text, odosielateľ…) a nedávne hľadania.</p>
+  <h3>Práca bez internetu</h3>
+  <p>Orbita si Doručenú poštu a Odoslané za posledné dni (predvolene 30) stiahne do počítača, takže ich môžeš čítať aj bez pripojenia. Počet dní nastavíš v ozubenom kolieske → <b>Pošta bez internetu</b>.</p>
+  <ul>
+    <li>Bez pripojenia sa nad stavovým riadkom ukáže pruh <b>Bez pripojenia</b> so zoznamom čakajúcich zmien.</li>
+    <li>Prečítané, vlajky, kategórie, presuny a mazanie sa urobia hneď v programe a na server sa prenesú po pripojení.</li>
+    <li>Odoslaná správa počká a odošle sa hneď, ako bude internet.</li>
+    <li>Koncept bez pripojenia ostane len v lokálnej zálohe; na server ho ulož po pripojení (<kbd>Ctrl</kbd>+<kbd>S</kbd>).</li>
+  </ul>
+  <h3>Organizácia pošty</h3>
+  <p>V okne <b>Organizácia pošty</b> nastavíš pravidlá (automatické triedenie), rýchle kroky, kategórie s farbami a uložené hľadania. Správu môžeš aj <b>odložiť</b> – vráti sa do Doručenej pošty v zvolenom čase.</p>
+</section>
+
+<section id="pisanie">
+  <h2>Písanie a koncepty</h2>
+  <p class="lead">Nová správa a odpoveď sa píšu priamo v okne vpravo; rozpísané správy sú karty dole.</p>
+  <figure><img src="../img/sk/pisanie.jpg" alt="Písanie novej správy"><figcaption>Rozpísaná správa s panelom formátovania.</figcaption></figure>
+  <h3>Koncepty – ukladáš ty</h3>
+  <ul>
+    <li>Koncept sa na server uloží len cez ikonu diskety alebo <kbd>Ctrl</kbd>+<kbd>S</kbd>. V hlavičke vidíš „Neuložené zmeny“ alebo „Koncept uložený na serveri o …“.</li>
+    <li>Pri zatvorení neuloženej správy sa program opýta: <b>Uložiť / Neukladať / Zrušiť</b>.</li>
+    <li>Program si rozpísaný text každých 10 sekúnd zálohuje na tomto počítači. Ak by spadol, pri ďalšom štarte ponúkne <b>Obnoviť</b>.</li>
+    <li>Viac rozpísaných správ naraz = viac kariet dole; „Zavrieť všetky“ ich uloží do Konceptov.</li>
+  </ul>
+  <h3>Príjemcovia, prílohy, podpis</h3>
+  <ul>
+    <li>Adresy sa dopĺňajú zo všetkých kontaktov, z adresára firmy (Zimbra) aj z naposledy použitých.</li>
+    <li>Prílohu pridáš tlačidlom alebo pretiahnutím súboru. Pretiahnutá správa zo zoznamu sa priloží ako .eml.</li>
+    <li>Podpisy (aj s logom) nastavíš v ozubenom kolieske → <b>Podpisy…</b>; pre každé konto zvlášť.</li>
+    <li>Pri slove „príloha“ bez prílohy program pred odoslaním upozorní.</li>
+  </ul>
+  <h3>Odoslanie</h3>
+  <p><kbd>Ctrl</kbd>+<kbd>Enter</kbd> odošle. Ešte 10 sekúnd môžeš kliknúť <b>Späť</b>. <b>Odoslať neskôr</b> naplánuje odoslanie (program musí byť vtedy spustený). Dôležitosť nastavíš tlačidlom <b>!</b> v hlavičke.</p>
+  <h3>Poslať ďalej</h3>
+  <p>Šípka pri „Poslať ďalej“ ponúka: bežne (s citáciou), ako prílohu (.eml) alebo ako originál (presmerovanie bez zmeny).</p>
+</section>
+
+<section id="kalendar">
+  <h2>Kalendár</h2>
+  <p class="lead">Kalendáre zo servera (Zimbra, CalDAV, Google), lokálne kalendáre aj odbery z odkazu.</p>
+  <figure><img src="../img/sk/kalendar.jpg" alt="Kalendár – pracovný týždeň"><figcaption>Pracovný týždeň s mierkou 30 minút.</figcaption></figure>
+  <ul>
+    <li>Zobrazenie <b>Deň, Pracovný týždeň, Týždeň, Mesiac</b>. Mierka (60 až 5 minút) a priblíženie (aj <kbd>Ctrl</kbd>+koliesko).</li>
+    <li>Klik do prázdneho políčka vytvorí udalosť. Udalosť presunieš ťahaním, dĺžku zmeníš ťahaním za spodný okraj.</li>
+    <li>V udalosti pridáš účastníkov, zasadačku (Zimbra), formátovaný popis a <b>online schôdzu</b> – Teams cez Outlook konto alebo Jitsi.</li>
+    <li>Pozvánky v pošte majú tlačidlá <b>Prijať / Predbežne / Odmietnuť</b>; odpoveď si program pamätá.</li>
+    <li><b>+ Odber z adresy</b> pridá kalendár z odkazu iCal/webcal (sviatky, rozvrh, verejný kalendár) – len na čítanie.</li>
+    <li><b>Importovať súbor .ics</b> nahrá udalosti zo súboru do zvoleného kalendára.</li>
+  </ul>
+  <div class="tip">Kalendár a úlohy môžeš mať aj priamo pri pošte – karta Zobrazenie → „Kalendár pri pošte“.</div>
+</section>
+
+<section id="ulohy-kontakty">
+  <h2>Úlohy a kontakty</h2>
+  <p class="lead">Spoločné pre všetky kontá.</p>
+  <figure><img src="../img/sk/kontakty.jpg" alt="Kontakty"><figcaption>Kontakty: lokálne, adresáre kont, adresár firmy a naposledy použité.</figcaption></figure>
+  <h3>Kontakty</h3>
+  <ul>
+    <li>Vľavo zdroje: <b>Lokálne (v programe)</b>, adresáre kont na serveri, <b>Adresár firmy</b> (Zimbra), <b>Naposledy použité</b>.</li>
+    <li>Ten istý človek v dvoch zdrojoch je jeden riadok s farebnými bodkami zdrojov.</li>
+    <li><b>Import</b>: vCard (Apple, Android, Google, Outlook), CSV z Outlooku aj Googlu – program rozpozná formát a ponúkne priradenie stĺpcov a zlúčenie duplicít.</li>
+    <li><b>Export</b>: vCard, CSV pre Outlook alebo Google.</li>
+  </ul>
+  <h3>Úlohy</h3>
+  <ul>
+    <li>Úloha s termínom; po termíne je červená. Odškrtnutím ju splníš.</li>
+    <li>Zo správy vytvoríš úlohu cez <b>Úloha</b> na páse (dnes, zajtra, budúci týždeň…).</li>
+    <li>„Pripomenúť, ak neodpovie“ – ak na tvoju správu nikto neodpovie do zvoleného počtu dní, program pripomenie a vytvorí úlohu.</li>
+  </ul>
+</section>
+
+<section id="suhrn">
+  <h2>Súhrn</h2>
+  <p class="lead">Úvodná stránka: čo ťa dnes čaká.</p>
+  <figure><img src="../img/sk/suhrn.jpg" alt="Súhrn"><figcaption>Súhrn v téme Orbita.</figcaption></figure>
+  <ul>
+    <li>Otvára sa ikonou domčeka hore v páse kont a po spustení programu.</li>
+    <li>Dlaždice: neprečítané, stretnutia dnes a zajtra (s tlačidlom Pripojiť sa), úlohy, správy s vlajkou, upozornenia; voliteľne Počasie, Správy (RSS) a Kalendáre z odkazu.</li>
+    <li><b>Upraviť súhrn</b>: zapnúť/vypnúť dlaždice, poradie ťahaním, šírku dlaždíc, počet stĺpcov, pozadie (tapeta alebo vlastný obrázok) a priehľadnosť blokov.</li>
+    <li>Súhrn sa dá úplne vypnúť v ozubenom kolieske.</li>
+  </ul>
+</section>
+
+<section id="zimbra">
+  <h2>Zimbra</h2>
+  <p class="lead">Pri konte na serveri Zimbra program využíva aj funkcie servera.</p>
+  <figure><img src="../img/sk/zimbra.jpg" alt="Dlaždice Zimbra" class="narrow"><figcaption>Dlaždice Zimbra pod priečinkami.</figcaption></figure>
+  <ul>
+    <li><b>Neprítomnosť</b> – automatická odpoveď na serveri (od–do, text). Keď je zapnutá, hore svieti pás „Automatická odpoveď do …“ s tlačidlom <b>Vypnúť</b>.</li>
+    <li><b>Filtre</b> – pravidlá na serveri (zapnúť, vypnúť, premenovať).</li>
+    <li><b>Aktovka</b> – súbory zo Zimbry priložíš k správe.</li>
+    <li><b>Heslo</b> – zmena hesla konta.</li>
+    <li><b>Adresár firmy</b> pri písaní, <b>asistent plánovania</b> (voľný čas kolegov) a <b>zasadačky</b> v udalostiach.</li>
+    <li>Zdieľané kalendáre a priečinky od kolegov, podpisy a identity, značky, dôveryhodní a blokovaní odosielatelia.</li>
+    <li>Ukazovateľ <b>Schránka</b> zobrazuje obsadené miesto; nad 95 % program upozorní.</li>
+  </ul>
+</section>
+
+<section id="vzhlad">
+  <h2>Nastavenia a vzhľad</h2>
+  <p class="lead">Všetko v ozubenom kolieske vľavo dole.</p>
+  <figure><img src="../img/sk/vzhlad.jpg" alt="Ponuka ozubeného kolieska s témami"><figcaption>Výber témy jedným klikom.</figcaption></figure>
+  <ul>
+    <li><b>Vzhľad (téma)</b> – Orbita svetlá/tmavá a ďalšie témy, <b>Vlastné témy…</b> (vlastné farby), <b>Farby podľa konta</b>.</li>
+    <li><b>Písmo</b> a <b>Veľkosť zobrazenia</b> (aj <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd>).</li>
+    <li><b>Jazyk / Language</b> – 9 jazykov, po zmene sa program reštartuje.</li>
+    <li><b>Exportovať / Importovať nastavenia</b> – prenos na iný počítač (aj Windows ↔ Mac). Heslá sa neprenášajú.</li>
+    <li><b>Pravý panel</b> (ikona vpravo hore) – vložené weby (napr. Copilot, WhatsApp), kalendáre z odkazu a spúšťanie programov; pre každé konto môže byť iný.</li>
+    <li><b>Nové okno</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>) – druhé okno programu, napr. na druhý monitor.</li>
+  </ul>
+</section>
+
+<section id="bezpecnost">
+  <h2>Bezpečnosť</h2>
+  <p class="lead">Zámok programu, šifrovanie a ochrana pred podvodnými správami.</p>
+  <figure><img src="../img/sk/bezpecnost.jpg" alt="Zámok programu"><figcaption>Nastavenie zámku programu.</figcaption></figure>
+  <h3>Zámok programu</h3>
+  <ul>
+    <li>Ozubené koliesko → <b>Zámok programu…</b>: PIN alebo heslo pri spustení, po nečinnosti, pri zamknutí počítača.</li>
+    <li>Ručne zamkneš <kbd>Ctrl</kbd>+<kbd>L</kbd>. Pošta sa sťahuje aj pri zamknutí.</li>
+    <li>Zabudnutý PIN: odomkneš heslom niektorého e-mailového konta alebo záchranným kódom. Nič sa nemaže.</li>
+  </ul>
+  <h3>Šifrovanie a podpis</h3>
+  <p>Ozubené koliesko → <b>Šifrovanie (PGP, S/MIME)…</b>. Pri písaní zvolíš podpis alebo šifrovanie na páse Správa. Podpis sa uzná za platný, len ak patrí odosielateľovi; certifikát kontaktu sa uloží automaticky len od dôveryhodnej autority, inak ho importuj ručne.</p>
+  <h3>Podozrivé správy</h3>
+  <p>Program upozorní, ak správa neprešla overením odosielateľa (SPF, DKIM, DMARC), ak sa meno a adresa nezhodujú alebo ak odkaz vedie inam, než ukazuje text. Vzdialené obrázky sú predvolene blokované.</p>
+</section>
+
+<section id="skratky">
+  <h2>Klávesové skratky</h2>
+  <p class="lead">Na Macu namiesto <kbd>Ctrl</kbd> použi <kbd>⌘</kbd>.</p>
+  <table>
+    <tr><th>Skratka</th><th>Čo urobí</th></tr>
+    <tr><td><kbd>F1</kbd></td><td>Pomocník</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nová správa</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td>Odpovedať / Odpovedať všetkým</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Poslať ďalej</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Odoslať (pri písaní)</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Uložiť koncept</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Q</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>Prečítané / neprečítané</td></tr>
+    <tr><td><kbd>Insert</kbd></td><td>Vlajka</td></tr>
+    <tr><td><kbd>Delete</kbd></td><td>Odstrániť (aj viac vybraných)</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Tlačiť</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd> (v téme Orbita aj <kbd>Ctrl</kbd>+<kbd>K</kbd>)</td><td>Hľadať</td></tr>
+    <tr><td><kbd>F9</kbd></td><td>Odoslať a prijať</td></tr>
+    <tr><td><kbd>Enter</kbd> / dvojklik</td><td>Otvoriť správu v okne (<kbd>Shift</kbd> = na karte)</td></tr>
+    <tr><td><kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></td><td>Rozšíriť výber správ</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>4</kbd></td><td>Pošta, Kalendár, Kontakty, Úlohy</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></td><td>Nové okno programu</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Zamknúť program</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></td><td>Väčšie / menšie / pôvodné zobrazenie</td></tr>
+  </table>
+  <footer>Orbita je nezávislý open-source projekt (licencia MIT). Zimbra je registrovaná ochranná známka spoločnosti Synacor, Inc.; Microsoft, Outlook, Microsoft 365 a Teams sú ochranné známky skupiny Microsoft; Gmail a Google sú ochranné známky Google LLC; Apple a Mac sú ochranné známky Apple Inc. Snímky obrazovky obsahujú len vymyslené údaje.</footer>
+</section>
+</main>
+<script src="../help.js"></script>
+</body>
+</html>

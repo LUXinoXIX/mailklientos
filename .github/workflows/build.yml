@@ -36,15 +36,9 @@ jobs:
       - name: Inštalácia závislostí
         run: |
           mkdir -p ci
-          # npm ci so zámkom; ak zámok nesedí s package.json (nové balíky), npm install ho aktualizuje
-          set +e +o pipefail
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund 2>&1 | tee ci/install.log
-            if [ ${PIPESTATUS[0]} -eq 0 ]; then exit 0; fi
-            echo "--- npm ci zlyhalo, skúšam npm install ---" | tee -a ci/install.log
-          fi
-          npm install --no-audit --no-fund 2>&1 | tee -a ci/install.log
-          exit ${PIPESTATUS[0]}
+          # len presne zamknuté verzie; ak zámok nesedí s package.json, zostavenie zlyhá (opraviť: npm install --package-lock-only)
+          set -o pipefail
+          npm ci --no-audit --no-fund 2>&1 | tee ci/install.log
 
       # Balík závislostí (bez binárky Electronu) pre kontrolu typov v prostredí Claude.
       - name: Balík závislostí pre vývoj
@@ -172,13 +166,9 @@ jobs:
       - name: Inštalácia závislostí
         run: |
           mkdir -p ci
-          set +e +o pipefail
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund 2>&1 | tee ci/install.log
-            if [ ${PIPESTATUS[0]} -eq 0 ]; then exit 0; fi
-          fi
-          npm install --no-audit --no-fund 2>&1 | tee -a ci/install.log
-          exit ${PIPESTATUS[0]}
+          # len presne zamknuté verzie; ak zámok nesedí s package.json, zostavenie zlyhá (opraviť: npm install --package-lock-only)
+          set -o pipefail
+          npm ci --no-audit --no-fund 2>&1 | tee ci/install.log
 
       - name: Zostavenie, podpis, DMG a ZIP
         run: |
@@ -258,7 +248,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Inštalácia závislostí
         run: |
-          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
       - name: macOS (Apple Silicon) – zostavenie a ad-hoc podpis
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

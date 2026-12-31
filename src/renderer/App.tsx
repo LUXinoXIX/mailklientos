@@ -2,8 +2,8 @@
 import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, FluentProvider, Input, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip } from '@fluentui/react-components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isGmail, isImap, isM365, type AccountPublic, type ImapAccountPublic, type M365Account } from '../core/account';
-import type { FolderInfo, JumpAction, MailApi, MessageFull, MessageSummary, OutboxItem } from '../core/api';
-import { DEFAULT_SETTINGS, PIN_KEYWORD, categoriesOf, SEARCH_FIELDS, type SearchField, type AppSettings, type QuickStep, type SavedSearch, type Task } from '../core/settings';
+import type { FolderInfo, JumpAction, MailApi, MessageFull, MessageSummary, OfflineState, OutboxItem } from '../core/api';
+import { DEFAULT_SETTINGS, OFFLINE_DAYS_DEFAULT, PIN_KEYWORD, categoriesOf, SEARCH_FIELDS, type SearchField, type AppSettings, type QuickStep, type SavedSearch, type Task } from '../core/settings';
 import { ALL, AccountRail } from './components/AccountRail';
 import { AccountDialog } from './components/AccountDialog';
 import { Composer, dropBackup, listBackups, type ComposeBackup, type ComposeInit, type ComposeKind, type ComposerHandle, type ComposerState } from './components/Composer';
@@ -48,6 +48,7 @@ const ALL_MODULES = '__all__';
 import { accountAccent, accountColor, BUILTIN_THEMES, getTheme, INTER_FONT, SYSTEM_FONT, themeById, themeVars, type ThemeKey } from './theme';
 
 import { tr, locale, isRtl } from '../core/i18n';
+import { openHelp, type HelpChapter } from './help';
 declare global {
   interface Window {
     mailApi?: MailApi;
@@ -185,6 +186,7 @@ export function App() {
   const [followupEv, setFollowupEv] = useState<{ subject: string; to: string; accountId: string } | null>(null);
   const [searchAll, setSearchAll] = useState(false);
   const [outboxTick, setOutboxTick] = useState(0);
+  const [offlineState, setOfflineState] = useState<OfflineState>({ down: [], changes: 0, waiting: 0 });
   const [scheduled, setScheduled] = useState<OutboxItem[]>([]);
   const [status, setStatus] = useState('');
   const [transfer, setTransfer] = useState<null | 'export' | 'import'>(null);
@@ -223,6 +225,7 @@ export function App() {
   // stabilita vykresľovania: stav akcelerácie, pády GPU, chyby rozhrania do záznamu
   useEffect(() => {
     if (!api) return;
+    void api.offlineState?.().then((r) => r.ok && setOfflineState(r.data));
     void api.gpuDisabled().then((r) => r.ok && setGpuOff(r.data));
     void api.gpuForced().then((r) => r.ok && setGpuForced(r.data));
     const onErr = (e: ErrorEvent) => void api.logError(`${e.message} @ ${e.filename}:${e.lineno}`);
@@ -240,6 +243,14 @@ export function App() {
         setUndo((u) => (u?.id === ev.id ? null : u));
         setStatus(ev.savedToSent ? tr('Odoslané: {0} (uložené do Odoslaných).', ev.subject) : tr('Odoslané: {0}.', ev.subject));
         setOutboxTick((t) => t + 1);
+      } else if (ev.type === 'outbox-waiting') {
+        setUndo((u) => (u?.id === ev.id ? null : u));
+        setStatus(tr('Bez pripojenia – správa „{0}“ sa odošle hneď po pripojení.', ev.subject || tr('(bez predmetu)')));
+        setOutboxTick((t) => t + 1);
+      } else if (ev.type === 'offline-changed') {
+        void api.offlineState().then((r) => r.ok && setOfflineState(r.data));
+      } else if (ev.type === 'offline-dropped') {
+        setStatus(tr('Zmeny urobené bez pripojenia, ktoré server nepovolil: {0}. Zoznam ukazuje stav zo servera.', ev.count));
       } else if (ev.type === 'outbox-failed') {
         setUndo((u) => (u?.id === ev.id ? null : u));
         setStatus(tr('Správu „{0}“ sa nepodarilo odoslať: {1} Skúsim znova o 5 minút.', ev.subject, ev.error));
@@ -1259,6 +1270,12 @@ export function App() {
     const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
+    if (e.key === 'F1') {
+      e.preventDefault();
+      const m = imapModule[activeImap?.id ?? ALL_MODULES] ?? 'mail';
+      const ch: HelpChapter = composeView ? 'pisanie' : activeM365 ? 'zaciname' : m === 'calendar' ? 'kalendar' : m === 'mail' ? 'posta' : 'ulohy-kontakty';
+      return openHelp(ch);
+    }
     if (ctrl && e.key === 'Enter' && composeView) return e.preventDefault(), composerRef.current?.send();
     if (ctrl && k === 'e') return e.preventDefault(), document.querySelector<HTMLInputElement>('.topbar-search input')?.focus();
     // veľkosť zobrazenia ako v prehliadači: Ctrl + / Ctrl − / Ctrl 0
@@ -1700,6 +1717,8 @@ export function App() {
           onFont={(f) => saveSettings({ ...settings, uiFont: f === 'auto' ? undefined : f })}
           zoom={settings.uiZoom}
           onZoom={(z) => saveSettings({ ...settings, uiZoom: z === 1 ? undefined : z })}
+          offlineDays={settings.offlineDays ?? OFFLINE_DAYS_DEFAULT}
+          onOfflineDays={(d) => saveSettings({ ...settings, offlineDays: d })}
           onMenuOpen={setMenuOverlay}
         />
         <div className={`workspace ${summaryOn ? 'with-summary' : ''}`}>
@@ -2146,7 +2165,7 @@ export function App() {
                     density={settings.density ?? 'comfortable'}
                     previewLine={!!settings.previewLine}
                     loading={listState.loading}
-                    error={listState.error}
+                    error={offlineState.down.length && messages.length ? undefined : listState.error}
                     selected={current}
                     colorOf={colorOf}
                     showsRecipient={showsRecipient}
@@ -2467,6 +2486,14 @@ export function App() {
               <span>{tr('Odosiela sa „')}{undo.subject || tr('(bez predmetu)')}“…</span>
               <button className="undo-btn" onClick={() => void undoSend()}>{tr('Späť')}</button>
               <span className="undo-timer" />
+            </div>
+          )}
+          {offlineState.down.length > 0 && (
+            <div className="offline-bar" role="status">
+              <strong>{tr('Bez pripojenia: {0}', offlineState.down.join(', '))}</strong>
+              <span>{tr('Zobrazujú sa správy uložené v počítači.')}</span>
+              {offlineState.waiting > 0 && <span>{tr('Po pripojení sa odošlú správy: {0}', offlineState.waiting)}</span>}
+              {offlineState.changes > 0 && <span>{tr('Zmeny čakajúce na server: {0}', offlineState.changes)}</span>}
             </div>
           )}
           <footer className="statusbar">

@@ -10,6 +10,7 @@ import type { FolderInfo, ServerOoo, ServerRule, ZShare } from '../../core/api';
 import type { AppSettings, Category, Signature } from '../../core/settings';
 
 import { tr } from '../../core/i18n';
+import { HelpButton } from '../help';
 export type ZimbraTab = 'ooo' | 'filters' | 'shares' | 'spam' | 'sync' | 'password';
 
 const FIELD_LABEL: Record<ServerRule['conds'][number]['field'], string> = {
@@ -112,7 +113,7 @@ export function ZimbraDialog(props: {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 900, width: '92vw' }}>
         <DialogBody style={{ display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
-          <DialogTitle>{tr('Zimbra –')}{' '}{props.account.name}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="zimbra" />}>{tr('Zimbra –')}{' '}{props.account.name}</DialogTitle>
           <DialogContent style={{ display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto' }}>
             <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as ZimbraTab)}>
               <Tab value="ooo">{tr('Neprítomnosť')}</Tab>

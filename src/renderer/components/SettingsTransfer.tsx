@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { BackupInfo } from '../../core/api';
 
 import { tr, locale } from '../../core/i18n';
+import { HelpButton } from '../help';
 const OS: Record<string, string> = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' };
 
 export function SettingsTransfer(props: { mode: 'export' | 'import'; onClose: () => void; onStatus: (s: string) => void }) {
@@ -57,7 +58,7 @@ export function SettingsTransfer(props: { mode: 'export' | 'import'; onClose: ()
     <Dialog open onOpenChange={(_, d) => !d.open && !busy && props.onClose()}>
       <DialogSurface style={{ maxWidth: 580 }}>
         <DialogBody>
-          <DialogTitle>{props.mode === 'export' ? tr('Exportovať nastavenia') : tr('Importovať nastavenia')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="vzhlad" />}>{props.mode === 'export' ? tr('Exportovať nastavenia') : tr('Importovať nastavenia')}</DialogTitle>
           <DialogContent className="dialog-content">
             {props.mode === 'export' ? (
               <>

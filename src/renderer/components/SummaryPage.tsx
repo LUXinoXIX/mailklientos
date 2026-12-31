@@ -225,7 +225,8 @@ export function SummaryPage(props: {
   const todayEv = (events ?? []).filter((e) => !e.allDay ? dayKey(new Date(e.start)) === today : e.start.slice(0, 10) <= today && e.end.slice(0, 10) > today || dayKey(new Date(e.start)) === today);
   const tomorrow = (events ?? []).filter((e) => !todayEv.includes(e));
   const openTasks = props.tasks.filter((t) => !t.done).sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999')).slice(0, 6);
-  const failed = outbox.filter((o) => o.retry);
+  const failed = outbox.filter((o) => o.retry && !o.waiting);
+  const waiting = outbox.filter((o) => o.waiting);
   const later = outbox.filter((o) => o.kind === 'later' && !o.retry);
   const fullBoxes = props.accounts.filter((a) => {
     const q = props.quota[a.id];
@@ -432,6 +433,7 @@ export function SummaryPage(props: {
       case 'notice': {
         const items: string[] = [];
         if (failed.length) items.push(tr('Neodoslané správy: {0} – skúsi sa znova (Odoslať a prijať)', failed.length));
+        if (waiting.length) items.push(tr('Po pripojení sa odošlú správy: {0}', waiting.length));
         if (later.length) items.push(tr('{0} naplánované na neskoršie odoslanie', later.length));
         for (const a of fullBoxes) items.push(tr('Schránka {0} je plná na {1} %', a.name, Math.round((props.quota[a.id]!.used / props.quota[a.id]!.limit) * 100)));
         if (totalUnread) items.push(tr('Spolu {0} neprečítaných správ', totalUnread));

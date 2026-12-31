@@ -344,6 +344,7 @@ body { overflow: hidden; }
 .date-input { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--colorNeutralStroke1); border-radius: 4px; }
 .attach-warn { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fff4ce; border-top: 1px solid #f1d47b; font-size: 13px; }
 .undo-bar { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 8px; background: #242424; color: #fff; font-size: 14px; overflow: hidden; }
+.offline-bar { flex: none; display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 6px 14px; font-size: 12px; background: #fff4ce; color: #3b2f00; border-top: 1px solid #e8d48a; }
 .undo-bar.pop { position: static; transform: none; margin: 40px auto; width: fit-content; }
 .undo-btn { border: 0; background: none; color: #8fd1ff; font: inherit; font-weight: 600; cursor: pointer; }
 .undo-timer { position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; background: #8fd1ff; animation: undo-shrink 10s linear forwards; width: 100%; }
@@ -1295,3 +1296,6 @@ button.ob-stat:hover { box-shadow: var(--ob-shadow), inset 0 0 0 1.5px var(--col
 .skin-orbita .body.has-drafts .rail.rail-dock { bottom: calc(var(--draftTabsH, 46px) + 10px); }
 .skin-orbita .draft-tabs { min-height: var(--draftTabsH, 46px); box-sizing: border-box; align-items: center; }
 .about-tm { line-height: 1.45; }
+
+/* Pomocník: tlačidlo ? v nadpise dialógov nastavení */
+.help-btn { min-width: 28px; width: 28px; height: 28px; border-radius: 50%; font-weight: 600; border: 1px solid var(--colorNeutralStroke1); }

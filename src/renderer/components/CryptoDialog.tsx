@@ -6,6 +6,7 @@ import type { ImapAccountPublic } from '../../core/account';
 import type { CryptoSummary } from '../../core/api';
 
 import { tr, locale } from '../../core/i18n';
+import { HelpButton } from '../help';
 const fp = (f: string) => f.replace(/(.{4})/g, '$1 ').trim();
 const date = (iso: string) => new Date(iso).toLocaleDateString(locale());
 
@@ -75,7 +76,7 @@ export function CryptoDialog(props: { accounts: ImapAccountPublic[]; onClose: ()
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 860, width: '92vw' }}>
         <DialogBody style={{ display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
-          <DialogTitle>{tr('Šifrovanie a podpis')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="bezpecnost" />}>{tr('Šifrovanie a podpis')}</DialogTitle>
           <DialogContent style={{ display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto' }}>
             <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as 'pgp' | 'smime')}>
               <Tab value="pgp">{tr('PGP (OpenPGP)')}</Tab>
@@ -157,7 +158,7 @@ export function CryptoDialog(props: { accounts: ImapAccountPublic[]; onClose: ()
                 <div className="folder-section">{tr('Certifikáty kontaktov')}</div>
                 {sum.smimeContacts.map((c) => (
                   <div key={c.subject + c.validTo} className="org-row crypto-row">
-                    <span className="grow">{c.subject} · {c.emails.join(', ')}<br /><span className="muted small">{tr('Vydal:')}{' '}{c.issuer}{' '}{tr('· platný do')}{' '}{date(c.validTo)}</span></span>
+                    <span className="grow">{c.subject} · {c.emails.join(', ')}{c.unverified ? tr(' – neoverený, na šifrovanie sa nepoužije') : ''}<br /><span className="muted small">{tr('Vydal:')}{' '}{c.issuer}{' '}{tr('· platný do')}{' '}{date(c.validTo)}</span></span>
                     <Button size="small" appearance="subtle" onClick={async () => { await api!.cryptoRemove('smimeContacts', c.subject + c.validTo); reload(); }}>{tr('Odstrániť')}</Button>
                   </div>
                 ))}

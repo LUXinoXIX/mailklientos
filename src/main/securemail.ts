@@ -26,6 +26,13 @@ export interface SecureInfo {
   signatureNote?: string;
 }
 
+/** Kto správu podpísal – na porovnanie s adresou Od (checkSigner). */
+export interface Signer {
+  emails: string[];
+  /** certifikát S/MIME, ktorý sa po overení uloží ku kontaktu */
+  cert?: forge.pki.Certificate;
+}
+
 const CRLF = '\r\n';
 const boundary = () => `----=_MailKlient_${crypto.randomBytes(12).toString('hex')}`;
 
@@ -247,7 +254,7 @@ export async function buildSecure(mail: Record<string, unknown>, opts: SecureOpt
     }
     if (opts.encrypt === 'smime') {
       const { certs, missing } = store.smimeCertsFor(recipients);
-      if (missing.length) throw new SecureError(tr('Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.', missing.join(', ')));
+      if (missing.length) throw new SecureError(tr('Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.', missing.join(', ')));
       entity = smimeEncryptEntity(entity, own ? [...certs, own.cert] : certs);
     }
   }
@@ -281,7 +288,7 @@ const DIGESTS: Record<string, 'sha1' | 'sha256' | 'sha384' | 'sha512'> = {
 };
 
 /** Overenie podpisu S/MIME (forge to sám nevie): odtlačok obsahu a podpis podpísaných atribútov. */
-function smimeVerify(content: string, p7der: string): SecureInfo {
+function smimeVerify(content: string, p7der: string, signer: Signer): SecureInfo {
   const info: SecureInfo = { signed: 'smime', signatureValid: false };
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -329,14 +336,15 @@ function smimeVerify(content: string, p7der: string): SecureInfo {
     } catch {
       info.trusted = false;
     }
-    if (info.signatureValid) store.smimeRemember(cert);
+    signer.emails = store.certInfo(cert).emails;
+    signer.cert = cert;
   } catch (e) {
     info.signatureNote = tr('Podpis sa nepodarilo overiť: {0}', (e as Error).message);
   }
   return info;
 }
 
-async function pgpVerify(content: string, armoredSig: string): Promise<SecureInfo> {
+async function pgpVerify(content: string, armoredSig: string, signer: Signer): Promise<SecureInfo> {
   const info: SecureInfo = { signed: 'pgp', signatureValid: false };
   try {
     const keys = await store.pgpAllPublic();
@@ -351,6 +359,7 @@ async function pgpVerify(content: string, armoredSig: string): Promise<SecureInf
       info.signatureValid = true;
       info.trusted = !!key;
       info.signer = key?.getUserIDs()[0] ?? tr('kľúč {0}', id);
+      signer.emails = store.emailsOf(key?.getUserIDs() ?? []);
     } catch (e) {
       if (!key) info.signatureNote = tr('Podpis kľúčom {0}, ktorý nemáte uložený – importujte verejný kľúč odosielateľa.', id);
       else info.signatureNote = tr('Podpis nesedí: {0}', (e as Error).message);
@@ -365,9 +374,10 @@ async function pgpVerify(content: string, armoredSig: string): Promise<SecureInf
  * Ak je správa šifrovaná alebo podpísaná, vráti zdroj na zobrazenie (dešifrovaný) a informácie o zabezpečení.
  * Hlavičky (Od, Predmet…) zostávajú z pôvodnej správy.
  */
-export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: SecureInfo }> {
+export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: SecureInfo; signer?: Signer }> {
   let raw = source.toString('binary');
   const info: SecureInfo = {};
+  const signer: Signer = { emails: [] };
   for (let depth = 0; depth < 3; depth++) {
     const { head, body } = splitHead(raw);
     const ct = headerValue(head, 'content-type');
@@ -381,10 +391,11 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
       try {
         const keys = await store.pgpAllPrivate();
         if (!keys.length) return { source, info: { ...info, decryptError: tr('Správa je zašifrovaná PGP, ale nemáte uložený súkromný kľúč.') } };
+        const known = await store.pgpAllPublic();
         const r = await openpgp.decrypt({
           message: await openpgp.readMessage({ armoredMessage: armored }),
           decryptionKeys: keys,
-          verificationKeys: await store.pgpAllPublic(),
+          verificationKeys: known,
           format: 'binary',
         });
         const inner = Buffer.from(r.data as Uint8Array).toString('binary');
@@ -394,6 +405,9 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
             await r.signatures[0]!.verified;
             info.signatureValid = true;
             info.trusted = true;
+            const key = known.find((k) => k.getKeys(r.signatures[0]!.keyID).length);
+            info.signer = key?.getUserIDs()[0];
+            signer.emails = store.emailsOf(key?.getUserIDs() ?? []);
           } catch {
             info.signatureValid = false;
             info.signatureNote = tr('Podpis sa nepodarilo overiť (chýba verejný kľúč odosielateľa alebo nesedí).');
@@ -437,7 +451,7 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const p7 = forge.pkcs7.messageFromAsn1(forge.asn1.fromDer(der)) as any;
         const inner = (p7.rawCapture?.content?.value?.[0]?.value as string) ?? '';
-        Object.assign(info, smimeVerify(inner, der));
+        Object.assign(info, smimeVerify(inner, der, signer));
         raw = `${outer}${CRLF}${inner}`;
         continue;
       } catch (e) {
@@ -451,10 +465,10 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
       if (ps.length >= 2) {
         const content = ps[0]!;
         const sigPart = splitHead(ps[1]!);
-        if (proto.includes('pgp-signature')) Object.assign(info, await pgpVerify(content, sigPart.body));
+        if (proto.includes('pgp-signature')) Object.assign(info, await pgpVerify(content, sigPart.body, signer));
         else if (proto.includes('pkcs7-signature')) {
           const der = Buffer.from(sigPart.body.replace(/[^A-Za-z0-9+/=]/g, ''), 'base64').toString('binary');
-          Object.assign(info, smimeVerify(content, der));
+          Object.assign(info, smimeVerify(content, der, signer));
         }
         // zobrazí sa len obsah bez podpisovej prílohy
         raw = `${outer}${CRLF}${content}`;
@@ -464,7 +478,24 @@ export async function unwrap(source: Buffer): Promise<{ source: Buffer; info?: S
     break;
   }
   if (!info.encrypted && !info.signed) return { source };
-  return { source: Buffer.from(raw, 'binary'), info };
+  return { source: Buffer.from(raw, 'binary'), info, signer };
+}
+
+/**
+ * Platný podpis musí patriť adrese, ktorá sa zobrazuje ako odosielateľ. Certifikát kontaktu sa uloží na šifrovanie
+ * len pri zhode adresy, dôveryhodnej autorite a platnom období; ostatné (napr. interná autorita) treba importovať ručne.
+ */
+export function checkSigner(info: SecureInfo | undefined, signer: Signer | undefined, from: string) {
+  if (!info?.signed || !info.signatureValid) return;
+  if (!signer?.emails.includes(from.trim().toLowerCase())) {
+    info.signatureValid = false;
+    info.trusted = false;
+    info.signatureNote = tr('Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.', info.signer || signer?.emails.join(', ') || '?', from || '?');
+    return;
+  }
+  const c = signer.cert;
+  const now = new Date();
+  if (c && info.trusted && now >= c.validity.notBefore && now <= c.validity.notAfter) store.smimeRemember(c, 'ca');
 }
 
 /** Vložená (inline) správa PGP v texte. */

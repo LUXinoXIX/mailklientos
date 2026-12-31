@@ -136,10 +136,22 @@ export interface SendInput {
   security?: { sign?: 'pgp' | 'smime'; encrypt?: 'pgp' | 'smime' };
 }
 
+/** Stav práce bez internetu (pruh nad stavovým riadkom). */
+export interface OfflineState {
+  /** názvy kont, ktorých server nie je dostupný */
+  down: string[];
+  /** zmeny správ, ktoré sa pošlú na server po pripojení */
+  changes: number;
+  /** správy, ktoré sa odošlú po pripojení */
+  waiting: number;
+}
+
 /** Správa čakajúca na odoslanie (odložené odoslanie alebo 10 s na späťvzatie). */
 export interface OutboxItem {
   /** vrátená do fronty po chybe odoslania */
   retry?: boolean;
+  /** čaká na pripojenie k internetu (odošle sa hneď po ňom) */
+  waiting?: boolean;
   id: string;
   accountId: string;
   sendAt: string;
@@ -239,6 +251,8 @@ export interface MailApi {
   weatherForecast(lat: number, lon: number): Promise<Result<WeatherData>>;
   /** ďalšie okno s celým programom */
   newWindow(): Promise<Result<void>>;
+  /** Pomocník (návod) v samostatnom okne, voliteľne na kapitole; dark = tmavý vzhľad */
+  openHelp(chapter?: string, dark?: boolean): Promise<Result<void>>;
   /** odpovede a preposlania správy (hľadá v Odoslaných podľa In-Reply-To / References) */
   replyInfo(accountId: string, messageId: string): Promise<Result<ReplyInfo[]>>;
   /** Odoslať a prijať: znovu pripojiť sledovanie pošty, odoslať správy čakajúce po chybe */
@@ -252,6 +266,7 @@ export interface MailApi {
   outboxQueue(accountId: string, input: SendInput, sendAt: string, kind: 'undo' | 'later'): Promise<Result<OutboxItem>>;
   outboxCancel(id: string): Promise<Result<OutboxItem | null>>;
   outboxList(): Promise<Result<OutboxItem[]>>;
+  offlineState(): Promise<Result<OfflineState>>;
   /** otvorí koncept v samostatnom okne */
   composeWindow(accountId: string, folder: string, uid: number): Promise<Result<true>>;
   davCollections(accountId: string): Promise<Result<DavCollection[]>>;
@@ -464,6 +479,9 @@ export type AppEvent =
   | { type: 'mail-changed'; accountId: string; folder: string; newCount: number }
   | { type: 'open-message'; accountId: string; folder: string; uid: number }
   | { type: 'outbox-changed' }
+  | { type: 'outbox-waiting'; id: string; subject: string }
+  | { type: 'offline-changed' }
+  | { type: 'offline-dropped'; count: number }
   | { type: 'outbox-queued'; item: OutboxItem }
   | { type: 'contacts-changed' }
   | { type: 'followup'; subject: string; to: string; accountId: string }
@@ -488,6 +506,8 @@ export interface CertSummary {
   subject: string;
   issuer: string;
   validTo: string;
+  /** certifikát kontaktu uložený bez overenia (staršie verzie) – na šifrovanie sa nepoužije */
+  unverified?: boolean;
 }
 export interface CryptoSummary {
   pgpOwn: Array<{ fingerprint: string; userIds: string[]; created: string }>;

@@ -10,6 +10,7 @@ import { accountColor } from '../theme';
 import { AccountIconContent } from './AccountIcon';
 
 import { tr, locale, LANGS, lang } from '../../core/i18n';
+import { openHelp } from '../help';
 export const ALL = 'all';
 
 export const initials = (name: string) =>
@@ -65,6 +66,9 @@ export function AccountRail(props: {
   font?: 'auto' | 'inter' | 'system';
   onFont?: (f: 'auto' | 'inter' | 'system') => void;
   zoom?: number;
+  /** koľko dní pošty držať v počítači (0 = vypnuté) */
+  offlineDays?: number;
+  onOfflineDays?: (d: number) => void;
   onZoom?: (z: number) => void;
 }) {
   const [drag, setDrag] = useState<string | null>(null);
@@ -187,6 +191,22 @@ export function AccountRail(props: {
                 </MenuPopover>
               </Menu>
             )}
+            {props.onOfflineDays && (
+              <Menu>
+                <MenuTrigger disableButtonEnhancement>
+                  <MenuItem>{tr('Pošta bez internetu')}</MenuItem>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {[7, 30, 90, 0].map((n) => (
+                      <MenuItem key={n} icon={props.offlineDays === n ? <span aria-hidden="true">✓</span> : <span />} onClick={() => props.onOfflineDays!(n)}>
+                        {n ? tr('Sťahovať správy za posledné dni: {0}', n) : tr('Nesťahovať (len otvorené správy)')}
+                      </MenuItem>
+                    ))}
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+            )}
             <MenuItem onClick={props.onSettings}>{tr('Nastavenia konta…')}</MenuItem>
             <MenuItem onClick={props.onAdd}>{tr('Pridať konto…')}</MenuItem>
             <MenuItem onClick={props.onSignatures}>{tr('Podpisy…')}</MenuItem>
@@ -212,6 +232,9 @@ export function AccountRail(props: {
               </>
             )}
             <MenuItem onClick={props.onToggleSummary}>{props.showSummary ? tr('Vypnúť úvodnú stránku Súhrn') : tr('Zapnúť úvodnú stránku Súhrn')}</MenuItem>
+            <MenuDivider />
+            <MenuItem onClick={() => openHelp()} secondaryContent="F1">{tr('Pomocník')}</MenuItem>
+            <MenuItem onClick={props.onAbout}>{tr('O programe')}</MenuItem>
             <MenuDivider />
             <MenuItem onClick={props.onToggleGpu}>
               {props.gpuOff ? tr('Zapnúť hardvérovú akceleráciu (reštart)') : tr('Vypnúť hardvérovú akceleráciu, ak obraz bliká (reštart)')}

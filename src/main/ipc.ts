@@ -11,6 +11,8 @@ import { autodetect, probeServer, type Protocol } from '../core/tls';
 import * as store from './accounts';
 import { autoconfig } from './autoconfig';
 import * as mail from './mail';
+import * as offline from './offline';
+import * as prefetch from './prefetch';
 import * as settings from './settings';
 import * as web from './webviews';
 import * as diag from './diagnostics';
@@ -36,6 +38,7 @@ import * as backup from './backup';
 import * as applock from './applock';
 import * as weather from './weather';
 import * as google from './google';
+import * as help from './help';
 import type { CalEvent, Contact } from '../core/ical';
 
 import { tr, isLang } from '../core/i18n';
@@ -93,6 +96,7 @@ export function setComposeWindowFactory(f: (q: Record<string, string>) => void) 
 
 export function registerIpc() {
   handle('app:newWindow', () => openComposeWindow?.({ second: '1' }));
+  handle('app:openHelp', (chapter?: string, dark?: boolean) => help.openHelp(chapter, dark));
   // kontá
   handle('accounts:list', () => ({ accounts: store.publicAccounts(), canStoreSecrets: store.canStoreSecrets() }));
   handle('accounts:save', (acc: AnyAccount, password?: string) => {
@@ -117,6 +121,7 @@ export function registerIpc() {
     };
     tidy('spojenia', () => mail.closeAllConnections(id));
     tidy('cache', () => cache.removeFolder(id));
+    tidy('offline', () => offline.forget(id));
     tidy(tr('kalendáre'), () => localcal.forgetAccount(id));
     tidy('sledovanie', () => syncWatchers());
     if (acc?.kind === 'm365') await web.clearPartition(accountPartition(id));
@@ -158,14 +163,42 @@ export function registerIpc() {
     }));
 
   // pošta
-  handle('mail:folders', (id: string) => mail.listFolders(store.getImap(id)));
-  handle('mail:list', (id: string, folder: string, limit?: number, preview?: boolean) => mail.listMessages(store.getImap(id), folder, limit, preview));
+  handle('mail:folders', async (id: string) => {
+    // bez pripojenia posledný známy zoznam priečinkov (aj po štarte programu)
+    const saved = cache.cachedFolders(id);
+    if (saved && offline.isDown(id)) return saved;
+    try {
+      const list = await mail.listFolders(store.getImap(id));
+      cache.storeFolders(id, list);
+      return list;
+    } catch (e) {
+      if (!offline.isNetworkError(e)) throw e;
+      offline.markDown(id);
+      if (saved) return saved;
+      throw e;
+    }
+  });
+  handle('mail:list', async (id: string, folder: string, limit?: number, preview?: boolean) => {
+    const acc = store.getImap(id);
+    // najprv poslať zmeny urobené bez siete – inak by zoznam zo servera na chvíľu vrátil starý stav
+    if (offline.pending(id)) await offline.flush(acc);
+    try {
+      const list = await mail.listMessages(acc, folder, limit, preview);
+      if (offline.isDown(id)) offline.markUp(id);
+      return list;
+    } catch (e) {
+      if (offline.isNetworkError(e)) offline.markDown(id);
+      throw e;
+    }
+  });
   handle('mail:listCached', (id: string, folder: string, limit?: number) => mail.listCached(id, folder, limit));
   handle('mail:flaggedAll', (limit?: number) => cache.flaggedAll(limit ?? 12));
   handle('mail:search', (q: string, accountId?: string, folder?: string, field?: string) => cache.search(q, { account: accountId, folder, field }));
   handle('mail:searchServer', (id: string, folder: string, q: string, field?: string) => mail.searchServer(store.getImap(id), folder, q, 200, field));
-  handle('mail:keywords', (id: string, folder: string, uids: number[], add: string[], remove: string[]) =>
-    mail.setKeywords(store.getImap(id), folder, uids, add, remove));
+  handle('mail:keywords', async (id: string, folder: string, uids: number[], add: string[], remove: string[]) => {
+    await offline.apply(store.getImap(id), folder, uids, { kind: 'keywords', add, remove });
+    return true as const;
+  });
   handle('mail:thread', (id: string, messageId: string) => cache.threadOf(id, messageId));
   handle('mail:actions', async (id: string, folder: string, uids: number[], actions: RuleAction[]) => {
     await applyActions(store.getImap(id), folder, uids, actions);
@@ -178,6 +211,7 @@ export function registerIpc() {
   handle('outbox:queue', (id: string, input: SendInput, sendAt: string, kind: 'undo' | 'later') => outbox.queue(id, input, new Date(sendAt), kind));
   handle('outbox:cancel', (outId: string) => outbox.cancel(outId));
   handle('outbox:list', () => outbox.list());
+  handle('offline:state', () => offline.state(outbox.waitingCount()));
   handle('window:message', (id: string, folder: string, uid: number) => {
     openComposeWindow?.({ view: '1', acc: id, folder, uid: String(uid) });
     return true as const;
@@ -337,7 +371,19 @@ export function registerIpc() {
     updater.installNow();
     return true as const;
   });
-  handle('mail:get', (id: string, folder: string, uid: number) => mail.getMessage(store.getImap(id), folder, uid));
+  handle('mail:get', async (id: string, folder: string, uid: number) => {
+    const acc = store.getImap(id);
+    const notSaved = () => new mail.UserError(tr('Táto správa ešte nie je uložená v počítači.'), tr('Otvorí sa po pripojení k internetu.'));
+    if (offline.isDown(id) && !cache.cachedSource(id, folder, uid)) throw notSaved();
+    const full = await mail.getMessage(acc, folder, uid).catch((e) => {
+      if (!offline.isNetworkError(e)) throw e;
+      offline.markDown(id);
+      throw notSaved();
+    });
+    // správa z počítača: prečítané označiť na serveri (bez siete neskôr)
+    if (cache.cachedSummary(id, folder, uid)?.seen === false) void offline.apply(acc, folder, [uid], { kind: 'flags', seen: true }).catch((): void => undefined);
+    return full;
+  });
   handle('mail:send', async (id: string, msg: SendInput) => {
     const r = await mail.sendMail(store.getImap(id), msg);
     void markOriginAfterSend(msg);
@@ -348,18 +394,19 @@ export function registerIpc() {
   handle('mail:redirect', (id: string, folder: string, uid: number, to: string) => mail.redirectMessage(store.getImap(id), folder, uid, to));
   handle('mail:replyInfo', (id: string, messageId: string) => mail.replyInfo(store.getImap(id), messageId));
   handle('mail:flags', async (id: string, folder: string, uids: number[], flags: { seen?: boolean; flagged?: boolean }) => {
-    await mail.setFlags(store.getImap(id), folder, uids, flags);
+    await offline.apply(store.getImap(id), folder, uids, { kind: 'flags', ...flags });
     return true as const;
   });
-  handle('mail:delete', (id: string, folder: string, uids: number[]) => mail.deleteMessages(store.getImap(id), folder, uids));
+  handle('mail:delete', (id: string, folder: string, uids: number[]) => offline.apply(store.getImap(id), folder, uids, { kind: 'delete' }));
   handle('mail:move', async (id: string, folder: string, uids: number[], dest: string) => {
-    await mail.moveMessages(store.getImap(id), folder, uids, dest);
+    await offline.apply(store.getImap(id), folder, uids, { kind: 'move', dest });
     return true as const;
   });
   handle('mail:saveDraft', (id: string, msg: SendInput, prev?: DraftRef) => mail.saveDraft(store.getImap(id), msg, prev));
   handle('mail:deleteDraft', (id: string, d: DraftRef) => mail.deleteDraft(store.getImap(id), d));
   handle('mail:unread', (id: string) => mail.unreadCount(store.getImap(id)));
-  handle('mail:archive', (id: string, folder: string, uids: number[]) => mail.archiveMessages(store.getImap(id), folder, uids));
+  handle('mail:archive', (id: string, folder: string, uids: number[]) => 
+    offline.apply(store.getImap(id), folder, uids, { kind: 'archive' }).then((r) => ({ movedTo: r.movedTo ?? '' })));
   handle('mail:attachment-open', async (id: string, folder: string, uid: number, index: number) => {
     const a = await mail.getAttachment(store.getImap(id), folder, uid, index);
     blockDangerous(a.filename);
@@ -412,7 +459,9 @@ export function registerIpc() {
   // nastavenia a spúšťače
   handle('settings:get', () => settings.loadSettings());
   handle('settings:save', (s: AppSettings) => {
+    const before = settings.loadSettings().offlineDays;
     const r = settings.saveSettings(s);
+    if (before !== s.offlineDays) prefetch.applyDays();
     // viac hlavných okien: ostatné si načítajú nové nastavenia (inak by ich pri ďalšom uložení prepísali starými)
     const from = winOf();
     for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed() && w !== from) w.webContents.send('app:event', { type: 'settings-changed' });
