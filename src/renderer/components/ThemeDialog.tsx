@@ -24,7 +24,7 @@ function Preview({ t }: { t: ThemeDef }) {
         <span style={{ width: 24, height: 24, borderRadius: '50%', background: '#1d4ed8' }} />
       </div>
       <div style={{ gridColumn: '2 / 4', background: top, color: onColor(top), display: 'flex', alignItems: 'center', gap: 10, padding: '0 10px' }}>
-        <b>Martin</b>
+        <b>Orbita</b>
         <span style={{ flex: 1, background: `${onColor(top)}22`, borderRadius: r, padding: '3px 8px' }}>Hľadať v pošte</span>
       </div>
       <div style={{ background: t.pane, padding: 8 }}>
