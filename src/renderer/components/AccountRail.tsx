@@ -65,6 +65,9 @@ export function AccountRail(props: {
   font?: 'auto' | 'inter' | 'system';
   onFont?: (f: 'auto' | 'inter' | 'system') => void;
   zoom?: number;
+  /** koľko dní pošty držať v počítači (0 = vypnuté) */
+  offlineDays?: number;
+  onOfflineDays?: (d: number) => void;
   onZoom?: (z: number) => void;
 }) {
   const [drag, setDrag] = useState<string | null>(null);
@@ -183,6 +186,22 @@ export function AccountRail(props: {
                     ))}
                     <MenuDivider />
                     <MenuItem disabled>{tr('Väčšie / menšie: Ctrl + / Ctrl −')}</MenuItem>
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+            )}
+            {props.onOfflineDays && (
+              <Menu>
+                <MenuTrigger disableButtonEnhancement>
+                  <MenuItem>{tr('Pošta bez internetu')}</MenuItem>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {[7, 30, 90, 0].map((n) => (
+                      <MenuItem key={n} icon={props.offlineDays === n ? <span aria-hidden="true">✓</span> : <span />} onClick={() => props.onOfflineDays!(n)}>
+                        {n ? tr('Sťahovať správy za posledné dni: {0}', n) : tr('Nesťahovať (len otvorené správy)')}
+                      </MenuItem>
+                    ))}
                   </MenuList>
                 </MenuPopover>
               </Menu>

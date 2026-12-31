@@ -72,9 +72,9 @@ export function FolderPane(props: {
           <div className="folder-section">{tr('Naplánované na odoslanie')}</div>
           {sched.map((x) => (
             <div key={x.id} className="saved-search">
-              <button className="folder" onClick={() => props.onScheduled?.(x, true)} title={tr('Upraviť – odošle sa {0}', new Date(x.sendAt).toLocaleString(locale()))}>
+              <button className="folder" onClick={() => props.onScheduled?.(x, true)} title={x.waiting ? tr('Upraviť – odošle sa po pripojení') : tr('Upraviť – odošle sa {0}', new Date(x.sendAt).toLocaleString(locale()))}>
                 <span className="grow">{x.subject || tr('(bez predmetu)')}</span>
-                <span className="muted small">{new Date(x.sendAt).toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                <span className="muted small">{x.waiting ? tr('po pripojení') : new Date(x.sendAt).toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
               </button>
               <button className="saved-search-x" aria-label={tr('Zrušiť odoslanie')} title={tr('Zrušiť odoslanie')} onClick={() => props.onScheduled?.(x, false)}>×</button>
             </div>

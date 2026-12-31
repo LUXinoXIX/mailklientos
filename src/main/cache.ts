@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { app } from 'electron';
-import type { MessageSummary } from '../core/api';
+import type { FolderInfo, MessageSummary } from '../core/api';
 import { log } from './diagnostics';
 
 let db: DatabaseSync | null = null;
@@ -59,6 +59,13 @@ function open(): DatabaseSync | null {
     } catch {
       /* stĺpec už existuje */
     }
+    try {
+      // 1 = stiahnuté dopredu na čítanie bez internetu (po čase sa uvoľní), 2 = príliš veľká, nesťahovať
+      db.exec('ALTER TABLE messages ADD COLUMN prefetched INTEGER');
+    } catch {
+      /* stĺpec už existuje */
+    }
+    db.exec('CREATE TABLE IF NOT EXISTS folder_lists (account TEXT PRIMARY KEY, list TEXT NOT NULL)');
     return db;
   } catch (e) {
     broken = true;
@@ -254,17 +261,87 @@ export function cachedSource(account: string, folder: string, uid: number): Buff
   }, null);
 }
 
-/** Uloží zdroj otvorenej správy a jej text do fulltextu. Veľké správy (> 25 MB) len text. */
-export function storeBody(account: string, folder: string, uid: number, source: Buffer, text: string, recipients: string) {
+/** Uloží zdroj správy a jej text do fulltextu. Veľké správy (> 25 MB) len text. prefetched = stiahnutá dopredu, nie otvorená. */
+export function storeBody(account: string, folder: string, uid: number, source: Buffer, text: string, recipients: string, prefetched = false) {
   safe((d) => {
     const r = d.prepare('SELECT id, subject, from_name, from_addr FROM messages WHERE account = ? AND folder = ? AND uid = ?').get(account, folder, uid) as Row;
     if (!r) return;
     const body = text.slice(0, 200_000);
-    d.prepare('UPDATE messages SET source = ?, body_text = ?, recipients = ? WHERE id = ?').run(
-      source.length <= 25 * 1024 * 1024 ? source : null, body, recipients, r.id,
+    d.prepare('UPDATE messages SET source = ?, body_text = ?, recipients = ?, prefetched = ? WHERE id = ?').run(
+      source.length <= 25 * 1024 * 1024 ? source : null, body, recipients, prefetched ? 1 : null, r.id,
     );
     ftsWrite(d, r.id, { subject: r.subject, sender: `${r.from_name} ${r.from_addr}`, recipients, body });
   }, undefined);
+}
+
+/** Otvorená správa ostáva v počítači aj po uplynutí doby pre stiahnuté správy. */
+export function keepSource(account: string, folder: string, uid: number) {
+  safe((d) => {
+    d.prepare('UPDATE messages SET prefetched = NULL WHERE account = ? AND folder = ? AND uid = ? AND prefetched = 1').run(account, folder, uid);
+  }, undefined);
+}
+/** Príliš veľká správa: dopredu ju už neskúšať. */
+export function skipSource(account: string, folder: string, uid: number) {
+  safe((d) => {
+    d.prepare('UPDATE messages SET prefetched = 2 WHERE account = ? AND folder = ? AND uid = ?').run(account, folder, uid);
+  }, undefined);
+}
+/** Uvoľní dopredu stiahnuté správy staršie ako before (null = všetky). Text na hľadanie ostáva len v rámci doby. */
+export function purgePrefetched(before: string | null) {
+  safe((d) => {
+    const rows = (before
+      ? d.prepare('SELECT id, subject, from_name, from_addr, recipients FROM messages WHERE prefetched = 1 AND date < ?').all(before)
+      : d.prepare('SELECT id, subject, from_name, from_addr, recipients FROM messages WHERE prefetched = 1').all()) as Row[];
+    if (!rows.length) return;
+    d.exec('BEGIN');
+    try {
+      const upd = d.prepare('UPDATE messages SET source = NULL, body_text = NULL, prefetched = NULL WHERE id = ?');
+      for (const r of rows) {
+        upd.run(r.id);
+        ftsWrite(d, r.id, { subject: r.subject, sender: `${r.from_name} ${r.from_addr}`, recipients: r.recipients ?? '' });
+      }
+      d.exec('COMMIT');
+    } catch (e) {
+      d.exec('ROLLBACK');
+      throw e;
+    }
+  }, undefined);
+}
+function uidRows(account: string, folder: string, uids: number[]): Map<number, { has: boolean; skip: boolean }> {
+  return safe((d) => {
+    const want = new Set(uids);
+    const out = new Map<number, { has: boolean; skip: boolean }>();
+    for (const r of d.prepare('SELECT uid, source IS NOT NULL AS has, prefetched FROM messages WHERE account = ? AND folder = ?').all(account, folder) as Row[])
+      if (want.has(Number(r.uid))) out.set(Number(r.uid), { has: !!r.has, skip: r.prefetched === 2 });
+    return out;
+  }, new Map());
+}
+/** UID, ktoré lokálny zoznam ešte nepozná. */
+export function unknownUids(account: string, folder: string, uids: number[]): number[] {
+  const m = uidRows(account, folder, uids);
+  return uids.filter((u) => !m.has(u));
+}
+/** Známe správy, ktorých obsah v počítači ešte nie je. */
+export function uidsWithoutSource(account: string, folder: string, uids: number[]): number[] {
+  const m = uidRows(account, folder, uids);
+  return uids.filter((u) => m.has(u) && !m.get(u)!.has && !m.get(u)!.skip);
+}
+
+export function uidValidityOf(account: string, folder: string): string | undefined {
+  return safe((d) => (d.prepare('SELECT uidvalidity FROM folders WHERE account = ? AND folder = ?').get(account, folder) as Row)?.uidvalidity ?? undefined, undefined);
+}
+
+/** Zoznam priečinkov konta (na štart bez internetu). */
+export function storeFolders(account: string, list: FolderInfo[]) {
+  safe((d) => {
+    d.prepare('INSERT INTO folder_lists (account, list) VALUES (?, ?) ON CONFLICT (account) DO UPDATE SET list = excluded.list').run(account, JSON.stringify(list));
+  }, undefined);
+}
+export function cachedFolders(account: string): FolderInfo[] | null {
+  return safe((d) => {
+    const r = d.prepare('SELECT list FROM folder_lists WHERE account = ?').get(account) as Row;
+    return r ? (JSON.parse(r.list) as FolderInfo[]) : null;
+  }, null);
 }
 
 export function updateFlags(account: string, folder: string, uids: number[], patch: { seen?: boolean; flagged?: boolean; answered?: boolean }) {
@@ -305,6 +382,7 @@ export function removeFolder(account: string, folder?: string) {
     } else {
       d.prepare('DELETE FROM messages WHERE account = ?').run(account);
       d.prepare('DELETE FROM folders WHERE account = ?').run(account);
+      d.prepare('DELETE FROM folder_lists WHERE account = ?').run(account);
     }
   }, undefined);
 }

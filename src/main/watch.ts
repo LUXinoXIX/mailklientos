@@ -6,6 +6,8 @@ import type { AccountConfig } from '../core/account';
 import * as store from './accounts';
 import { log } from './diagnostics';
 import { closeClient, connectWatcher } from './mail';
+import * as offline from './offline';
+import * as prefetch from './prefetch';
 import { loadSettings } from './settings';
 import { runRules } from './actions';
 import { hideNotificationContent } from './applock';
@@ -106,6 +108,7 @@ async function fetchNew(w: Watch, acc: AccountConfig) {
   if (!forRules.length) return;
   log(`sledovanie pošty: ${acc.name} – nové správy ${forRules.length} (neprečítané ${items.length})`);
   send({ type: 'mail-changed', accountId: acc.id, folder: 'INBOX', newCount: items.length });
+  prefetch.schedule(acc.id);
   if (items.length) notify(acc, items);
 }
 
@@ -117,6 +120,7 @@ function schedule(w: Watch) {
 }
 
 async function start(w: Watch) {
+  w.retry = undefined;
   if (w.stopped) return;
   let acc: AccountConfig;
   try {
@@ -128,6 +132,7 @@ async function start(w: Watch) {
     const c = await connectWatcher(acc);
     if (w.stopped) return void closeClient(c);
     w.client = c;
+    offline.markUp(acc.id);
     const box = await c.mailboxOpen('INBOX', { readOnly: true });
     // pri prvom spojení začíname od aktuálneho stavu (staré správy neohlasovať)
     if (!w.lastUid) w.lastUid = Math.max(0, Number(box.uidNext ?? 1) - 1);
@@ -160,6 +165,7 @@ async function start(w: Watch) {
   } catch (e) {
     log(`sledovanie pošty: ${acc.name} sa nepripojilo`, String((e as Error)?.message ?? e));
     w.client = undefined;
+    if (offline.isNetworkError(e)) offline.markDown(w.id);
     schedule(w);
   }
 }
@@ -195,6 +201,15 @@ export function syncWatchers() {
 export function stopAllWatchers() {
   for (const w of watches.values()) stop(w);
   watches.clear();
+}
+
+/** Server je znova dostupný: odpojené sledovanie nečaká na ďalší pokus. */
+export function wakeWatcher(accountId: string) {
+  const w = watches.get(accountId);
+  if (!w || w.client || !w.retry) return;
+  clearTimeout(w.retry);
+  w.delay = 5000;
+  void start(w);
 }
 
 /** Po prebudení počítača: spojenia bývajú mŕtve, nadviazať nové hneď. */

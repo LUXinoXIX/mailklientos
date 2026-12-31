@@ -8,7 +8,7 @@ import MailComposer from 'nodemailer/lib/mail-composer';
 import { isGmail, type AccountConfig, type ServerConfig } from '../core/account';
 import type { AccountTestResult, DraftRef, FolderInfo, MessageFull, MessageSummary, ReplyInfo, SendInput } from '../core/api';
 import {
-  explainError, explainVerify, imapflowConnection, nodemailerConnection, probeServer, verifySocket,
+  explainError, explainVerify, imapflowConnection, isNetworkFailure, nodemailerConnection, probeServer, verifySocket,
   type Protocol,
 } from '../core/tls';
 import { getPassword } from './accounts';
@@ -31,11 +31,16 @@ export function safeIso(...ds: unknown[]): string | null {
 }
 
 export class UserError extends Error {
+  /** server sa nedá dosiahnuť (práca bez internetu) */
+  offline?: boolean;
+  /** zlé alebo chýbajúce prihlásenie */
+  auth?: boolean;
   constructor(message: string, public hint?: string, public needsTrust?: boolean) {
     super(message);
   }
 }
 
+const withMark = (u: UserError, m: Partial<Pick<UserError, 'offline' | 'auth'>>) => Object.assign(u, m);
 /** Preloží chybu knižnice na zrozumiteľnú správu. */
 export function toUserError(e: unknown, cfg?: ServerConfig): UserError {
   if (e instanceof UserError) return e;
@@ -43,33 +48,33 @@ export function toUserError(e: unknown, cfg?: ServerConfig): UserError {
   const err = e as any;
   const text = `${err?.responseText ?? ''} ${err?.response ?? ''} ${err?.message ?? ''}`;
   if (cfg && /gmail|googlemail/i.test(cfg.host) && (err?.authenticationFailed || /AUTHENTICATIONFAILED|invalid credentials|EAUTH|535|534/i.test(`${text} ${err?.code ?? ''}`)))
-    return new UserError(
+    return withMark(new UserError(
       tr('Google odmietol prihlásenie.'),
       /application-specific|app password|InvalidSecondFactor/i.test(text)
         ? tr('Gmail vyžaduje heslo pre aplikácie (16 znakov z Google konta → Zabezpečenie → Heslá aplikácií), nie bežné heslo.')
         : tr('Pri hesle pre aplikácie skontroluj, či je správne (bez medzier nevadí). Pri prihlásení cez Google sa prihlás znova v nastaveniach konta.'),
-    );
+    ), { auth: true });
   if (err?.authenticationFailed || /AUTHENTICATIONFAILED|authentication failed|invalid credentials|EAUTH|535/i.test(`${text} ${err?.code ?? ''}`))
-    return new UserError(tr('Prihlásenie zlyhalo: nesprávne meno alebo heslo.'), tr('Pri Zimbre býva meno celý e-mail alebo len časť pred @.'));
+    return withMark(new UserError(tr('Prihlásenie zlyhalo: nesprávne meno alebo heslo.'), tr('Pri Zimbre býva meno celý e-mail alebo len časť pred @.')), { auth: true });
   if (/LOGINDISABLED|PRIVACYREQUIRED/i.test(text))
     return new UserError(tr('Server nepovoľuje prihlásenie bez šifrovania.'), tr('Nastav šifrovanie STARTTLS alebo SSL/TLS.'));
   const code: string | undefined = err?.code;
   if (code && explainVerify(code) && !explainVerify(code).startsWith('Chyba certifikátu'))
     return new UserError(explainVerify(code), tr('V nastaveniach konta daj „Otestovať“ a ak serveru dôveruješ, ulož výnimku pre certifikát.'), true);
   const x = explainError(e, cfg?.security ?? 'ssl');
-  return new UserError(x.message, x.hint);
+  return withMark(new UserError(x.message, x.hint), { offline: isNetworkFailure(e) || undefined });
 }
 
 /** Pri pinovanom certifikáte overí odtlačok pred spojením (knižnica sama overenie vypína). */
 async function ensureTrusted(cfg: ServerConfig, proto: Protocol) {
   if (cfg.tls.certMode !== 'pinned') return;
   const r = await probeServer(cfg, proto);
-  if (!r.ok) throw new UserError(r.message, r.hint, r.needsTrust);
+  if (!r.ok) throw withMark(new UserError(r.message, r.hint, r.needsTrust), { offline: r.offline });
 }
 
 function passwordFor(acc: AccountConfig, override?: string) {
   const pw = override || getPassword(acc.id);
-  if (!pw) throw new UserError(tr('Pre konto chýba heslo.'), tr('Otvor nastavenia konta a zadaj heslo.'));
+  if (!pw) throw withMark(new UserError(tr('Pre konto chýba heslo.'), tr('Otvor nastavenia konta a zadaj heslo.')), { auth: true });
   return pw;
 }
 
@@ -265,6 +270,21 @@ export function closeAllConnections(id?: string) {
   for (const k of [...pool.keys()]) if (!id || k === id || k === id + BG) drop(k);
 }
 
+/** Server je nedostupný: mŕtve spojenia hneď ukončiť, aby rozbehnuté operácie nečakali na časový limit (minúty). */
+export function abortConnections(id: string) {
+  for (const k of [id, id + BG]) {
+    const p = pool.get(k);
+    if (!p) continue;
+    pool.delete(k);
+    if (p.idle) clearTimeout(p.idle);
+    try {
+      p.client.close();
+    } catch {
+      /* už je zavreté */
+    }
+  }
+}
+
 /** Komu na zobrazenie v zozname: mená (ak chýba meno, adresa); prázdne pole = bez príjemcu */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function toDisplay(list: any[] | undefined): string[] {
@@ -406,8 +426,9 @@ export function hasRealAttachments(node: any, inRelated = false): boolean {
   return !!name || type === 'message/rfc822' || type.startsWith('application/');
 }
 
-export async function listMessages(acc: AccountConfig, folder: string, limit = 50, preview = false): Promise<MessageSummary[]> {
-  return withImap(acc, async (c) => {
+/** background = cez druhé spojenie, aby nebrzdilo prácu používateľa */
+export async function listMessages(acc: AccountConfig, folder: string, limit = 50, preview = false, background = false): Promise<MessageSummary[]> {
+  return (background ? withImapBg : withImap)(acc, async (c: Client) => {
     const lock = await c.getMailboxLock(folder);
     try {
       cache.checkUidValidity(acc.id, folder, c.mailbox?.uidValidity);
@@ -557,6 +578,47 @@ export async function searchServer(acc: AccountConfig, folder: string, q: string
   });
 }
 
+/** Aktuálna UIDVALIDITY priečinka. */
+export async function uidValidity(acc: AccountConfig, folder: string): Promise<string | undefined> {
+  return withImap(acc, async (c) => {
+    const st = await c.status(folder, { uidValidity: true });
+    return st?.uidValidity === undefined ? undefined : String(st.uidValidity);
+  });
+}
+
+/** UID správ priečinka doručených od daného dňa (na pozadí). */
+export async function uidsSince(acc: AccountConfig, folder: string, since: Date): Promise<number[]> {
+  return withImapBg(acc, async (c) => {
+    const lock = await c.getMailboxLock(folder);
+    try {
+      cache.checkUidValidity(acc.id, folder, c.mailbox?.uidValidity);
+      return (await c.search({ since }, { uid: true })) || [];
+    } finally {
+      lock.release();
+    }
+  });
+}
+
+/** Zdrojové texty správ bez označenia za prečítané (na pozadí); väčšie ako maxSize bez obsahu. */
+export async function fetchSources(acc: AccountConfig, folder: string, uids: number[], maxSize: number): Promise<Array<{ uid: number; source?: Buffer }>> {
+  if (!uids.length) return [];
+  return withImapBg(acc, async (c) => {
+    const lock = await c.getMailboxLock(folder);
+    try {
+      const out: Array<{ uid: number; source?: Buffer }> = [];
+      const ok: number[] = [];
+      for await (const m of c.fetch(uidSet(uids), { uid: true, size: true }, { uid: true })) {
+        if (Number(m.size ?? 0) <= maxSize) ok.push(m.uid);
+        else out.push({ uid: m.uid });
+      }
+      if (ok.length) for await (const m of c.fetch(uidSet(ok), { uid: true, source: true }, { uid: true })) out.push({ uid: m.uid, source: m.source as Buffer });
+      return out;
+    } finally {
+      lock.release();
+    }
+  });
+}
+
 /** Zoznam z lokálnej cache (okamžite, aj bez siete). */
 export function listCached(accountId: string, folder: string, limit = 50) {
   return cache.cachedList(accountId, folder, limit);
@@ -698,11 +760,11 @@ async function parseFull(acc: AccountConfig, folder: string, uid: number, source
 }
 
 export async function getMessage(acc: AccountConfig, folder: string, uid: number): Promise<MessageFull> {
-  // otvorená už predtým: z cache (okamžite aj offline); prečítané sa na serveri označí na pozadí
+  // otvorená už predtým alebo stiahnutá dopredu: z cache (okamžite aj offline); prečítané označí volajúci (ipc mail:get)
   const cached = cache.cachedSource(acc.id, folder, uid);
   if (cached) {
     const row = cache.cachedSummary(acc.id, folder, uid);
-    void setFlags(acc, folder, [uid], { seen: true }).catch(() => undefined);
+    cache.keepSource(acc.id, folder, uid);
     return parseFull(acc, folder, uid, cached, !!row?.flagged);
   }
   return withImap(acc, async (c) => {
@@ -881,29 +943,33 @@ export function isInlineImage(a: any, html: string | false | null | undefined): 
 
 /** Prílohy pôvodnej správy pri preposlaní. */
 async function forwardedAttachments(acc: AccountConfig, f: { folder: string; uid: number; asAttachment?: boolean; skip?: number[] }) {
-  return withImap(acc, async (c) => {
-    const lock = await c.getMailboxLock(f.folder);
-    try {
-      const msg = await c.fetchOne(String(f.uid), { source: true }, { uid: true });
-      if (!msg?.source) return [];
-      const p = await simpleParser(msg.source);
-      if (f.asAttachment) {
-        // poslať ďalej ako prílohu: celá pôvodná správa (.eml)
-        const name = (p.subject || 'sprava').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 80) || 'sprava';
-        return [{ filename: `${name}.eml`, content: msg.source as Buffer, contentType: 'message/rfc822' }];
+  // správa uložená v počítači (aj keď sa medzitým presunula alebo zmazala na serveri)
+  const source =
+    cache.cachedSource(acc.id, f.folder, f.uid) ??
+    (await withImap(acc, async (c) => {
+      const lock = await c.getMailboxLock(f.folder);
+      try {
+        const msg = await c.fetchOne(String(f.uid), { source: true }, { uid: true });
+        return (msg?.source as Buffer | undefined) ?? null;
+      } finally {
+        lock.release();
       }
-      const skip = new Set(f.skip ?? []);
-      return (p.attachments ?? [])
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .map((a: any, index: number) => ({ a, index }))
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .filter(({ a, index }: { a: any; index: number }) => !skip.has(index) && !isInlineImage(a, p.html))
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .map(({ a }: { a: any }) => ({ filename: (a.filename as string) || 'priloha', content: a.content as Buffer, contentType: a.contentType }));
-    } finally {
-      lock.release();
-    }
-  });
+    }));
+  if (!source) return [];
+  const p = await simpleParser(source);
+  if (f.asAttachment) {
+    // poslať ďalej ako prílohu: celá pôvodná správa (.eml)
+    const name = (p.subject || 'sprava').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 80) || 'sprava';
+    return [{ filename: `${name}.eml`, content: source, contentType: 'message/rfc822' }];
+  }
+  const skip = new Set(f.skip ?? []);
+  return (p.attachments ?? [])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map((a: any, index: number) => ({ a, index }))
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .filter(({ a, index }: { a: any; index: number }) => !skip.has(index) && !isInlineImage(a, p.html))
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .map(({ a }: { a: any }) => ({ filename: (a.filename as string) || 'priloha', content: a.content as Buffer, contentType: a.contentType }));
 }
 
 export async function sendMail(acc: AccountConfig, input: SendInput) {

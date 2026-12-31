@@ -148,6 +148,14 @@ export function explainVerify(code?: string): string {
   return VERIFY_TEXT[code] ?? tr('Chyba certifikátu: {0}', code);
 }
 
+const NETWORK_CODES =
+  /\b(ENOTFOUND|EAI_AGAIN|EDNS|ENETUNREACH|EHOSTUNREACH|ENETDOWN|EHOSTDOWN|ETIMEDOUT|ETIMEOUT|TIMEOUT|CONNECT_TIMEOUT|GREETING_TIMEOUT|UPGRADE_TIMEOUT|ECONNREFUSED|ECONNRESET|ECONNABORTED|ECONNECTION|EPIPE|NoConnection|EConnectionClosed|ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ERR_NETWORK_CHANGED)\b|ClosedAfterConnect|Connection not available/;
+/** Server sa nedá dosiahnuť (bez siete, nedostupný, časový limit) – na rozdiel od zlého hesla či certifikátu. */
+export function isNetworkFailure(err: unknown): boolean {
+  const e = err as { code?: string; message?: string; authenticationFailed?: boolean } | undefined;
+  return !!e && !e.authenticationFailed && NETWORK_CODES.test(`${e.code ?? ''} ${e.message ?? ''}`);
+}
+
 export function explainError(err: unknown, security: Security): Omit<ProbeResult, 'ok'> {
   const e = err as NodeJS.ErrnoException & { reason?: string };
   const code = e?.code ?? '';
@@ -351,7 +359,7 @@ export async function probeServer(cfg: ServerConfig, proto: Protocol, timeoutMs 
       hint: oldProto ? tr('Server používa zastaraný protokol TLS. Odporúča sa aktualizovať server.') : undefined,
     };
   } catch (e) {
-    return { ok: false, ...explainError(e, cfg.security) };
+    return { ok: false, ...explainError(e, cfg.security), offline: isNetworkFailure(e) || undefined };
   } finally {
     secure?.destroy();
     plain?.destroy();

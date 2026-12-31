@@ -1793,5 +1793,18 @@
 "Tento koncept už máš otvorený.": "هذه المسودة مفتوحة بالفعل.",
 "Neuložené rozpísané správy z minula: {0}": "رسائل غير محفوظة من المرة السابقة: {0}",
 "Ochranné známky": "العلامات التجارية",
-"Orbita je nezávislý open-source projekt a nie je prepojený so spoločnosťami Synacor, Microsoft, Google ani Apple, ani nimi schválený či sponzorovaný. Zimbra je registrovaná ochranná známka spoločnosti Synacor, Inc. Microsoft, Outlook, Microsoft 365, Teams a Edge sú ochranné známky skupiny spoločností Microsoft; Gmail a Google sú ochranné známky Google LLC; Apple, Mac a iCloud sú ochranné známky Apple Inc. Názvy sa používajú len na označenie služieb, s ktorými program spolupracuje.": "Orbita مشروع مستقل مفتوح المصدر، ولا يرتبط بشركات Synacor أو Microsoft أو Google أو Apple، ولا تعتمده أو ترعاه أي منها. Zimbra علامة تجارية مسجلة لشركة Synacor, Inc. وMicrosoft وOutlook وMicrosoft 365 وTeams وEdge علامات تجارية لمجموعة شركات Microsoft؛ وGmail وGoogle علامتان تجاريتان لشركة Google LLC؛ وApple وMac وiCloud علامات تجارية لشركة Apple Inc. تُستخدم هذه الأسماء فقط لتحديد الخدمات التي يعمل معها البرنامج."
+"Orbita je nezávislý open-source projekt a nie je prepojený so spoločnosťami Synacor, Microsoft, Google ani Apple, ani nimi schválený či sponzorovaný. Zimbra je registrovaná ochranná známka spoločnosti Synacor, Inc. Microsoft, Outlook, Microsoft 365, Teams a Edge sú ochranné známky skupiny spoločností Microsoft; Gmail a Google sú ochranné známky Google LLC; Apple, Mac a iCloud sú ochranné známky Apple Inc. Názvy sa používajú len na označenie služieb, s ktorými program spolupracuje.": "Orbita مشروع مستقل مفتوح المصدر، ولا يرتبط بشركات Synacor أو Microsoft أو Google أو Apple، ولا تعتمده أو ترعاه أي منها. Zimbra علامة تجارية مسجلة لشركة Synacor, Inc. وMicrosoft وOutlook وMicrosoft 365 وTeams وEdge علامات تجارية لمجموعة شركات Microsoft؛ وGmail وGoogle علامتان تجاريتان لشركة Google LLC؛ وApple وMac وiCloud علامات تجارية لشركة Apple Inc. تُستخدم هذه الأسماء فقط لتحديد الخدمات التي يعمل معها البرنامج.",
+"Pošta bez internetu": "البريد بدون إنترنت",
+"Sťahovať správy za posledné dni: {0}": "تنزيل رسائل آخر الأيام: {0}",
+"Nesťahovať (len otvorené správy)": "عدم التنزيل (الرسائل المفتوحة فقط)",
+"Bez pripojenia – správa „{0}“ sa odošle hneď po pripojení.": "لا يوجد اتصال – ستُرسل الرسالة «{0}» فور عودة الاتصال.",
+"Zmeny urobené bez pripojenia, ktoré server nepovolil: {0}. Zoznam ukazuje stav zo servera.": "تغييرات أُجريت دون اتصال ولم يقبلها الخادم: {0}. تعرض القائمة الحالة على الخادم.",
+"Bez pripojenia: {0}": "لا يوجد اتصال: {0}",
+"Zobrazujú sa správy uložené v počítači.": "تُعرض الرسائل المحفوظة على هذا الحاسوب.",
+"Po pripojení sa odošlú správy: {0}": "رسائل ستُرسل بعد الاتصال: {0}",
+"Zmeny čakajúce na server: {0}": "تغييرات بانتظار الخادم: {0}",
+"Upraviť – odošle sa po pripojení": "تحرير – ستُرسل بعد الاتصال",
+"po pripojení": "بعد الاتصال",
+"Táto správa ešte nie je uložená v počítači.": "هذه الرسالة غير محفوظة على هذا الحاسوب بعد.",
+"Otvorí sa po pripojení k internetu.": "ستُفتح بعد الاتصال بالإنترنت."
 }

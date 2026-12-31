@@ -101,6 +101,7 @@ const api: MailApi = {
   outboxQueue: (id, input, sendAt, kind) => inv('outbox:queue', id, input, sendAt, kind),
   outboxCancel: (outId) => inv('outbox:cancel', outId),
   outboxList: () => inv('outbox:list'),
+  offlineState: () => inv('offline:state'),
   composeWindow: (id, folder, uid) => inv('window:compose', id, folder, uid),
   messageWindow: (id, folder, uid) => inv('window:message', id, folder, uid),
   replyWindow: (id, folder, uid, mode) => inv('window:reply', id, folder, uid, mode),

@@ -65,6 +65,8 @@ export interface RightPanelDef {
   icsRefreshMin?: number;
 }
 
+export const OFFLINE_DAYS_DEFAULT = 30;
+
 export interface AppSettings {
   /** klient OAuth Google (Google Cloud, typ „Počítačová aplikácia“) pre Prihlásiť sa cez Google */
   google?: { clientId: string; clientSecret?: string };
@@ -120,6 +122,8 @@ export interface AppSettings {
   summary?: SummarySettings;
   /** ikona „Všetky doručené“ v páse kont (predvolene zapnutá) */
   showAllInboxes?: boolean;
+  /** koľko dní pošty držať v počítači na čítanie bez internetu (0 = vypnuté, chýba = OFFLINE_DAYS_DEFAULT) */
+  offlineDays?: number;
   /** zoradenie zoznamu správ */
   listSort?: { by: 'date' | 'from' | 'subject' | 'flag' | 'unread' | 'category'; dir: 'desc' | 'asc' };
   /** téma Orbita: zobraziť aj ribbon (predvolene skrytý, namiesto neho hľadanie a tlačidlá s ikonami) */
