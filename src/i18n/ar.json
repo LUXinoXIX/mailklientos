@@ -268,7 +268,7 @@
 "Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.": "مفتاح PGP الخاص بك للتوقيع مفقود. أنشئه من الإعدادات ← التشفير.",
 "Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.": "المفتاح العام PGP مفقود لـ: {0}. استورده (الإعدادات ← التشفير) أو أرسل الرسالة دون تشفير.",
 "Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.": "شهادة S/MIME الخاصة بك للتوقيع مفقودة. استورد ملف ‎.p12/.pfx من الإعدادات ← التشفير.",
-"Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.": "شهادة S/MIME مفقودة لـ: {0}. ستُحفظ الشهادة تلقائيًا عندما يرسل إليك ذلك الشخص رسالة موقّعة.",
+"Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.": "شهادة S/MIME موثّقة مفقودة لـ: {0}. تُحفظ تلقائيًا من رسالة موقّعة إذا أصدرتها جهة موثوقة، وإلا فاستوردها من الإعدادات ← التشفير.",
 "chýba podpis": "التوقيع مفقود",
 "chýba certifikát odosielateľa": "شهادة المرسل مفقودة",
 "chýba hodnota podpisu": "قيمة التوقيع مفقودة",
@@ -1806,5 +1806,9 @@
 "Upraviť – odošle sa po pripojení": "تحرير – ستُرسل بعد الاتصال",
 "po pripojení": "بعد الاتصال",
 "Táto správa ešte nie je uložená v počítači.": "هذه الرسالة غير محفوظة على هذا الحاسوب بعد.",
-"Otvorí sa po pripojení k internetu.": "ستُفتح بعد الاتصال بالإنترنت."
+"Otvorí sa po pripojení k internetu.": "ستُفتح بعد الاتصال بالإنترنت.",
+"Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "يشير خادم التقويم إلى خادم آخر ({0}). لم تُرسل كلمة المرور إليه.",
+"Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "إذا كنت تثق به، فأدخل عنوان CalDAV الخاص به في إعدادات الحساب.",
+"Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "التوقيع يخص شخصًا آخر ({0})، وليس المرسل {1}.",
+" – neoverený, na šifrovanie sa nepoužije": " – غير مُتحقق منه، لن يُستخدم للتشفير"
 }

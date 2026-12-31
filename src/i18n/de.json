@@ -268,7 +268,7 @@
 "Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.": "Ihr PGP-Schlüssel zum Signieren fehlt. Erstellen Sie ihn unter Einstellungen → Verschlüsselung.",
 "Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.": "Öffentlicher PGP-Schlüssel fehlt für: {0}. Importieren Sie ihn (Einstellungen → Verschlüsselung) oder senden Sie die Nachricht unverschlüsselt.",
 "Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.": "Ihr S/MIME-Zertifikat zum Signieren fehlt. Importieren Sie eine .p12/.pfx-Datei unter Einstellungen → Verschlüsselung.",
-"Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.": "S/MIME-Zertifikat fehlt für: {0}. Das Zertifikat wird automatisch gespeichert, wenn Ihnen die Person eine signierte Nachricht sendet.",
+"Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.": "Überprüftes S/MIME-Zertifikat fehlt für: {0}. Es wird automatisch aus einer signierten Nachricht gespeichert, wenn eine vertrauenswürdige Stelle es ausgestellt hat; andernfalls importieren Sie es unter Einstellungen → Verschlüsselung.",
 "chýba podpis": "Signatur fehlt",
 "chýba certifikát odosielateľa": "Absenderzertifikat fehlt",
 "chýba hodnota podpisu": "Signaturwert fehlt",
@@ -1806,5 +1806,9 @@
 "Upraviť – odošle sa po pripojení": "Bearbeiten – wird nach dem Verbinden gesendet",
 "po pripojení": "nach dem Verbinden",
 "Táto správa ešte nie je uložená v počítači.": "Diese Nachricht ist noch nicht auf diesem Computer gespeichert.",
-"Otvorí sa po pripojení k internetu.": "Sie wird geöffnet, sobald eine Internetverbindung besteht."
+"Otvorí sa po pripojení k internetu.": "Sie wird geöffnet, sobald eine Internetverbindung besteht.",
+"Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "Der Kalenderserver verweist auf einen anderen Server ({0}). Das Passwort wurde nicht dorthin gesendet.",
+"Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "Wenn du ihm vertraust, gib seine CalDAV-Adresse in den Kontoeinstellungen ein.",
+"Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "Die Signatur gehört jemand anderem ({0}), nicht dem Absender {1}.",
+" – neoverený, na šifrovanie sa nepoužije": " – nicht überprüft, wird nicht zum Verschlüsseln verwendet"
 }

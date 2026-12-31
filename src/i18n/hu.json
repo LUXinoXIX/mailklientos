@@ -268,7 +268,7 @@
 "Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.": "Hiányzik az aláíráshoz szükséges PGP-kulcsod. Hozd létre: Beállítások → Titkosítás.",
 "Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.": "Hiányzik a nyilvános PGP-kulcs: {0}. Importáld (Beállítások → Titkosítás), vagy küldd el az üzenetet titkosítás nélkül.",
 "Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.": "Hiányzik az aláíráshoz szükséges S/MIME-tanúsítványod. Importálj .p12/.pfx fájlt: Beállítások → Titkosítás.",
-"Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.": "Hiányzik az S/MIME-tanúsítvány: {0}. A tanúsítvány automatikusan mentődik, amikor az illető aláírt üzenetet küld neked.",
+"Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.": "Hiányzik az ellenőrzött S/MIME-tanúsítvány: {0}. Aláírt üzenetből automatikusan mentődik, ha megbízható hitelesítő adta ki; egyébként importáld a Beállítások → Titkosítás részben.",
 "chýba podpis": "hiányzik az aláírás",
 "chýba certifikát odosielateľa": "hiányzik a feladó tanúsítványa",
 "chýba hodnota podpisu": "hiányzik az aláírás értéke",
@@ -1806,5 +1806,9 @@
 "Upraviť – odošle sa po pripojení": "Szerkesztés – kapcsolódás után lesz elküldve",
 "po pripojení": "kapcsolódás után",
 "Táto správa ešte nie je uložená v počítači.": "Ez az üzenet még nincs elmentve a számítógépen.",
-"Otvorí sa po pripojení k internetu.": "Az internetkapcsolat helyreállása után nyitható meg."
+"Otvorí sa po pripojení k internetu.": "Az internetkapcsolat helyreállása után nyitható meg.",
+"Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "A naptárkiszolgáló egy másik kiszolgálóra mutat ({0}). A jelszót nem küldtük el oda.",
+"Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "Ha megbízol benne, add meg a CalDAV-címét a fiók beállításaiban.",
+"Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "Az aláírás másé ({0}), nem a feladóé: {1}.",
+" – neoverený, na šifrovanie sa nepoužije": " – nem ellenőrzött, titkosításhoz nem használjuk"
 }

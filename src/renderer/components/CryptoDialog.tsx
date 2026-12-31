@@ -157,7 +157,7 @@ export function CryptoDialog(props: { accounts: ImapAccountPublic[]; onClose: ()
                 <div className="folder-section">{tr('Certifikáty kontaktov')}</div>
                 {sum.smimeContacts.map((c) => (
                   <div key={c.subject + c.validTo} className="org-row crypto-row">
-                    <span className="grow">{c.subject} · {c.emails.join(', ')}<br /><span className="muted small">{tr('Vydal:')}{' '}{c.issuer}{' '}{tr('· platný do')}{' '}{date(c.validTo)}</span></span>
+                    <span className="grow">{c.subject} · {c.emails.join(', ')}{c.unverified ? tr(' – neoverený, na šifrovanie sa nepoužije') : ''}<br /><span className="muted small">{tr('Vydal:')}{' '}{c.issuer}{' '}{tr('· platný do')}{' '}{date(c.validTo)}</span></span>
                     <Button size="small" appearance="subtle" onClick={async () => { await api!.cryptoRemove('smimeContacts', c.subject + c.validTo); reload(); }}>{tr('Odstrániť')}</Button>
                   </div>
                 ))}

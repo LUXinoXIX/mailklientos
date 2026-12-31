@@ -504,6 +504,8 @@ export interface CertSummary {
   subject: string;
   issuer: string;
   validTo: string;
+  /** certifikát kontaktu uložený bez overenia (staršie verzie) – na šifrovanie sa nepoužije */
+  unverified?: boolean;
 }
 export interface CryptoSummary {
   pgpOwn: Array<{ fingerprint: string; userIds: string[]; created: string }>;

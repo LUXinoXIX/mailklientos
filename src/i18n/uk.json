@@ -268,7 +268,7 @@
 "Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.": "Бракує вашого ключа PGP для підпису. Створіть його в Налаштуваннях → Шифрування.",
 "Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.": "Бракує відкритого ключа PGP для: {0}. Імпортуйте його (Налаштування → Шифрування) або надішліть повідомлення без шифрування.",
 "Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.": "Бракує вашого сертифіката S/MIME для підпису. Імпортуйте файл .p12/.pfx у Налаштуваннях → Шифрування.",
-"Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.": "Бракує сертифіката S/MIME для: {0}. Сертифікат збережеться автоматично, коли ця особа надішле вам підписане повідомлення.",
+"Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.": "Бракує перевіреного сертифіката S/MIME для: {0}. Він збережеться автоматично з підписаного повідомлення, якщо його видав довірений центр; інакше імпортуйте його в Налаштування → Шифрування.",
 "chýba podpis": "бракує підпису",
 "chýba certifikát odosielateľa": "бракує сертифіката відправника",
 "chýba hodnota podpisu": "бракує значення підпису",
@@ -1806,5 +1806,9 @@
 "Upraviť – odošle sa po pripojení": "Редагувати – буде надіслано після підключення",
 "po pripojení": "після підключення",
 "Táto správa ešte nie je uložená v počítači.": "Цей лист ще не збережено на комп’ютері.",
-"Otvorí sa po pripojení k internetu.": "Він відкриється після підключення до інтернету."
+"Otvorí sa po pripojení k internetu.": "Він відкриється після підключення до інтернету.",
+"Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "Сервер календаря посилається на інший сервер ({0}). Пароль туди не надіслано.",
+"Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "Якщо ви йому довіряєте, введіть його адресу CalDAV у налаштуваннях облікового запису.",
+"Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "Підпис належить комусь іншому ({0}), а не відправнику {1}.",
+" – neoverený, na šifrovanie sa nepoužije": " – не перевірений, для шифрування не використовується"
 }

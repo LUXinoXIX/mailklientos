@@ -268,7 +268,7 @@
 "Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.": "מפתח ה-PGP שלכם לחתימה חסר. צרו אותו בהגדרות ← הצפנה.",
 "Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.": "מפתח PGP ציבורי חסר עבור: {0}. ייבאו אותו (הגדרות ← הצפנה) או שלחו את ההודעה ללא הצפנה.",
 "Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.": "אישור ה-S/MIME שלכם לחתימה חסר. ייבאו קובץ ‎.p12/.pfx בהגדרות ← הצפנה.",
-"Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.": "אישור S/MIME חסר עבור: {0}. האישור יישמר אוטומטית כשאותו אדם ישלח לכם הודעה חתומה.",
+"Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.": "חסר אישור S/MIME מאומת עבור: {0}. הוא נשמר אוטומטית מהודעה חתומה אם הונפק על ידי רשות מהימנה; אחרת ייבאו אותו בהגדרות ← הצפנה.",
 "chýba podpis": "חתימה חסרה",
 "chýba certifikát odosielateľa": "אישור השולח חסר",
 "chýba hodnota podpisu": "ערך החתימה חסר",
@@ -1806,5 +1806,9 @@
 "Upraviť – odošle sa po pripojení": "עריכה – תישלח לאחר ההתחברות",
 "po pripojení": "לאחר ההתחברות",
 "Táto správa ešte nie je uložená v počítači.": "הודעה זו עדיין לא שמורה במחשב.",
-"Otvorí sa po pripojení k internetu.": "היא תיפתח לאחר ההתחברות לאינטרנט."
+"Otvorí sa po pripojení k internetu.": "היא תיפתח לאחר ההתחברות לאינטרנט.",
+"Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "שרת היומן מפנה לשרת אחר ({0}). הסיסמה לא נשלחה לשם.",
+"Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "אם אתם סומכים עליו, הזינו את כתובת ה-CalDAV שלו בהגדרות החשבון.",
+"Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "החתימה שייכת למישהו אחר ({0}), לא לשולח {1}.",
+" – neoverený, na šifrovanie sa nepoužije": " – לא אומת, לא ישמש להצפנה"
 }

@@ -43,8 +43,55 @@ async function request(acc: AccountConfig, method: string, url: string, body?: s
   return r;
 }
 
-function requestOnce(acc: AccountConfig, auth: string, method: string, url: string, body: string | undefined, headers: Record<string, string>, redirects: number): Promise<DavResponse> {
+const hostOf = (u?: string) => {
+  try {
+    return u ? new URL(u.trim()).hostname.toLowerCase() : '';
+  } catch {
+    return '';
+  }
+};
+
+/** Doména nad serverom pošty (mail.firma.sk → firma.sk); pri doménach typu firma.co.uk celý názov. */
+function parentDomain(host: string): string {
+  if (/^[\d.]+$|:/.test(host)) return '';
+  const p = host.split('.');
+  const parent = p.length > 2 ? p.slice(1).join('.') : host;
+  return !parent.includes('.') || /^(com?|org|net|gov|gob|edu|ac)\.[a-z]{2}$/.test(parent) ? host : parent;
+}
+
+/**
+ * Prihlasovacie údaje idú len na server pošty, na adresu CalDAV z nastavení konta a na susedné servery tej istej domény
+ * (mail.firma.sk → dav.firma.sk). Presmerovanie vlastného servera na http:// (Zimbra za proxy) sa prevedie na https://.
+ * Certifikáty sa tu neposudzujú – platí pre ne nastavenie konta ako doteraz.
+ */
+function trustedUrl(acc: AccountConfig, url: string): URL {
   const u = new URL(url);
+  const host = u.hostname.toLowerCase();
+  const mailHost = acc.imap.host.trim().toLowerCase();
+  const davHost = hostOf(acc.davUrl);
+  const parent = parentDomain(mailHost);
+  const known =
+    host === mailHost ||
+    (!!davHost && host === davHost) ||
+    (!!parent && host !== parent && host !== `www.${parent}` && host.endsWith(`.${parent}`)) ||
+    (acc.auth === 'oauth' && (host === 'www.googleapis.com' || host.endsWith('.googleusercontent.com')));
+  if (!known) {
+    log(`kalendár: ${acc.name} – server odkazuje na ${host}, prihlasovacie údaje sa neposlali`);
+    throw new UserError(
+      tr('Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.', host),
+      tr('Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.'),
+    );
+  }
+  // http:// len ak ho používateľ sám zadal v adrese CalDAV
+  if (u.protocol === 'http:' && !(host === davHost && /^http:/i.test(acc.davUrl!.trim()))) {
+    if (u.port === '80') u.port = '';
+    u.protocol = 'https:';
+  }
+  return u;
+}
+
+async function requestOnce(acc: AccountConfig, auth: string, method: string, url: string, body: string | undefined, headers: Record<string, string>, redirects: number): Promise<DavResponse> {
+  const u = trustedUrl(acc, url);
   const sameHost = u.hostname.toLowerCase() === acc.imap.host.toLowerCase();
   const policy = sameHost ? acc.imap.tls : { certMode: 'strict' as const, legacy: false };
   const lib = u.protocol === 'http:' ? http : https;
@@ -138,13 +185,11 @@ const homes = new Map<string, { cal?: string; card?: string; at: number }>();
 function candidates(acc: AccountConfig): string[] {
   if (acc.davUrl?.trim()) return [acc.davUrl.trim()];
   const host = acc.imap.host;
-  const domain = acc.email.split('@')[1] ?? host;
   const user = encodeURIComponent(acc.username);
   return [
     `https://${host}/.well-known/caldav`,
     `https://${host}/dav/${user}/`, // Zimbra
     `https://${host}/remote.php/dav/`, // Nextcloud
-    `https://${domain}/.well-known/caldav`,
   ];
 }
 

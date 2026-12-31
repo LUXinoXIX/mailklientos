@@ -268,7 +268,7 @@
 "Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.": "Your PGP key for signing is missing. Create it in Settings → Encryption.",
 "Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.": "Public PGP key missing for: {0}. Import it (Settings → Encryption) or send the message unencrypted.",
 "Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.": "Your S/MIME certificate for signing is missing. Import a .p12/.pfx file in Settings → Encryption.",
-"Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.": "S/MIME certificate missing for: {0}. The certificate is saved automatically when that person sends you a signed message.",
+"Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.": "A verified S/MIME certificate is missing for: {0}. It is saved automatically from a signed message if a trusted authority issued it; otherwise import it in Settings → Encryption.",
 "chýba podpis": "signature missing",
 "chýba certifikát odosielateľa": "sender certificate missing",
 "chýba hodnota podpisu": "signature value missing",
@@ -1806,5 +1806,9 @@
 "Upraviť – odošle sa po pripojení": "Edit – will be sent after reconnecting",
 "po pripojení": "after reconnecting",
 "Táto správa ešte nie je uložená v počítači.": "This message is not saved on this computer yet.",
-"Otvorí sa po pripojení k internetu.": "It will open once you are connected to the internet."
+"Otvorí sa po pripojení k internetu.": "It will open once you are connected to the internet.",
+"Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "The calendar server points to another server ({0}). The password was not sent there.",
+"Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "If you trust it, enter its CalDAV address in the account settings.",
+"Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "The signature belongs to someone else ({0}), not to the sender {1}.",
+" – neoverený, na šifrovanie sa nepoužije": " – not verified, will not be used for encryption"
 }

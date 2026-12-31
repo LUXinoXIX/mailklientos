@@ -712,7 +712,7 @@ function unsubscribeOf(p: any): MessageFull['unsubscribe'] {
 
 async function parseFull(acc: AccountConfig, folder: string, uid: number, source: Buffer, flagged: boolean): Promise<MessageFull> {
   // šifrovaná alebo podpísaná správa (PGP/MIME, S/MIME): dešifrovať a overiť podpis
-  const sec = await secure.unwrap(source).catch(() => ({ source, info: undefined }));
+  const sec = await secure.unwrap(source).catch(() => ({ source, info: undefined, signer: undefined }));
   const p = await simpleParser(sec.source);
   if (!sec.info && typeof p.text === 'string' && p.text.includes('-----BEGIN PGP MESSAGE-----')) {
     const plain = await secure.decryptInline(p.text);
@@ -722,6 +722,7 @@ async function parseFull(acc: AccountConfig, folder: string, uid: number, source
     }
   }
   const f = p.from?.value?.[0];
+  secure.checkSigner(sec.info, sec.signer, f?.address ?? '');
   return {
     security: sec.info,
     accountId: acc.id,

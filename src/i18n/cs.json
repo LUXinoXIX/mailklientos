@@ -268,7 +268,7 @@
 "Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.": "Pro podpis chybí váš klíč PGP. Vytvořte ho v Nastavení → Šifrování.",
 "Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.": "Chybí veřejný klíč PGP pro: {0}. Importujte ho (Nastavení → Šifrování) nebo pošlete zprávu nešifrovanou.",
 "Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.": "Pro podpis chybí váš certifikát S/MIME. Importujte soubor .p12/.pfx v Nastavení → Šifrování.",
-"Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.": "Chybí certifikát S/MIME pro: {0}. Certifikát se uloží automaticky, až vám dotyčný pošle podepsanou zprávu.",
+"Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.": "Chybí ověřený certifikát S/MIME pro: {0}. Uloží se automaticky z podepsané zprávy, pokud ho vydala důvěryhodná autorita, jinak ho importujte v Nastavení → Šifrování.",
 "chýba podpis": "chybí podpis",
 "chýba certifikát odosielateľa": "chybí certifikát odesílatele",
 "chýba hodnota podpisu": "chybí hodnota podpisu",
@@ -1806,5 +1806,9 @@
 "Upraviť – odošle sa po pripojení": "Upravit – odešle se po připojení",
 "po pripojení": "po připojení",
 "Táto správa ešte nie je uložená v počítači.": "Tato zpráva ještě není uložená v počítači.",
-"Otvorí sa po pripojení k internetu.": "Otevře se po připojení k internetu."
+"Otvorí sa po pripojení k internetu.": "Otevře se po připojení k internetu.",
+"Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "Server kalendáře odkazuje na jiný server ({0}). Heslo se tam neposlalo.",
+"Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "Pokud mu důvěřuješ, zadej jeho adresu CalDAV v nastavení účtu.",
+"Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "Podpis patří někomu jinému ({0}), ne odesílateli {1}.",
+" – neoverený, na šifrovanie sa nepoužije": " – neověřený, k šifrování se nepoužije"
 }

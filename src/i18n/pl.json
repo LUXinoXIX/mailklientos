@@ -268,7 +268,7 @@
 "Na podpis chýba váš kľúč PGP. Vytvorte ho v Nastaveniach → Šifrovanie.": "Brak Twojego klucza PGP do podpisu. Utwórz go w Ustawieniach → Szyfrowanie.",
 "Chýba verejný kľúč PGP pre: {0}. Importujte ho (Nastavenia → Šifrovanie) alebo pošlite správu nešifrovanú.": "Brak publicznego klucza PGP dla: {0}. Zaimportuj go (Ustawienia → Szyfrowanie) lub wyślij wiadomość bez szyfrowania.",
 "Na podpis chýba váš certifikát S/MIME. Importujte súbor .p12/.pfx v Nastaveniach → Šifrovanie.": "Brak Twojego certyfikatu S/MIME do podpisu. Zaimportuj plik .p12/.pfx w Ustawieniach → Szyfrowanie.",
-"Chýba certifikát S/MIME pre: {0}. Certifikát sa uloží automaticky, keď vám dotyčný pošle podpísanú správu.": "Brak certyfikatu S/MIME dla: {0}. Certyfikat zapisze się automatycznie, gdy ta osoba wyśle Ci podpisaną wiadomość.",
+"Chýba overený certifikát S/MIME pre: {0}. Uloží sa automaticky z podpísanej správy, ak ho vydala dôveryhodná autorita, inak ho importujte v Nastaveniach → Šifrovanie.": "Brak zweryfikowanego certyfikatu S/MIME dla: {0}. Zapisze się automatycznie z podpisanej wiadomości, jeśli wydał go zaufany urząd; w przeciwnym razie zaimportuj go w Ustawienia → Szyfrowanie.",
 "chýba podpis": "brak podpisu",
 "chýba certifikát odosielateľa": "brak certyfikatu nadawcy",
 "chýba hodnota podpisu": "brak wartości podpisu",
@@ -1806,5 +1806,9 @@
 "Upraviť – odošle sa po pripojení": "Edytuj – zostanie wysłana po połączeniu",
 "po pripojení": "po połączeniu",
 "Táto správa ešte nie je uložená v počítači.": "Ta wiadomość nie jest jeszcze zapisana na komputerze.",
-"Otvorí sa po pripojení k internetu.": "Otworzy się po połączeniu z internetem."
+"Otvorí sa po pripojení k internetu.": "Otworzy się po połączeniu z internetem.",
+"Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "Serwer kalendarza wskazuje na inny serwer ({0}). Hasło nie zostało tam wysłane.",
+"Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "Jeśli mu ufasz, podaj jego adres CalDAV w ustawieniach konta.",
+"Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "Podpis należy do kogoś innego ({0}), a nie do nadawcy {1}.",
+" – neoverený, na šifrovanie sa nepoužije": " – niezweryfikowany, nie zostanie użyty do szyfrowania"
 }

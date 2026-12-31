@@ -40,6 +40,8 @@ export interface SmimeContact {
   issuer: string;
   validTo: string;
   certPem: string;
+  /** ako sa certifikát overil: autoritou (podpísaná správa) alebo ručným importom; bez hodnoty sa na šifrovanie nepoužije */
+  verified?: 'ca' | 'manual';
 }
 interface Store {
   pgpOwn: PgpOwnKey[];
@@ -68,7 +70,7 @@ const seal = (s: string) => (safeStorage.isEncryptionAvailable() ? safeStorage.e
 const unseal = (s: string) =>
   s.startsWith('plain:') ? Buffer.from(s.slice(6), 'base64').toString('utf8') : safeStorage.decryptString(Buffer.from(s, 'base64'));
 
-const emailsOf = (userIds: string[]) => userIds.map((u) => /<([^>]+)>/.exec(u)?.[1] ?? (u.includes('@') ? u : '')).filter(Boolean).map((e) => e.toLowerCase());
+export const emailsOf = (userIds: string[]) => userIds.map((u) => /<([^>]+)>/.exec(u)?.[1] ?? (u.includes('@') ? u : '')).filter(Boolean).map((e) => e.toLowerCase());
 
 // ---------------------------------------------------------------------------
 // PGP
@@ -179,7 +181,7 @@ export async function pgpRemember(armored: string) {
 // ---------------------------------------------------------------------------
 // S/MIME
 
-function certInfo(cert: forge.pki.Certificate) {
+export function certInfo(cert: forge.pki.Certificate) {
   const emails = new Set<string>();
   const e = cert.subject.getField('E')?.value as string | undefined;
   if (e) emails.add(e.toLowerCase());
@@ -233,29 +235,35 @@ export function smimeCertsFor(emails: string[]) {
   const certs: forge.pki.Certificate[] = [];
   const missing: string[] = [];
   for (const e of emails.map((x) => x.toLowerCase())) {
-    const hit = s.smimeContacts.find((c) => c.emails.includes(e)) ?? s.smimeOwn.find((c) => c.emails.includes(e));
+    const hit = s.smimeContacts.find((c) => c.verified && c.emails.includes(e)) ?? s.smimeOwn.find((c) => c.emails.includes(e));
     if (hit) certs.push(forge.pki.certificateFromPem(hit.certPem));
     else missing.push(e);
   }
   return { certs, missing };
 }
 
-/** Certifikát odosielateľa z podpísanej správy si zapamätať (na neskoršie šifrovanie). */
-export function smimeRemember(cert: forge.pki.Certificate) {
+/**
+ * Certifikát kontaktu na neskoršie šifrovanie. 'ca' = z podpísanej správy, volajúci už overil autoritu aj zhodu s adresou Od;
+ * 'manual' = importoval ho používateľ (ten sa správou neprepíše).
+ */
+export function smimeRemember(cert: forge.pki.Certificate, verified: 'ca' | 'manual') {
   const info = certInfo(cert);
   if (!info.emails.length) return;
   const pem = forge.pki.certificateToPem(cert);
   const s = load();
-  if (s.smimeContacts.some((c) => c.certPem === pem) || s.smimeOwn.some((c) => c.certPem === pem)) return;
-  s.smimeContacts = s.smimeContacts.filter((c) => !c.emails.some((e) => info.emails.includes(e)) || Date.parse(c.validTo) > Date.parse(info.validTo));
-  s.smimeContacts.push({ ...info, certPem: pem });
+  if (s.smimeOwn.some((c) => c.certPem === pem)) return;
+  const same = s.smimeContacts.filter((c) => c.emails.some((e) => info.emails.includes(e)));
+  if (same.some((c) => c.certPem === pem && (c.verified === verified || c.verified === 'manual'))) return;
+  if (verified === 'ca' && same.some((c) => c.verified === 'manual' || (c.verified === 'ca' && Date.parse(c.validTo) > Date.parse(info.validTo)))) return;
+  s.smimeContacts = s.smimeContacts.filter((c) => !same.includes(c));
+  s.smimeContacts.push({ ...info, certPem: pem, verified });
   save();
 }
 
 export function smimeImportCert(pemOrDer: Buffer) {
   const text = pemOrDer.toString('utf8');
   const cert = text.includes('BEGIN CERTIFICATE') ? forge.pki.certificateFromPem(text) : forge.pki.certificateFromAsn1(forge.asn1.fromDer(pemOrDer.toString('binary')));
-  smimeRemember(cert);
+  smimeRemember(cert, 'manual');
   return certInfo(cert);
 }
 
@@ -268,7 +276,7 @@ export function summary() {
     pgpOwn: s.pgpOwn.map((k) => ({ fingerprint: k.fingerprint, userIds: k.userIds, created: k.created })),
     pgpContacts: s.pgpContacts.map((k) => ({ fingerprint: k.fingerprint, userIds: k.userIds })),
     smimeOwn: s.smimeOwn.map(({ emails, subject, issuer, validTo }) => ({ emails, subject, issuer, validTo })),
-    smimeContacts: s.smimeContacts.map(({ emails, subject, issuer, validTo }) => ({ emails, subject, issuer, validTo })),
+    smimeContacts: s.smimeContacts.map(({ emails, subject, issuer, validTo, verified }) => ({ emails, subject, issuer, validTo, unverified: !verified })),
   };
 }
 
