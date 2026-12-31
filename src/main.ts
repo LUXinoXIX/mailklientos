@@ -20,6 +20,7 @@ import { applyRenderingSwitches, log, watchProcesses } from './main/diagnostics'
 import { handleSquirrelEvent } from './main/squirrel';
 import { getMainWindow, setMainWindow } from './main/mainwin';
 import { attachContextMenu } from './main/contextmenu';
+import { openHelp } from './main/help';
 import { APP_USER_MODEL_ID, applyWindowIdentity, jumpFromArgv, setPendingJump, setupJumpList } from './main/jumplist';
 
 import { tr, lang } from './core/i18n';
@@ -211,6 +212,11 @@ app.whenReady().then(() => {
             { type: 'separator' },
             { role: 'front', label: tr('Všetko dopredu') },
           ],
+        },
+        {
+          role: 'help',
+          label: tr('Pomocník'),
+          submenu: [{ label: tr('Pomocník Orbita'), accelerator: 'F1', click: () => openHelp() }],
         },
       ]),
     );

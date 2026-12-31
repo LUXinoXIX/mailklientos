@@ -251,6 +251,8 @@ export interface MailApi {
   weatherForecast(lat: number, lon: number): Promise<Result<WeatherData>>;
   /** ďalšie okno s celým programom */
   newWindow(): Promise<Result<void>>;
+  /** Pomocník (návod) v samostatnom okne, voliteľne na kapitole; dark = tmavý vzhľad */
+  openHelp(chapter?: string, dark?: boolean): Promise<Result<void>>;
   /** odpovede a preposlania správy (hľadá v Odoslaných podľa In-Reply-To / References) */
   replyInfo(accountId: string, messageId: string): Promise<Result<ReplyInfo[]>>;
   /** Odoslať a prijať: znovu pripojiť sledovanie pošty, odoslať správy čakajúce po chybe */

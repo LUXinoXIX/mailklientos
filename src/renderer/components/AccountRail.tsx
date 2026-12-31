@@ -10,6 +10,7 @@ import { accountColor } from '../theme';
 import { AccountIconContent } from './AccountIcon';
 
 import { tr, locale, LANGS, lang } from '../../core/i18n';
+import { openHelp } from '../help';
 export const ALL = 'all';
 
 export const initials = (name: string) =>
@@ -231,6 +232,9 @@ export function AccountRail(props: {
               </>
             )}
             <MenuItem onClick={props.onToggleSummary}>{props.showSummary ? tr('Vypnúť úvodnú stránku Súhrn') : tr('Zapnúť úvodnú stránku Súhrn')}</MenuItem>
+            <MenuDivider />
+            <MenuItem onClick={() => openHelp()} secondaryContent="F1">{tr('Pomocník')}</MenuItem>
+            <MenuItem onClick={props.onAbout}>{tr('O programe')}</MenuItem>
             <MenuDivider />
             <MenuItem onClick={props.onToggleGpu}>
               {props.gpuOff ? tr('Zapnúť hardvérovú akceleráciu (reštart)') : tr('Vypnúť hardvérovú akceleráciu, ak obraz bliká (reštart)')}

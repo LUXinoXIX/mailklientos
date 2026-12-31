@@ -48,6 +48,7 @@ const ALL_MODULES = '__all__';
 import { accountAccent, accountColor, BUILTIN_THEMES, getTheme, INTER_FONT, SYSTEM_FONT, themeById, themeVars, type ThemeKey } from './theme';
 
 import { tr, locale, isRtl } from '../core/i18n';
+import { openHelp, type HelpChapter } from './help';
 declare global {
   interface Window {
     mailApi?: MailApi;
@@ -1269,6 +1270,12 @@ export function App() {
     const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
+    if (e.key === 'F1') {
+      e.preventDefault();
+      const m = imapModule[activeImap?.id ?? ALL_MODULES] ?? 'mail';
+      const ch: HelpChapter = composeView ? 'pisanie' : activeM365 ? 'zaciname' : m === 'calendar' ? 'kalendar' : m === 'mail' ? 'posta' : 'ulohy-kontakty';
+      return openHelp(ch);
+    }
     if (ctrl && e.key === 'Enter' && composeView) return e.preventDefault(), composerRef.current?.send();
     if (ctrl && k === 'e') return e.preventDefault(), document.querySelector<HTMLInputElement>('.topbar-search input')?.focus();
     // veľkosť zobrazenia ako v prehliadači: Ctrl + / Ctrl − / Ctrl 0

@@ -18,6 +18,7 @@ import type { OrganizeTab } from './OrganizeDialog';
 import type { ComposerHandle, ComposerState } from './Composer';
 
 import { tr } from '../../core/i18n';
+import { openHelp } from '../help';
 export function TopBar(props: {
   title: string;
   subtitle: string;
@@ -203,6 +204,8 @@ export function OrbitaBar(props: {
             {props.menu}
             {props.menu && <MenuDivider />}
             <MenuItem onClick={props.onToggleRibbon} secondaryContent={props.ribbon ? '✓' : undefined}>{tr('Zobraziť pás s nástrojmi (ribbon)')}</MenuItem>
+            <MenuDivider />
+            <MenuItem onClick={() => openHelp()} secondaryContent="F1">{tr('Pomocník')}</MenuItem>
           </MenuList>
         </MenuPopover>
       </Menu>

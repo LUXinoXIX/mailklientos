@@ -1810,5 +1810,10 @@
 "Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "A naptárkiszolgáló egy másik kiszolgálóra mutat ({0}). A jelszót nem küldtük el oda.",
 "Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "Ha megbízol benne, add meg a CalDAV-címét a fiók beállításaiban.",
 "Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "Az aláírás másé ({0}), nem a feladóé: {1}.",
-" – neoverený, na šifrovanie sa nepoužije": " – nem ellenőrzött, titkosításhoz nem használjuk"
+" – neoverený, na šifrovanie sa nepoužije": " – nem ellenőrzött, titkosításhoz nem használjuk",
+"Pomocník": "Súgó",
+"Pomocník Orbita": "Orbita súgó",
+"Orbita – Pomocník": "Orbita – Súgó",
+"Pomocník sa nenašiel v inštalácii programu.": "A súgó nem található a program telepítésében.",
+"Pomocník k tomuto nastaveniu (F1)": "Súgó ehhez a beállításhoz (F1)"
 }

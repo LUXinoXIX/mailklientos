@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<title>Orbita – Help</title>
+<link rel="stylesheet" href="../help.css">
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">O</div>
+  <h1>Orbita – Help</h1>
+  <div class="grow"></div>
+  <button id="back" type="button">‹ Back</button>
+  <button id="print" type="button">Print</button>
+  <a class="btn" id="other-lang" data-base="../sk/index.html" href="../sk/index.html">Slovensky</a>
+</header>
+<nav>
+  <input id="q" type="search" placeholder="Search the guide… (Ctrl+F)" aria-label="Search the guide">
+  <div id="toc"></div>
+</nav>
+<main>
+<div id="results" hidden data-empty="Nothing found. Try another word."></div>
+
+<section id="zaciname">
+  <h2>Getting started</h2>
+  <p class="lead">Orbita brings mail, calendar, tasks and contacts from several accounts into one window.</p>
+  <h3>Adding an account</h3>
+  <ol>
+    <li>Click <b>+</b> in the account bar on the far left, or the gear → <b>Add account…</b></li>
+    <li>Choose the account type:
+      <ul>
+        <li><b>Email (IMAP / SMTP)</b> – Zimbra, a company server, most providers. A full mail client inside the program.</li>
+        <li><b>Gmail (Google)</b> – sign in with Google or with an app password.</li>
+        <li><b>Outlook – work (Microsoft 365)</b> and <b>Outlook – personal</b> – Outlook on the web embedded in the window, with Teams, Word, Excel…</li>
+        <li><b>Webmail</b> – any web mail (e.g. mail.company.com) shown as a page in the window.</li>
+      </ul>
+    </li>
+    <li>For IMAP, enter your e-mail and password and click <b>Detect automatically</b> – the program fills in the servers and security.</li>
+  </ol>
+  <figure><img src="../img/en/zaciname.jpg" alt="Add account dialog"><figcaption>Choosing the account type.</figcaption></figure>
+  <div class="note">Older servers (e.g. Zimbra with its own certificate) are supported: on the first connection the program shows the certificate fingerprint and asks whether you trust it.</div>
+  <h3>Account bar</h3>
+  <p>Every account has its own icon and color on the left. Click opens the account, right-click offers its settings. Drag to change the order. The <b>»</b> arrow expands the list with names; the pin keeps it open.</p>
+  <div class="tip">The <b>?</b> button in the title of settings windows opens Help at the matching chapter. <kbd>F1</kbd> works at any time.</div>
+</section>
+
+<section id="posta">
+  <h2>Mail</h2>
+  <p class="lead">Folders on the left, the message list in the middle, the open message on the right.</p>
+  <figure><img src="../img/en/posta.jpg" alt="Mail with an open message"><figcaption>An open message with attachments and quick reply at the bottom.</figcaption></figure>
+  <h3>Message list</h3>
+  <ul>
+    <li>Tabs <b>All</b>, <b>Unread</b> and <b>Flagged</b>.</li>
+    <li>Hovering over a row shows icons: read, delete, pin (a pinned message stays on top) and flag.</li>
+    <li><b>By: Date</b> – sort by date, sender, subject, category, flag.</li>
+    <li>Select several messages with <kbd>Ctrl</kbd>+click, <kbd>Shift</kbd>+click or <kbd>Shift</kbd>+arrows. Actions (delete, move, flag…) apply to the whole selection.</li>
+    <li>Drag a message onto a folder to move it. Right-click offers every action.</li>
+    <li>Double-click opens the message in its own window, <kbd>Shift</kbd>+double-click in a tab.</li>
+  </ul>
+  <h3>Attachments</h3>
+  <p>Attachments are cards below the message header. <b>Preview</b> (eye) shows them in the program, <b>Save</b> saves them. Before opening a foreign file the program warns you; executable and disguised files (e.g. invoice.pdf.exe) are never opened, only saved.</p>
+  <h3>Search</h3>
+  <p>The search box at the top searches stored mail and automatically the server too. The arrow next to it lets you choose where to search (subject, text, sender…) and shows recent searches.</p>
+  <h3>Organizing mail</h3>
+  <p>In <b>Organize mail</b> you set rules (automatic sorting), quick steps, colored categories and saved searches. You can also <b>snooze</b> a message – it returns to the Inbox at the chosen time.</p>
+</section>
+
+<section id="pisanie">
+  <h2>Writing and drafts</h2>
+  <p class="lead">New messages and replies are written right in the window on the right; drafts in progress are tabs at the bottom.</p>
+  <figure><img src="../img/en/pisanie.jpg" alt="Writing a new message"><figcaption>A message in progress with the formatting bar.</figcaption></figure>
+  <h3>Drafts – you decide when to save</h3>
+  <ul>
+    <li>A draft is saved to the server only with the disk icon or <kbd>Ctrl</kbd>+<kbd>S</kbd>. The header shows “Unsaved changes” or “Draft saved on the server at …”.</li>
+    <li>When you close an unsaved message the program asks: <b>Save / Don’t save / Cancel</b>.</li>
+    <li>Every 10 seconds the program backs up the text on this computer. After a crash it offers <b>Restore</b> on the next start.</li>
+    <li>Several messages in progress = several tabs at the bottom; “Close all” saves them to Drafts.</li>
+  </ul>
+  <h3>Recipients, attachments, signature</h3>
+  <ul>
+    <li>Addresses are completed from all contacts, the company directory (Zimbra) and recently used addresses.</li>
+    <li>Add an attachment with the button or by dragging a file. A message dragged from the list is attached as .eml.</li>
+    <li>Signatures (also with a logo) are set in the gear → <b>Signatures…</b>, separately for each account.</li>
+    <li>If you mention an attachment but none is attached, the program warns you before sending.</li>
+  </ul>
+  <h3>Sending</h3>
+  <p><kbd>Ctrl</kbd>+<kbd>Enter</kbd> sends. For 10 seconds you can still click <b>Undo</b>. <b>Send later</b> schedules the message (the program must be running then). Set importance with the <b>!</b> button in the header.</p>
+  <h3>Forward</h3>
+  <p>The arrow next to “Forward” offers: normal (with quote), as attachment (.eml) or as original (redirect without changes).</p>
+</section>
+
+<section id="kalendar">
+  <h2>Calendar</h2>
+  <p class="lead">Server calendars (Zimbra, CalDAV, Google), local calendars and subscriptions from a link.</p>
+  <figure><img src="../img/en/kalendar.jpg" alt="Calendar – work week"><figcaption>Work week with a 30-minute scale.</figcaption></figure>
+  <ul>
+    <li><b>Day, Work week, Week, Month</b> views. Scale (60 to 5 minutes) and zoom (also <kbd>Ctrl</kbd>+wheel).</li>
+    <li>Click an empty slot to create an event. Drag an event to move it, drag its bottom edge to change its length.</li>
+    <li>In an event you add attendees, a meeting room (Zimbra), a formatted description and an <b>online meeting</b> – Teams via an Outlook account, or Jitsi.</li>
+    <li>Invitations in mail have <b>Accept / Tentative / Decline</b> buttons; the program remembers your answer.</li>
+    <li><b>+ Subscribe from address</b> adds a calendar from an iCal/webcal link (holidays, schedules, public calendars) – read only.</li>
+    <li><b>Import .ics file</b> loads events from a file into the chosen calendar.</li>
+  </ul>
+  <div class="tip">You can also show the calendar and tasks next to your mail – View tab → “Calendar with mail”.</div>
+</section>
+
+<section id="ulohy-kontakty">
+  <h2>Tasks and contacts</h2>
+  <p class="lead">Shared by all accounts.</p>
+  <figure><img src="../img/en/kontakty.jpg" alt="Contacts"><figcaption>Contacts: local, account address books, company directory and recently used.</figcaption></figure>
+  <h3>Contacts</h3>
+  <ul>
+    <li>Sources on the left: <b>Local (in the program)</b>, account address books on the server, <b>Company directory</b> (Zimbra), <b>Recently used</b>.</li>
+    <li>The same person in two sources is one row with colored source dots.</li>
+    <li><b>Import</b>: vCard (Apple, Android, Google, Outlook), CSV from Outlook and Google – the program recognizes the format and offers column mapping and merging of duplicates.</li>
+    <li><b>Export</b>: vCard, CSV for Outlook or Google.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <ul>
+    <li>A task with a due date turns red when overdue. Tick it to complete it.</li>
+    <li>Create a task from a message with <b>Task</b> on the ribbon (today, tomorrow, next week…).</li>
+    <li>“Remind if no reply” – if nobody answers your message within the chosen number of days, the program reminds you and creates a task.</li>
+  </ul>
+</section>
+
+<section id="suhrn">
+  <h2>Summary</h2>
+  <p class="lead">The start page: what is waiting for you today.</p>
+  <figure><img src="../img/en/suhrn.jpg" alt="Summary"><figcaption>Summary in the Orbita theme.</figcaption></figure>
+  <ul>
+    <li>Opens with the house icon at the top of the account bar and after the program starts.</li>
+    <li>Tiles: unread, meetings today and tomorrow (with a Join button), tasks, flagged messages, notices; optionally Weather, News (RSS) and Calendars from a link.</li>
+    <li><b>Edit summary</b>: turn tiles on/off, drag to reorder, tile width, number of columns, background (wallpaper or your own picture) and block transparency.</li>
+    <li>The Summary can be turned off completely in the gear menu.</li>
+  </ul>
+</section>
+
+<section id="zimbra">
+  <h2>Zimbra</h2>
+  <p class="lead">For an account on a Zimbra server the program also uses the server’s features.</p>
+  <figure><img src="../img/en/zimbra.jpg" alt="Zimbra tiles" class="narrow"><figcaption>Zimbra tiles below the folders.</figcaption></figure>
+  <ul>
+    <li><b>Out of office</b> – automatic reply on the server (from–to, text). While it is on, a bar “Automatic reply until …” with a <b>Turn off</b> button is shown at the top.</li>
+    <li><b>Filters</b> – rules on the server (turn on, off, rename).</li>
+    <li><b>Briefcase</b> – attach files from Zimbra to a message.</li>
+    <li><b>Password</b> – change the account password.</li>
+    <li><b>Company directory</b> when writing, <b>scheduling assistant</b> (colleagues’ free time) and <b>meeting rooms</b> in events.</li>
+    <li>Calendars and folders shared by colleagues, signatures and identities, tags, trusted and blocked senders.</li>
+    <li>The <b>Mailbox</b> bar shows used space; above 95 % the program warns you.</li>
+  </ul>
+</section>
+
+<section id="vzhlad">
+  <h2>Settings and appearance</h2>
+  <p class="lead">Everything is in the gear at the bottom left.</p>
+  <figure><img src="../img/en/vzhlad.jpg" alt="Gear menu with themes"><figcaption>Choosing a theme with one click.</figcaption></figure>
+  <ul>
+    <li><b>Appearance (theme)</b> – Orbita light/dark and other themes, <b>Custom themes…</b> (your own colors), <b>Colours by account</b>.</li>
+    <li><b>Font</b> and <b>Zoom</b> (also <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd>).</li>
+    <li><b>Language</b> – 9 languages; the program restarts after a change.</li>
+    <li><b>Export / Import settings</b> – move to another computer (also Windows ↔ Mac). Passwords are not transferred.</li>
+    <li><b>Right panel</b> (icon at the top right) – embedded websites (e.g. Copilot, WhatsApp), calendars from a link and program launchers; each account can have its own.</li>
+    <li><b>New window</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>) – a second program window, e.g. for a second monitor.</li>
+  </ul>
+</section>
+
+<section id="bezpecnost">
+  <h2>Security</h2>
+  <p class="lead">App lock, encryption and protection against fraudulent messages.</p>
+  <figure><img src="../img/en/bezpecnost.jpg" alt="App lock"><figcaption>App lock settings.</figcaption></figure>
+  <h3>App lock</h3>
+  <ul>
+    <li>Gear → <b>App lock…</b>: PIN or password at start, after inactivity, when the computer is locked.</li>
+    <li>Lock manually with <kbd>Ctrl</kbd>+<kbd>L</kbd>. Mail keeps downloading while locked.</li>
+    <li>Forgotten PIN: unlock with the password of one of your e-mail accounts or with the recovery code. Nothing is deleted.</li>
+  </ul>
+  <h3>Encryption and signing</h3>
+  <p>Gear → <b>Encryption (PGP, S/MIME)…</b>. When writing, choose signing or encryption on the Message ribbon. A signature is accepted as valid only if it belongs to the sender; a contact’s certificate is saved automatically only from a trusted authority, otherwise import it manually.</p>
+  <h3>Suspicious messages</h3>
+  <p>The program warns you if a message failed sender verification (SPF, DKIM, DMARC), if the name and address do not match, or if a link leads somewhere other than its text says. Remote images are blocked by default.</p>
+</section>
+
+<section id="skratky">
+  <h2>Keyboard shortcuts</h2>
+  <p class="lead">On a Mac use <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.</p>
+  <table>
+    <tr><th>Shortcut</th><th>What it does</th></tr>
+    <tr><td><kbd>F1</kbd></td><td>Help</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>New message</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td>Reply / Reply all</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Forward</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Send (while writing)</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save draft</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Q</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>Mark read / unread</td></tr>
+    <tr><td><kbd>Insert</kbd></td><td>Flag</td></tr>
+    <tr><td><kbd>Delete</kbd></td><td>Delete (also several selected)</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Print</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd> (in the Orbita theme also <kbd>Ctrl</kbd>+<kbd>K</kbd>)</td><td>Search</td></tr>
+    <tr><td><kbd>F9</kbd></td><td>Send and receive</td></tr>
+    <tr><td><kbd>Enter</kbd> / double-click</td><td>Open message in a window (<kbd>Shift</kbd> = in a tab)</td></tr>
+    <tr><td><kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></td><td>Extend message selection</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>4</kbd></td><td>Mail, Calendar, Contacts, Tasks</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></td><td>New program window</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Lock the program</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></td><td>Larger / smaller / original zoom</td></tr>
+  </table>
+  <footer>Orbita is an independent open-source project (MIT license). Zimbra is a registered trademark of Synacor, Inc.; Microsoft, Outlook, Microsoft 365 and Teams are trademarks of the Microsoft group of companies; Gmail and Google are trademarks of Google LLC; Apple and Mac are trademarks of Apple Inc. Screenshots contain only fictional data.</footer>
+</section>
+</main>
+<script src="../help.js"></script>
+</body>
+</html>

@@ -1810,5 +1810,10 @@
 "Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "שרת היומן מפנה לשרת אחר ({0}). הסיסמה לא נשלחה לשם.",
 "Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "אם אתם סומכים עליו, הזינו את כתובת ה-CalDAV שלו בהגדרות החשבון.",
 "Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "החתימה שייכת למישהו אחר ({0}), לא לשולח {1}.",
-" – neoverený, na šifrovanie sa nepoužije": " – לא אומת, לא ישמש להצפנה"
+" – neoverený, na šifrovanie sa nepoužije": " – לא אומת, לא ישמש להצפנה",
+"Pomocník": "עזרה",
+"Pomocník Orbita": "עזרה של Orbita",
+"Orbita – Pomocník": "Orbita – עזרה",
+"Pomocník sa nenašiel v inštalácii programu.": "העזרה לא נמצאה בהתקנת התוכנה.",
+"Pomocník k tomuto nastaveniu (F1)": "עזרה להגדרה זו (F1)"
 }

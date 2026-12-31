@@ -11,12 +11,13 @@ import { ACCOUNT_COLORS, accountColor } from '../theme';
 import { MailIcon, TeamsIcon, WebmailIcon } from '../icons';
 
 import { tr } from '../../core/i18n';
+import { HelpButton } from '../help';
 export function AddAccountChooser(props: { onClose: () => void; onImap: () => void; onGmail?: () => void; onM365: (host: 'office' | 'live' | 'web') => void }) {
   return (
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface className="chooser-dialog">
         <DialogBody>
-          <DialogTitle>{tr('Pridať konto')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="zaciname" />}>{tr('Pridať konto')}</DialogTitle>
           <DialogContent className="chooser">
             <button className="chooser-card" onClick={props.onImap}>
               <MailIcon />
@@ -158,7 +159,7 @@ export function M365Dialog(props: {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface className="compose-dialog">
         <DialogBody>
-          <DialogTitle>{web ? (e ? tr('Nastavenia webmailu') : tr('Nový webmail')) : e ? tr('Nastavenia konta Microsoft 365') : tr('Nové konto Microsoft 365')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="zaciname" />}>{web ? (e ? tr('Nastavenia webmailu') : tr('Nový webmail')) : e ? tr('Nastavenia konta Microsoft 365') : tr('Nové konto Microsoft 365')}</DialogTitle>
           <DialogContent className="dialog-content">
             <MessageBar intent="info">
               <MessageBarBody>

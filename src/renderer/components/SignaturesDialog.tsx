@@ -12,6 +12,7 @@ import { accountColor } from '../theme';
 import { SignatureEditor } from './SignatureEditor';
 
 import { tr } from '../../core/i18n';
+import { HelpButton } from '../help';
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 /** HTML z Outlooku/Wordu: bez skriptov, podmienených komentárov a hlavičky; obrázky ostávajú (data: URL). */
@@ -76,7 +77,7 @@ export function SignaturesDialog(props: {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface className="sig-dialog" style={{ maxWidth: 1180, width: '94vw' }}>
         <DialogBody style={{ display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
-          <DialogTitle>{tr('Podpisy')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="pisanie" />}>{tr('Podpisy')}</DialogTitle>
           <DialogContent className="sig-grid">
             <aside className="sig-list">
               <div className="sig-list-items">

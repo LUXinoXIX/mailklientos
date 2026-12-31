@@ -6,6 +6,7 @@ import type { ImapAccountPublic } from '../../core/account';
 import type { CryptoSummary } from '../../core/api';
 
 import { tr, locale } from '../../core/i18n';
+import { HelpButton } from '../help';
 const fp = (f: string) => f.replace(/(.{4})/g, '$1 ').trim();
 const date = (iso: string) => new Date(iso).toLocaleDateString(locale());
 
@@ -75,7 +76,7 @@ export function CryptoDialog(props: { accounts: ImapAccountPublic[]; onClose: ()
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 860, width: '92vw' }}>
         <DialogBody style={{ display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
-          <DialogTitle>{tr('Šifrovanie a podpis')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="bezpecnost" />}>{tr('Šifrovanie a podpis')}</DialogTitle>
           <DialogContent style={{ display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto' }}>
             <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as 'pgp' | 'smime')}>
               <Tab value="pgp">{tr('PGP (OpenPGP)')}</Tab>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { LockStatus } from '../../core/api';
 
 import { tr } from '../../core/i18n';
+import { HelpButton } from '../help';
 const IDLE = [
   [0, 'Nikdy'],
   [5, tr('5 minút')],
@@ -66,7 +67,7 @@ export function LockSettings(props: { onClose: () => void }) {
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 520 }}>
         <DialogBody>
-          <DialogTitle>{tr('Zámok programu')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="bezpecnost" />}>{tr('Zámok programu')}</DialogTitle>
           <DialogContent className="dialog-content">
             {mode === 'view' && (
               <>

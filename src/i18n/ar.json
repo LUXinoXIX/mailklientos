@@ -1810,5 +1810,10 @@
 "Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "يشير خادم التقويم إلى خادم آخر ({0}). لم تُرسل كلمة المرور إليه.",
 "Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "إذا كنت تثق به، فأدخل عنوان CalDAV الخاص به في إعدادات الحساب.",
 "Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "التوقيع يخص شخصًا آخر ({0})، وليس المرسل {1}.",
-" – neoverený, na šifrovanie sa nepoužije": " – غير مُتحقق منه، لن يُستخدم للتشفير"
+" – neoverený, na šifrovanie sa nepoužije": " – غير مُتحقق منه، لن يُستخدم للتشفير",
+"Pomocník": "المساعدة",
+"Pomocník Orbita": "مساعدة Orbita",
+"Orbita – Pomocník": "Orbita – المساعدة",
+"Pomocník sa nenašiel v inštalácii programu.": "لم يتم العثور على المساعدة في تثبيت البرنامج.",
+"Pomocník k tomuto nastaveniu (F1)": "المساعدة لهذا الإعداد (F1)"
 }

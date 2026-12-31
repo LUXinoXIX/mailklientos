@@ -16,6 +16,7 @@ import type { ProbeResult, Protocol } from '../../core/tls-types';
 import { ACCOUNT_COLORS } from '../theme';
 
 import { tr } from '../../core/i18n';
+import { HelpButton } from '../help';
 const emptyServer = (proto: Protocol, host = ''): ServerConfig => ({
   host,
   port: DEFAULT_PORTS[proto].ssl,
@@ -456,7 +457,7 @@ export function AccountDialog(props: {
     <Dialog open={props.open} onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface className="account-dialog" style={{ maxWidth: 1000, width: "94vw" }}>
         <DialogBody>
-          <DialogTitle>{props.edit ? `Nastavenia konta ${props.edit.name}` : gmail ? tr('Pridať konto Gmail') : tr('Pridať konto IMAP')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="zaciname" />}>{props.edit ? `Nastavenia konta ${props.edit.name}` : gmail ? tr('Pridať konto Gmail') : tr('Pridať konto IMAP')}</DialogTitle>
           <DialogContent className="dialog-content">
             {!api && (
               <MessageBar intent="error"><MessageBarBody>{tr('Aplikácia nebeží v Electrone (chýba most do hlavného procesu).')}</MessageBarBody></MessageBar>

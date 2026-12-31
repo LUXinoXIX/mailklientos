@@ -38,6 +38,7 @@ import * as backup from './backup';
 import * as applock from './applock';
 import * as weather from './weather';
 import * as google from './google';
+import * as help from './help';
 import type { CalEvent, Contact } from '../core/ical';
 
 import { tr, isLang } from '../core/i18n';
@@ -95,6 +96,7 @@ export function setComposeWindowFactory(f: (q: Record<string, string>) => void) 
 
 export function registerIpc() {
   handle('app:newWindow', () => openComposeWindow?.({ second: '1' }));
+  handle('app:openHelp', (chapter?: string, dark?: boolean) => help.openHelp(chapter, dark));
   // kontá
   handle('accounts:list', () => ({ accounts: store.publicAccounts(), canStoreSecrets: store.canStoreSecrets() }));
   handle('accounts:save', (acc: AnyAccount, password?: string) => {

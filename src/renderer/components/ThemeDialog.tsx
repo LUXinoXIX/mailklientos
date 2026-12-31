@@ -5,6 +5,7 @@ import type { ThemeDef } from '../../core/settings';
 import { BUILTIN_THEMES, onColor } from '../theme';
 
 import { tr } from '../../core/i18n';
+import { HelpButton } from '../help';
 const newId = () => `custom-${Math.random().toString(36).slice(2, 8)}`;
 const FIELDS: Array<{ k: 'accent' | 'top' | 'rail' | 'pane' | 'read' | 'text'; label: string }> = [
   { k: 'accent', label: tr('Akcent (tlačidlá, výber)') },
@@ -62,7 +63,7 @@ export function ThemeDialog(props: { custom: ThemeDef[]; current: string; onSave
     <Dialog open onOpenChange={(_, d) => !d.open && props.onClose()}>
       <DialogSurface style={{ maxWidth: 1060, width: '92vw' }}>
         <DialogBody style={{ display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
-          <DialogTitle>{tr('Vlastné témy')}</DialogTitle>
+          <DialogTitle action={<HelpButton chapter="vzhlad" />}>{tr('Vlastné témy')}</DialogTitle>
           <DialogContent className="sig-grid">
             <aside className="sig-list">
               <div className="sig-list-items">

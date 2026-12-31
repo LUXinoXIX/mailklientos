@@ -158,6 +158,7 @@ const api: MailApi = {
   openLog: () => inv('diag:openLog'),
   logError: (msg) => inv('diag:log', msg),
   newWindow: () => inv('app:newWindow'),
+  openHelp: (chapter, dark) => inv('app:openHelp', chapter, dark),
   weatherSearch: (q) => inv('weather:search', q),
   weatherForecast: (lat, lon) => inv('weather:forecast', lat, lon),
   redirectMessage: (id, folder, uid, to) => inv('mail:redirect', id, folder, uid, to),

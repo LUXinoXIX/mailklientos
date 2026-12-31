@@ -1810,5 +1810,10 @@
 "Server kalendára odkazuje na iný server ({0}). Heslo sa tam neposlalo.": "Server kalendáře odkazuje na jiný server ({0}). Heslo se tam neposlalo.",
 "Ak mu dôveruješ, zadaj jeho adresu CalDAV v nastaveniach konta.": "Pokud mu důvěřuješ, zadej jeho adresu CalDAV v nastavení účtu.",
 "Podpis patrí niekomu inému ({0}), nie odosielateľovi {1}.": "Podpis patří někomu jinému ({0}), ne odesílateli {1}.",
-" – neoverený, na šifrovanie sa nepoužije": " – neověřený, k šifrování se nepoužije"
+" – neoverený, na šifrovanie sa nepoužije": " – neověřený, k šifrování se nepoužije",
+"Pomocník": "Nápověda",
+"Pomocník Orbita": "Nápověda Orbita",
+"Orbita – Pomocník": "Orbita – Nápověda",
+"Pomocník sa nenašiel v inštalácii programu.": "Nápověda nebyla v instalaci programu nalezena.",
+"Pomocník k tomuto nastaveniu (F1)": "Nápověda k tomuto nastavení (F1)"
 }
