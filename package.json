@@ -1,7 +1,7 @@
 {
   "name": "mailklient",
   "productName": "MailKlient",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "description": "Orbita – e-mailový klient (IMAP, Zimbra, Microsoft 365)",
   "main": ".vite/build/main.js",
   "private": true,
