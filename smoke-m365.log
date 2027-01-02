@@ -1,0 +1,56 @@
+[3293:0102/073918.685498:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[3293:0102/073918.735776:ERROR:dbus/object_proxy.cc:589] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[3293:0102/073918.735924:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[3293:0102/073918.735940:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[3293:0102/073918.756386:ERROR:dbus/object_proxy.cc:589] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[3322:0102/073918.818913:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1655] drmGetDevices2() has not found any devices
+[3322:0102/073918.831019:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[3322:0102/073918.858255:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[3293:0102/073919.139506:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[3293:0102/073919.145124:ERROR:dbus/object_proxy.cc:589] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.
+[3293:0102/073919.179564:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[3293:0102/073919.397802:INFO:CONSOLE:0] "Error with Permissions-Policy header: Unrecognized feature: 'attribution-reporting'.", source:  (0)
+[3293:0102/073919.397861:INFO:CONSOLE:0] "Error with Permissions-Policy header: Unrecognized feature: 'bluetooth'.", source:  (0)
+[3293:0102/073919.397884:INFO:CONSOLE:0] "Error with Permissions-Policy header: Unrecognized feature: 'shared-storage'.", source:  (0)
+[3293:0102/073919.400177:INFO:CONSOLE:0] "Error with Permissions-Policy header: Unrecognized feature: 'shared-storage-select-url'.", source:  (0)
+[3293:0102/073919.400237:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source: https://web.whatsapp.com/ (0)
+[3293:0102/073919.863928:INFO:CONSOLE:3945] "[Unauth1DS] WCP consent unavailable; using conservative telemetry defaults.", source: https://copilot.com/ (3945)
+[3293:0102/073919.946797:INFO:CONSOLE:33] "[ExpLoader] Getting things ready...", source: https://teams.microsoft.com/v2/ (33)
+[3293:0102/073919.964084:INFO:CONSOLE:33] "[ExpLoader] ExperienceLoader: OCDI redirect: Not redirecting - not enabled", source: https://teams.microsoft.com/v2/ (33)
+[3293:0102/073920.334178:INFO:CONSOLE:1] "Microsoft Clarity tag limit of 128 reached. Skipping additional tags.", source: https://res.cdn.office.net/officehub/bundles/microsoft-clarity-bdcae4b2f2.js (1)
+[3293:0102/073920.334241:INFO:CONSOLE:1] "Attempted to set 194 Clarity tags, but only 128 were set due to the 128 tag limit.", source: https://res.cdn.office.net/officehub/bundles/microsoft-clarity-bdcae4b2f2.js (1)
+[3293:0102/073920.440890:INFO:CONSOLE:1] "Unrecognized feature: 'local-network-access'.", source: https://res.public.onecdn.static.microsoft/owamail/hashed-v1/scripts/owa.94566.m.f2617bf6.js (1)
+[3293:0102/073920.442529:INFO:CONSOLE:1] "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.", source: https://res.public.onecdn.static.microsoft/owamail/hashed-v1/scripts/owa.94566.m.f2617bf6.js (1)
+[3293:0102/073920.614469:INFO:CONSOLE:0] "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.", source: https://outlook.cloud.microsoft/mail/oauthRedirect.html#error=login_required&error_description=AADSTS50058%3a+A+silent+sign-in+request+was+sent+but+no+user+is+signed+in.+The+cookies+used+to+represent+the+user%27s+session+were+not+sent+in+the+request+to+Azure+AD.+This+can+happen+if+the+user+is+using+Internet+Explorer+or+Edge%2c+and+the+web+app+sending+the+silent+sign-in+request+is+in+different+IE+security+zone+than+the+Azure+AD+endpoint+(login.microsoftonline.com).+Trace+ID%3a+3a33d1bd-c42b-4c44-bca0-3af3dde73d00+Correlation+ID%3a+b46c0382-fc35-bbbd-64c8-ac51dc572fbc+Timestamp%3a+2027-01-02+07%3a39%3a20Z&error_uri=https%3a%2f%2flogin.microsoftonline.com%2ferror%3fcode%3d50058&state=eyJpZCI6IjAxYTJkNTU2LWI5ZjItN2IxNy1iYTM3LTQ4NDNlYzE3Mzg0OCIsIm1ldGEiOnsiaW50ZXJhY3Rpb25UeXBlIjoic2lsZW50In19%7ceyJtc2FsVmVyc2lvbiI6IjUuMTIuMCJ9%7caHR0cHM6Ly9vdXRsb29rLmNsb3VkLm1pY3Jvc29mdC9tYWlsLw&clientdata=e%7c50058%7c%7cmicrosoftonline.com%7cnone (0)
+[3293:0102/073920.793354:INFO:CONSOLE:85] "ErrorUtils caught an error:
+
+[storage] storage bucket persistence denied (aquire-persistent-storage-denied)
+
+Subsequent non-fatal errors won't be logged; see https://fburl.com/debugjs. [object Object]", source: https://static.whatsapp.net/rsrc.php/d/v4/yS/r/rLcQ-nSCY5C.js (85)
+[3293:0102/073920.807627:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source: https://web.whatsapp.com/ (0)
+[3293:0102/073920.814082:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source: https://web.whatsapp.com/ (0)
+[3293:0102/073921.605865:INFO:CONSOLE:1] "true", source: https://login.live.com/Me.htm?v=3 (1)
+[3293:0102/073921.607495:INFO:CONSOLE:1] "Storage access: true", source: https://login.live.com/Me.htm?v=3 (1)
+[3293:0102/073922.824636:INFO:CONSOLE:33] "[Auth]: auth_cache initialized", source: https://teams.microsoft.com/v2/ (33)
+[3293:0102/073922.824991:INFO:CONSOLE:33] "[Auth]: authTelemetryProvider initialized", source: https://teams.microsoft.com/v2/ (33)
+[3293:0102/073922.826406:INFO:CONSOLE:33] "[Auth]: [Telemetry][acc8aa1b-492f-40b4-b0b7-f390bb7a2c56][auth_web_initialization] [start] - telemetry provider created for createAuthenticationServiceInstance, source: core-auth-tasks::init with shouldCreateScenario: [true]", source: https://teams.microsoft.com/v2/ (33)
+[3293:0102/073923.001363:INFO:CONSOLE:33] "Unhandled error/rejection {"isTrusted":true}", source: https://teams.microsoft.com/v2/ (33)
+[3293:0102/073923.190427:INFO:CONSOLE:1] "Unrecognized feature: 'local-network-access'.", source: https://teams.public.onecdn.static.microsoft/teams-modular-packages/hashed-assets/470475-c9a8142f5ebf9251.js (1)
+[3293:0102/073923.192647:INFO:CONSOLE:1] "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.", source: https://teams.public.onecdn.static.microsoft/teams-modular-packages/hashed-assets/470475-c9a8142f5ebf9251.js (1)
+[3293:0102/073923.336286:INFO:CONSOLE:0] "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.", source: https://teams.microsoft.com/v2/authv2#error=login_required&error_description=AADSTS50058%3a+A+silent+sign-in+request+was+sent+but+no+user+is+signed+in.+The+cookies+used+to+represent+the+user%27s+session+were+not+sent+in+the+request+to+Azure+AD.+This+can+happen+if+the+user+is+using+Internet+Explorer+or+Edge%2c+and+the+web+app+sending+the+silent+sign-in+request+is+in+different+IE+security+zone+than+the+Azure+AD+endpoint+(login.microsoftonline.com).+Trace+ID%3a+50a16c1b-6999-4955-a211-fac29b806200+Correlation+ID%3a+46a8a1df-7148-42c5-aea6-c5f33e80aaf5+Timestamp%3a+2027-01-02+07%3a39%3a23Z&error_uri=https%3a%2f%2flogin.microsoftonline.com%2ferror%3fcode%3d50058&state=eyJpZCI6IjAxYTJkNTU2LWM0YWItN2RlZS05ZGFlLTYyYTg3Mzc5NGM1ZiIsIm1ldGEiOnsiaW50ZXJhY3Rpb25UeXBlIjoic2lsZW50In19&clientdata=e%7c50058%7c%7cmicrosoftonline.com%7cnone (0)
+[3293:0102/073923.960030:INFO:CONSOLE:1] "true", source: https://login.live.com/Me.htm?v=3 (1)
+[3293:0102/073923.960259:INFO:CONSOLE:1] "Storage access: true", source: https://login.live.com/Me.htm?v=3 (1)
+[3293:0102/073924.629849:INFO:CONSOLE:1] "true", source: https://login.live.com/Me.htm?v=3 (1)
+[3293:0102/073924.630061:INFO:CONSOLE:1] "Storage access: true", source: https://login.live.com/Me.htm?v=3 (1)
+[3293:0102/073924.944338:INFO:CONSOLE:0] "The resource https://static.whatsapp.net/rsrc.php/d/v4/yE/r/PegPZqzClBc33xXZ7ebWrvl3FxFYsyqsQb9lJf4-IoLuC6x0jm6iq4WQnjTgjPGh5_AHFyC4vTWIrU4MJ72U87F4RWNKXjXnfrKOcW6ibnjuZc-zPjevLCBU0UW_Fu29HfSyTs9FtXDo7nyUZWm_pLJ5iyathoiNqWtKs.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.", source: https://web.whatsapp.com/ (0)
+[3293:0102/073930.937786:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source:  (0)
+[3293:0102/073930.939256:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source:  (0)
+[3293:0102/073931.024169:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source: https://web.whatsapp.com/ (0)
+[3293:0102/073931.024450:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source: https://web.whatsapp.com/ (0)
+[3293:0102/073931.024533:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source: https://web.whatsapp.com/ (0)
+[3293:0102/073931.025698:INFO:CONSOLE:0] "The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.", source: https://web.whatsapp.com/ (0)
+[3293:0102/073932.011678:INFO:CONSOLE:424] "Event handler of 'x-storagemutated-1' event must be added on the initial evaluation of worker script.", source: https://static.whatsapp.net/rsrc.php/v4/yY/r/c9kdU6ukt2L.js (424)
+[3322:0102/073932.945853:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3322:0102/073932.947075:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3293:0102/073935.196204:INFO:CONSOLE:0] "The resource https://static.whatsapp.net/rsrc.php/d/v4/yE/r/PegPZqzClBc33xXZ7ebWrvl3FxFYsyqsQb9lJf4-IoLuC6x0jm6iq4WQnjTgjPGh5_AHFyC4vTWIrU4MJ72U87F4RWNKXjXnfrKOcW6ibnjuZc-zPjevLCBU0UW_Fu29HfSyTs9FtXDo7nyUZWm_pLJ5iyathoiNqWtKs.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.", source: https://web.whatsapp.com/ (0)
