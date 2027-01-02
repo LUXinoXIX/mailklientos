@@ -1819,5 +1819,11 @@
 "Je k dispozícii Orbita {0}. Automaticky ju nainštalovať nemožno – program nie je v priečinku Aplikácie alebo sa sťahovanie nepodarilo.": "يتوفر Orbita {0}. لا يمكن تثبيته تلقائيًا – البرنامج ليس في مجلد التطبيقات أو فشل التنزيل.",
 "Novú verziu sa nepodarilo nainštalovať automaticky.": "تعذر تثبيت الإصدار الجديد تلقائيًا.",
 "Stiahnuť ručne": "التنزيل يدويًا",
-"Aktualizácie fungujú len v nainštalovanej verzii programu.": "تعمل التحديثات فقط في النسخة المثبتة من البرنامج."
+"Aktualizácie fungujú len v nainštalovanej verzii programu.": "تعمل التحديثات فقط في النسخة المثبتة من البرنامج.",
+"Kontrola aktualizácií sa nepodarila. Skontrolujte pripojenie k internetu a skúste to znova.": "فشل التحقق من التحديثات. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.",
+"Máte najnovšiu verziu programu Orbita ({0}).": "لديك أحدث إصدار من Orbita ({0}).",
+"Našla sa nová verzia, sťahujem ju na pozadí…": "تم العثور على إصدار جديد، جارٍ تنزيله في الخلفية…",
+"Nová verzia {0} je pripravená – kliknite na „Reštartovať a aktualizovať“.": "الإصدار الجديد {0} جاهز – انقر على „إعادة التشغيل والتحديث”.",
+"Je k dispozícii Orbita {0}. Nainštalujte ju ručne cez „Stiahnuť ručne“.": "يتوفر Orbita {0}. ثبّته يدويًا عبر „التنزيل يدويًا”.",
+"Sťahovanie novej verzie trvá dlho. Program ju ponúkne, keď bude stiahnutá.": "يستغرق تنزيل الإصدار الجديد وقتًا طويلاً. سيعرضه البرنامج عند اكتمال التنزيل."
 }

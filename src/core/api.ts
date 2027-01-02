@@ -489,6 +489,8 @@ export type AppEvent =
   | { type: 'update'; state: 'downloading' | 'none' | 'ready'; version?: string }
   /** Mac: aktualizáciu nemožno urobiť automaticky – ponúknuť ručné stiahnutie */
   | { type: 'update'; state: 'manual'; version?: string; url: string }
+  /** kontrola sa nepodarila (napr. bez internetu) */
+  | { type: 'update'; state: 'error' }
   | { type: 'outbox-sent'; id: string; subject: string; savedToSent: boolean }
   | { type: 'outbox-failed'; id: string; subject: string; error: string };
 

@@ -1819,5 +1819,11 @@
 "Je k dispozícii Orbita {0}. Automaticky ju nainštalovať nemožno – program nie je v priečinku Aplikácie alebo sa sťahovanie nepodarilo.": "Orbita {0} is available. It cannot be installed automatically – the program is not in the Applications folder or the download failed.",
 "Novú verziu sa nepodarilo nainštalovať automaticky.": "The new version could not be installed automatically.",
 "Stiahnuť ručne": "Download manually",
-"Aktualizácie fungujú len v nainštalovanej verzii programu.": "Updates work only in the installed version of the program."
+"Aktualizácie fungujú len v nainštalovanej verzii programu.": "Updates work only in the installed version of the program.",
+"Kontrola aktualizácií sa nepodarila. Skontrolujte pripojenie k internetu a skúste to znova.": "Checking for updates failed. Check your internet connection and try again.",
+"Máte najnovšiu verziu programu Orbita ({0}).": "You have the latest version of Orbita ({0}).",
+"Našla sa nová verzia, sťahujem ju na pozadí…": "A new version was found, downloading it in the background…",
+"Nová verzia {0} je pripravená – kliknite na „Reštartovať a aktualizovať“.": "New version {0} is ready – click “Restart and update”.",
+"Je k dispozícii Orbita {0}. Nainštalujte ju ručne cez „Stiahnuť ručne“.": "Orbita {0} is available. Install it manually via “Download manually”.",
+"Sťahovanie novej verzie trvá dlho. Program ju ponúkne, keď bude stiahnutá.": "Downloading the new version is taking a while. The program will offer it once it is downloaded."
 }

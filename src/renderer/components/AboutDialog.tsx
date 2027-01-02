@@ -1,11 +1,12 @@
 // O programe: verzia, autori, použité technológie a licencie.
 import { kb } from '../platform';
 import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface } from '@fluentui/react-components';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import icon from '../app-icon.svg';
 import supportQr from '../support-qr.png';
 
 import { tr } from '../../core/i18n';
+import { checkForUpdatesUi } from '../updatecheck';
 const SUPPORT_URL = 'https://buymeacoffee.com/viaimagia.com';
 
 const TECH: Array<[string, string]> = [
@@ -21,6 +22,9 @@ const TECH: Array<[string, string]> = [
 ];
 
 export function AboutDialog(props: { onClose: () => void }) {
+  const [updText, setUpdText] = useState('');
+  useEffect(() => () => stopUpd.current?.(), []);
+  const stopUpd = useRef<(() => void) | null>(null);
   const [info, setInfo] = useState<{ version: string; electron: string; chrome: string; node: string; platform: string } | null>(null);
   useEffect(() => {
     void window.mailApi?.appInfo().then((r) => r.ok && setInfo(r.data));
@@ -64,8 +68,9 @@ export function AboutDialog(props: { onClose: () => void }) {
             <div className="about-sec">{tr('Ochranné známky')}</div>
             <div className="muted small about-tm">{tr('Orbita je nezávislý open-source projekt a nie je prepojený so spoločnosťami Synacor, Microsoft, Google ani Apple, ani nimi schválený či sponzorovaný. Zimbra je registrovaná ochranná známka spoločnosti Synacor, Inc. Microsoft, Outlook, Microsoft 365, Teams a Edge sú ochranné známky skupiny spoločností Microsoft; Gmail a Google sú ochranné známky Google LLC; Apple, Mac a iCloud sú ochranné známky Apple Inc. Názvy sa používajú len na označenie služieb, s ktorými program spolupracuje.')}</div>
           </DialogContent>
-          <DialogActions>
-            <Button appearance="primary" style={{ whiteSpace: 'nowrap' }} onClick={() => void window.mailApi?.updateCheck()}>{tr('Skontrolovať aktualizácie')}</Button>
+          <DialogActions fluid>
+            <div className="about-upd" role="status" aria-live="polite">{updText}</div>
+            <Button appearance="primary" style={{ whiteSpace: 'nowrap' }} onClick={() => { stopUpd.current?.(); stopUpd.current = checkForUpdatesUi(setUpdText); }}>{tr('Skontrolovať aktualizácie')}</Button>
             <Button onClick={props.onClose}>{tr('Zavrieť')}</Button>
           </DialogActions>
         </DialogBody>
