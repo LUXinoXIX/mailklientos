@@ -174,6 +174,7 @@ export function App() {
   // odoslanie čakajúce 10 s na späťvzatie; naplánované správy
   const [undo, setUndo] = useState<OutboxItem | null>(null);
   const [updateReady, setUpdateReady] = useState<string | null>(null);
+  const [updateManual, setUpdateManual] = useState<{ version?: string; url: string } | null>(null);
   // šírky stĺpcov (ťahadlá medzi stĺpcami), uložené v nastaveniach
   const PW = { folders: 230, list: 340, right: 360, myday: 290 };
   const [widths, setWidths] = useState(PW);
@@ -257,6 +258,7 @@ export function App() {
         setOutboxTick((t) => t + 1);
       } else if (ev.type === 'update') {
         if (ev.state === 'ready') setUpdateReady(ev.version || tr('nová verzia'));
+        else if (ev.state === 'manual') setUpdateManual({ version: ev.version, url: ev.url });
         else if (ev.state === 'downloading') setStatus(tr('Sťahujem novú verziu programu Orbita na pozadí…'));
       } else if (ev.type === 'followup') {
         setFollowupEv(ev);
@@ -1323,7 +1325,7 @@ export function App() {
     const accId = current?.accountId ?? activeImap?.id;
     if (k === 'update') {
       const r = await api.updateCheck();
-      return setStatus(r.ok && r.data ? tr('Hľadám novú verziu…') : tr('Aktualizácie fungujú len v nainštalovanej verzii pre Windows.'));
+      return setStatus(r.ok && r.data ? tr('Hľadám novú verziu…') : tr('Aktualizácie fungujú len v nainštalovanej verzii programu.'));
     }
     if (!accId || accId === DEMO_ID) return setStatus('Najprv pridajte IMAP konto.');
     if (k === 'eml') {
@@ -1914,6 +1916,12 @@ export function App() {
             <div className="banner">{tr('Je pripravená nová verzia programu Orbita.')}{' '}
               <button className="link" onClick={() => void api?.updateInstall()}>{tr('Reštartovať a aktualizovať')}</button>{' '}
               <button className="link" onClick={() => setUpdateReady(null)}>{tr('Neskôr')}</button>
+            </div>
+          )}
+          {updateManual && !updateReady && (
+            <div className="banner">{updateManual.version ? tr('Je k dispozícii Orbita {0}. Automaticky ju nainštalovať nemožno – program nie je v priečinku Aplikácie alebo sa sťahovanie nepodarilo.', updateManual.version) : tr('Novú verziu sa nepodarilo nainštalovať automaticky.')}{' '}
+              <button className="link" onClick={() => void api?.webOpenOutside(updateManual.url)}>{tr('Stiahnuť ručne')}</button>{' '}
+              <button className="link" onClick={() => setUpdateManual(null)}>{tr('Neskôr')}</button>
             </div>
           )}
           {gpuCrash > 0 && !gpuOff && (

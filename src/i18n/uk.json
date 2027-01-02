@@ -1815,5 +1815,9 @@
 "Pomocník Orbita": "Довідка Orbita",
 "Orbita – Pomocník": "Orbita – Довідка",
 "Pomocník sa nenašiel v inštalácii programu.": "Довідку не знайдено в інсталяції програми.",
-"Pomocník k tomuto nastaveniu (F1)": "Довідка до цього налаштування (F1)"
+"Pomocník k tomuto nastaveniu (F1)": "Довідка до цього налаштування (F1)",
+"Je k dispozícii Orbita {0}. Automaticky ju nainštalovať nemožno – program nie je v priečinku Aplikácie alebo sa sťahovanie nepodarilo.": "Доступна Orbita {0}. Її не можна встановити автоматично – програма не в папці «Програми» або завантаження не вдалося.",
+"Novú verziu sa nepodarilo nainštalovať automaticky.": "Нову версію не вдалося встановити автоматично.",
+"Stiahnuť ručne": "Завантажити вручну",
+"Aktualizácie fungujú len v nainštalovanej verzii programu.": "Оновлення працюють лише у встановленій версії програми."
 }

@@ -1815,5 +1815,9 @@
 "Pomocník Orbita": "Orbita súgó",
 "Orbita – Pomocník": "Orbita – Súgó",
 "Pomocník sa nenašiel v inštalácii programu.": "A súgó nem található a program telepítésében.",
-"Pomocník k tomuto nastaveniu (F1)": "Súgó ehhez a beállításhoz (F1)"
+"Pomocník k tomuto nastaveniu (F1)": "Súgó ehhez a beállításhoz (F1)",
+"Je k dispozícii Orbita {0}. Automaticky ju nainštalovať nemožno – program nie je v priečinku Aplikácie alebo sa sťahovanie nepodarilo.": "Elérhető az Orbita {0}. Automatikusan nem telepíthető – a program nincs az Alkalmazások mappában, vagy a letöltés nem sikerült.",
+"Novú verziu sa nepodarilo nainštalovať automaticky.": "Az új verziót nem sikerült automatikusan telepíteni.",
+"Stiahnuť ručne": "Letöltés kézzel",
+"Aktualizácie fungujú len v nainštalovanej verzii programu.": "A frissítések csak a program telepített verziójában működnek."
 }

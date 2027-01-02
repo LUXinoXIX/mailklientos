@@ -487,6 +487,8 @@ export type AppEvent =
   | { type: 'followup'; subject: string; to: string; accountId: string }
   | { type: 'progress'; text: string }
   | { type: 'update'; state: 'downloading' | 'none' | 'ready'; version?: string }
+  /** Mac: aktualizáciu nemožno urobiť automaticky – ponúknuť ručné stiahnutie */
+  | { type: 'update'; state: 'manual'; version?: string; url: string }
   | { type: 'outbox-sent'; id: string; subject: string; savedToSent: boolean }
   | { type: 'outbox-failed'; id: string; subject: string; error: string };
 
