@@ -77,12 +77,14 @@ function macCanReplace(bundle: string): boolean {
 const macDmgUrl = (v: string) => `${FEED}/UniversumEmail-macOS-${v}.dmg`;
 
 async function checkMac() {
+  let known = '';
   try {
     const r = await net.fetch(`${FEED}/RELEASES`);
     if (!r.ok) throw new Error(`RELEASES ${r.status}`);
     const latest = /mailklient-(\d+\.\d+\.\d+)-full\.nupkg/i.exec(await r.text())?.[1];
     if (!latest || !newer(latest, app.getVersion())) return emit({ type: 'update', state: 'none' });
-    if (ready) return;
+    if (ready) return emit({ type: 'update', state: 'ready', version: latest });
+    known = latest;
     const bundle = macBundle();
     if (!macCanReplace(bundle)) {
       log('aktualizácie (Mac): aplikáciu nemožno nahradiť na mieste', bundle);
@@ -111,8 +113,8 @@ async function checkMac() {
     emit({ type: 'update', state: 'ready', version: latest });
   } catch (e) {
     log('aktualizácie (Mac): chyba', String((e as Error)?.message ?? e));
-    const v = /(\d+\.\d+\.\d+)/.exec(String(e))?.[1];
-    emit({ type: 'update', state: 'manual', version: v, url: 'https://github.com/LUXinoXIX/mailklientos/releases/tag/latest-build' });
+    if (!known) return emit({ type: 'update', state: 'error' });
+    emit({ type: 'update', state: 'manual', version: known, url: macDmgUrl(known) });
   }
 }
 

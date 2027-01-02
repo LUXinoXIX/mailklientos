@@ -49,6 +49,7 @@ import { accountAccent, accountColor, BUILTIN_THEMES, getTheme, INTER_FONT, SYST
 
 import { tr, locale, isRtl } from '../core/i18n';
 import { openHelp, type HelpChapter } from './help';
+import { checkForUpdatesUi } from './updatecheck';
 declare global {
   interface Window {
     mailApi?: MailApi;
@@ -1324,8 +1325,8 @@ export function App() {
     }
     const accId = current?.accountId ?? activeImap?.id;
     if (k === 'update') {
-      const r = await api.updateCheck();
-      return setStatus(r.ok && r.data ? tr('Hľadám novú verziu…') : tr('Aktualizácie fungujú len v nainštalovanej verzii programu.'));
+      checkForUpdatesUi(setStatus);
+      return;
     }
     if (!accId || accId === DEMO_ID) return setStatus('Najprv pridajte IMAP konto.');
     if (k === 'eml') {
