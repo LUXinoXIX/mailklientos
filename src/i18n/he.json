@@ -1815,5 +1815,9 @@
 "Pomocník Orbita": "עזרה של Orbita",
 "Orbita – Pomocník": "Orbita – עזרה",
 "Pomocník sa nenašiel v inštalácii programu.": "העזרה לא נמצאה בהתקנת התוכנה.",
-"Pomocník k tomuto nastaveniu (F1)": "עזרה להגדרה זו (F1)"
+"Pomocník k tomuto nastaveniu (F1)": "עזרה להגדרה זו (F1)",
+"Je k dispozícii Orbita {0}. Automaticky ju nainštalovať nemožno – program nie je v priečinku Aplikácie alebo sa sťahovanie nepodarilo.": "Orbita {0} זמינה. לא ניתן להתקין אותה אוטומטית – התוכנה אינה בתיקיית היישומים או שההורדה נכשלה.",
+"Novú verziu sa nepodarilo nainštalovať automaticky.": "לא ניתן היה להתקין את הגרסה החדשה אוטומטית.",
+"Stiahnuť ručne": "הורדה ידנית",
+"Aktualizácie fungujú len v nainštalovanej verzii programu.": "עדכונים פועלים רק בגרסה המותקנת של התוכנה."
 }
